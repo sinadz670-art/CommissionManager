@@ -1,0 +1,279 @@
+using System.Text.Json;
+using CommissionManager.Application;
+using CommissionManager.Domain;
+using CommissionManager.Engine;
+using Microsoft.EntityFrameworkCore;
+
+namespace CommissionManager.Infrastructure;
+
+public sealed partial class CommissionStore(DatabaseLocation location, CommissionEngine engine) : ICommissionStore
+{
+    private Task<T> Read<T>(Func<CommissionDb, Task<T>> work) => location.Run(async () =>
+    {
+        await using var db = location.Open();
+        db.ChangeTracker.QueryTrackingBehavior = QueryTrackingBehavior.NoTracking;
+        return await work(db);
+    });
+
+    private Task<T> Write<T>(Func<CommissionDb, Task<T>> work) => location.Run(async () =>
+    {
+        await using var db = location.Open();
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        T result = await work(db);
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return result;
+    });
+
+    private Task Write(Func<CommissionDb, Task> work) => Write(async db =>
+    {
+        await work(db);
+        return true;
+    });
+
+    public Task<IReadOnlyList<MethodOption>> Methods() => Read<IReadOnlyList<MethodOption>>(async db =>
+    {
+        var methods = await db.CommissionMethods.OrderBy(x => x.Archived).ThenBy(x => x.Name).ToListAsync();
+        var latest = await db.CommissionMethodVersions.GroupBy(x => x.MethodId)
+            .Select(g => new { MethodId = g.Key, Number = g.Max(v => v.Number) })
+            .Join(db.CommissionMethodVersions, g => new { g.MethodId, g.Number }, v => new { v.MethodId, v.Number },
+                (g, v) => new { v.MethodId, v.Id, v.Number }).ToDictionaryAsync(x => x.MethodId);
+        return methods.Select(x => new MethodOption(x.Id, x.Name, x.Archived, latest[x.Id].Id, latest[x.Id].Number)).ToArray();
+    });
+
+    public Task<MethodDetails> Method(long id) => Read(async db =>
+    {
+        var method = await FindMethod(db, id);
+        var version = await VersionWithRules(db).Where(x => x.MethodId == id).OrderByDescending(x => x.Number).FirstAsync();
+        return new MethodDetails(new MethodOption(id, method.Name, method.Archived, version.Id, version.Number), Rules(version));
+    });
+
+    public Task<long> SaveMethod(long id, string name, MethodRules rules, long expectedVersion = 0) => Write(async db =>
+    {
+        name = name.Trim();
+        if (name.Length is < 1 or > 120)
+            throw new BusinessException("نام روش پورسانت را وارد کنید.");
+        rules = new MethodRules(rules.Commission.Select(x => x with { Name = x.Name.Trim() }).ToArray(),
+            rules.Retail.Select(x => x with { Name = x.Name.Trim() }).ToArray(),
+            rules.Wholesale.Select(x => x with { Name = x.Name.Trim() }).ToArray());
+        Validation.Require(new MethodRulesValidator(), rules);
+        string key = SellerValidator.Key(name);
+        if (await db.CommissionMethods.AnyAsync(x => x.Id != id && x.NameKey == key))
+            throw new BusinessException("این نام روش پورسانت قبلاً ثبت شده است.");
+
+        int number = 1;
+        MethodEntity method;
+        if (id == 0)
+        {
+            method = new MethodEntity();
+            db.CommissionMethods.Add(method);
+        }
+        else
+        {
+            method = await FindMethod(db, id);
+            if (method.Archived) throw new BusinessException("روش بایگانی‌شده قابل ویرایش نیست.");
+            var latest = await db.CommissionMethodVersions.Where(x => x.MethodId == id).OrderByDescending(x => x.Number).FirstAsync();
+            if (expectedVersion != latest.Id)
+                throw new BusinessException("نسخه روش تغییر کرده است. روش را دوباره باز کنید.");
+            number = checked(latest.Number + 1);
+        }
+        method.Name = name;
+        method.NameKey = key;
+        await db.SaveChangesAsync();
+        db.CommissionMethodVersions.Add(new VersionEntity
+        {
+            MethodId = method.Id, Name = name, Number = number,
+            Levels = rules.Commission.Select((level, i) => new LevelEntity
+            {
+                Name = level.Name, Position = i, SalesMultiplier = FinancialLimits.EncodeRate(level.SalesMultiplier),
+                CommissionMultiplier = FinancialLimits.EncodeRate(level.CommissionMultiplier),
+                SupervisorMultiplier = FinancialLimits.EncodeRate(level.SupervisorMultiplier)
+            }).ToList(),
+            Rewards = ToRewards(rules.Retail, RewardKind.Retail).Concat(ToRewards(rules.Wholesale, RewardKind.Wholesale)).ToList()
+        });
+        Audit(db, "ثبت نسخه روش", $"روش {method.Id}", $"{name} | {number}");
+        return method.Id;
+    });
+
+    public Task ArchiveMethod(long id) => Write(async db =>
+    {
+        var method = await FindMethod(db, id);
+        if (method.Archived) return;
+        method.Archived = true;
+        Audit(db, "بایگانی روش", $"روش {id}", method.Name);
+    });
+
+    public Task DeleteMethod(long id) => Write(async db =>
+    {
+        var method = await FindMethod(db, id);
+        if (await db.SellerSettings.AnyAsync(x => x.MethodId == id) ||
+            await db.SellerPerformances.AnyAsync(x => x.Version.MethodId == id))
+            throw new BusinessException("این روش سابقه استفاده دارد و فقط قابل بایگانی است.");
+        db.CommissionMethods.Remove(method);
+        Audit(db, "حذف روش استفاده‌نشده", $"روش {id}", method.Name);
+    });
+
+    public Task<IReadOnlyList<SellerDetails>> Sellers() => Read<IReadOnlyList<SellerDetails>>(async db =>
+        (await db.Sellers.Include(x => x.Settings).OrderBy(x => x.Name).ToListAsync()).Select(ToSeller).ToArray());
+
+    public Task<long> SaveSeller(SellerDetails seller) => Write(async db =>
+    {
+        seller = seller with { Name = seller.Name.Trim(), Alias = seller.Alias.Trim(), Code = seller.Code.Trim() };
+        Validation.Require(new SellerValidator(), seller);
+        Validation.Require(new StandardValuesValidator(), seller.Standard);
+        string key = SellerValidator.Key(seller.Code);
+        if (await db.Sellers.AnyAsync(x => x.Id != seller.Id && x.CodeKey == key))
+            throw new BusinessException("کد فروشنده تکراری است.");
+        var method = await FindMethod(db, seller.MethodId);
+
+        var row = seller.Id == 0 ? new SellerEntity { Settings = new SettingsEntity() } :
+            await db.Sellers.Include(x => x.Settings).SingleOrDefaultAsync(x => x.Id == seller.Id)
+            ?? throw new BusinessException("فروشنده پیدا نشد.");
+        if (method.Archived && row.Settings.MethodId != method.Id)
+            throw new BusinessException("روش بایگانی‌شده برای انتساب جدید قابل استفاده نیست.");
+        if (seller.Id == 0) db.Sellers.Add(row);
+        row.Name = seller.Name;
+        row.Alias = seller.Alias;
+        row.Code = seller.Code;
+        row.CodeKey = key;
+        row.Customers = seller.Customers;
+        row.Status = seller.Status;
+        row.Settings.MethodId = method.Id;
+        row.Settings.SalesTarget = seller.Standard.SalesTarget;
+        row.Settings.Rate = FinancialLimits.EncodeRate(seller.Standard.Rate);
+        row.Settings.RetailReward = seller.Standard.RetailReward;
+        row.Settings.WholesaleReward = seller.Standard.WholesaleReward;
+        await db.SaveChangesAsync();
+        Audit(db, "ثبت فروشنده", $"فروشنده {row.Id}", $"{row.Code} | {row.Status}");
+        return row.Id;
+    });
+
+    public Task<IReadOnlyList<PeriodDetails>> Periods(long? sellerId = null) => Read<IReadOnlyList<PeriodDetails>>(async db =>
+    {
+        IQueryable<PeriodEntity> query = db.SalesPeriods;
+        if (sellerId is long id)
+            query = query.Where(x => db.SellerPerformances.Any(p => p.PeriodId == x.Id && p.SellerId == id));
+        return (await query.OrderByDescending(x => x.Year).ThenByDescending(x => x.Month)
+            .ThenByDescending(x => x.Start).ThenByDescending(x => x.Id).ToListAsync()).Select(ToPeriod).ToArray();
+    });
+
+    public Task<long> SavePeriod(PeriodDetails period) => Write(async db =>
+    {
+        period = period with { Campaign = period.Campaign.Trim(), Notes = period.Notes.Trim() };
+        Validation.Require(new PeriodValidator(), period);
+        if (PersianDates.YearMonth(period.Start) != (period.Year, period.Month))
+            throw new BusinessException("سال و ماه دوره باید با تاریخ شروع یکسان باشد.");
+        var row = period.Id == 0 ? new PeriodEntity() : await Draft(db, period.Id);
+        if (row.Id == 0) db.SalesPeriods.Add(row);
+        row.Year = period.Year;
+        row.Month = period.Month;
+        row.Campaign = period.Campaign;
+        row.Start = period.Start;
+        row.End = period.End;
+        row.Notes = period.Notes;
+        await db.SaveChangesAsync();
+        Audit(db, "ثبت دوره", $"دوره {row.Id}", row.Campaign);
+        return row.Id;
+    });
+
+    public Task<IReadOnlyList<Participant>> Participants(long periodId) => Read<IReadOnlyList<Participant>>(async db =>
+    {
+        await FindPeriod(db, periodId);
+        return (await db.SellerPerformances.Include(x => x.Version).Where(x => x.PeriodId == periodId)
+            .OrderBy(x => x.Name).ToListAsync()).Select(ToParticipant).ToArray();
+    });
+
+    public Task<int> AddParticipants(long periodId, IReadOnlyCollection<long>? sellerIds = null) => Write(async db =>
+    {
+        await Draft(db, periodId);
+        var existing = await db.SellerPerformances.Where(x => x.PeriodId == periodId).Select(x => x.SellerId).ToListAsync();
+        var query = db.Sellers.Include(x => x.Settings).Where(s => s.Status == SellerStatus.Active && !existing.Contains(s.Id));
+        if (sellerIds is not null)
+            query = query.Where(s => sellerIds.Contains(s.Id));
+        var candidates = await query.ToListAsync();
+        var methodIds = candidates.Select(s => s.Settings.MethodId).Distinct().ToArray();
+        var versions = await db.CommissionMethodVersions.Where(v => methodIds.Contains(v.MethodId) &&
+            db.CommissionMethods.Any(m => m.Id == v.MethodId && !m.Archived))
+            .GroupBy(v => v.MethodId).Select(g => g.OrderByDescending(v => v.Number).First()).ToDictionaryAsync(v => v.MethodId);
+        if (candidates.Any(s => !versions.ContainsKey(s.Settings.MethodId)))
+            throw new BusinessException("روش پورسانت یکی از فروشندگان بایگانی شده است. ابتدا روش جایگزین را در تنظیمات فردی ثبت کنید.");
+        foreach (var seller in candidates)
+        {
+            var defaults = seller.Settings;
+            db.SellerPerformances.Add(new PerformanceEntity
+            {
+                PeriodId = periodId, SellerId = seller.Id, Name = seller.Name, Alias = seller.Alias, Code = seller.Code,
+                Customers = seller.Customers, MethodVersionId = versions[defaults.MethodId].Id,
+                SalesTarget = defaults.SalesTarget, Rate = defaults.Rate, RetailReward = defaults.RetailReward,
+                WholesaleReward = defaults.WholesaleReward
+            });
+        }
+        if (candidates.Count > 0)
+            Audit(db, "افزودن فروشندگان دوره", $"دوره {periodId}", string.Join(", ", candidates.Select(x => x.Code)));
+        return candidates.Count;
+    });
+
+    public Task SavePerformance(long periodId, long participantId, PerformanceInput input) => Write(async db =>
+    {
+        await Draft(db, periodId);
+        Validation.Require(new PerformanceValidator(), input);
+        var row = await db.SellerPerformances.SingleOrDefaultAsync(x => x.Id == participantId && x.PeriodId == periodId)
+            ?? throw new BusinessException("عملکرد فروشنده پیدا نشد.");
+        row.Sales = input.Sales;
+        row.PeriodCustomers = input.Customers;
+        row.Invoices = input.Invoices;
+        row.RetailCount = input.RetailCount;
+        row.WholesaleCount = input.WholesaleCount;
+        Audit(db, "ثبت عملکرد", $"دوره {row.PeriodId}", row.Code);
+    });
+
+    public Task RemoveParticipant(long periodId, long participantId) => Write(async db =>
+    {
+        await Draft(db, periodId);
+        var row = await db.SellerPerformances.SingleOrDefaultAsync(x => x.PeriodId == periodId && x.Id == participantId)
+            ?? throw new BusinessException("عملکرد فروشنده پیدا نشد.");
+        db.SellerPerformances.Remove(row);
+        Audit(db, "حذف مشارکت پیش‌نویس", $"دوره {periodId}", row.Code);
+    });
+
+    private static Task<MethodEntity> FindMethod(CommissionDb db, long id) => Find(db.CommissionMethods, id, "روش پورسانت پیدا نشد.");
+    private static Task<PeriodEntity> FindPeriod(CommissionDb db, long id) => Find(db.SalesPeriods, id, "دوره پیدا نشد.");
+
+    private static async Task<T> Find<T>(DbSet<T> set, long id, string message) where T : class =>
+        await set.FindAsync(id) ?? throw new BusinessException(message);
+
+    private static async Task<PeriodEntity> Draft(CommissionDb db, long id)
+    {
+        var period = await FindPeriod(db, id);
+        if (period.Status != PeriodStatus.Draft) throw new BusinessException("این دوره نهایی و قفل شده است.");
+        return period;
+    }
+
+    private static void Audit(CommissionDb db, string operation, string subject, string detail) =>
+        db.AuditLogs.Add(new AuditEntity { At = DateTimeOffset.UtcNow, Operation = operation, Subject = subject, Detail = detail });
+
+    private static IQueryable<VersionEntity> VersionWithRules(CommissionDb db) => db.CommissionMethodVersions
+        .Include(x => x.Levels).Include(x => x.Rewards).AsSplitQuery();
+
+    private static MethodRules Rules(VersionEntity version) => new(version.Levels.OrderBy(x => x.Position).Select(x =>
+        new CommissionRule(x.Name, FinancialLimits.DecodeRate(x.SalesMultiplier), FinancialLimits.DecodeRate(x.CommissionMultiplier),
+            FinancialLimits.DecodeRate(x.SupervisorMultiplier))).ToArray(), RewardRules(version, RewardKind.Retail),
+        RewardRules(version, RewardKind.Wholesale));
+
+    private static RewardRule[] RewardRules(VersionEntity version, RewardKind kind) => version.Rewards.Where(x => x.Kind == kind)
+        .OrderBy(x => x.Position).Select(x => new RewardRule(x.Name, x.MinimumCount, FinancialLimits.DecodeRate(x.Multiplier))).ToArray();
+
+    private static IEnumerable<RewardEntity> ToRewards(IReadOnlyList<RewardRule> rules, RewardKind kind) => rules.Select((level, i) =>
+        new RewardEntity { Kind = kind, Position = i, Name = level.Name, MinimumCount = level.MinimumCount,
+            Multiplier = FinancialLimits.EncodeRate(level.Multiplier) });
+
+    private static SellerDetails ToSeller(SellerEntity x) => new(x.Id, x.Name, x.Alias, x.Code, x.Customers, x.Status, x.Settings.MethodId,
+        new StandardValues(x.Settings.SalesTarget, FinancialLimits.DecodeRate(x.Settings.Rate), x.Settings.RetailReward, x.Settings.WholesaleReward));
+
+    private static PeriodDetails ToPeriod(PeriodEntity x) => new(x.Id, x.Year, x.Month, x.Campaign, x.Start, x.End, x.Notes,
+        x.Status, x.Revision, x.PreviousPeriodId, x.FinalizedAt);
+
+    private static Participant ToParticipant(PerformanceEntity x) => new(x.Id, x.PeriodId, x.SellerId, x.Name, x.Alias, x.Code, x.Customers,
+        x.MethodVersionId, x.Version.Name, x.Version.Number, new StandardValues(x.SalesTarget, FinancialLimits.DecodeRate(x.Rate),
+            x.RetailReward, x.WholesaleReward), new PerformanceInput(x.Sales, x.PeriodCustomers, x.Invoices, x.RetailCount, x.WholesaleCount));
+}

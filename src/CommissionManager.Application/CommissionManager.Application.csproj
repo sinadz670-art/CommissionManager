@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  
+  <ItemGroup>
+    <ProjectReference Include="../CommissionManager.Domain/CommissionManager.Domain.csproj" />
+    <ProjectReference Include="../CommissionManager.Engine/CommissionManager.Engine.csproj" />
+    <PackageReference Include="FluentValidation" />
+  </ItemGroup>
+</Project>

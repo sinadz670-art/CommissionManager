@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CommissionManager.App/CommissionManager.App.csproj" />
+    <Project Path="src/CommissionManager.Domain/CommissionManager.Domain.csproj" />
+    <Project Path="src/CommissionManager.Application/CommissionManager.Application.csproj" />
+    <Project Path="src/CommissionManager.Infrastructure/CommissionManager.Infrastructure.csproj" />
+    <Project Path="src/CommissionManager.Engine/CommissionManager.Engine.csproj" />
+    <Project Path="src/CommissionManager.Reporting/CommissionManager.Reporting.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CommissionManager.Engine.Tests/CommissionManager.Engine.Tests.csproj" />
+    <Project Path="tests/CommissionManager.Integration.Tests/CommissionManager.Integration.Tests.csproj" />
+  </Folder>
+</Solution>

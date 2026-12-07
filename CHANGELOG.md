@@ -1,0 +1,61 @@
+# Commission Manager changelog
+
+## 1.1.2
+
+- Made the assigned method version, standard sales target, standard rate and standard retail and wholesale rewards read-only and copyable in period performance.
+- Limited performance writes to sales, customers, invoices and retail and wholesale counts. Added a SQLite trigger to protect the four standard values on existing participations.
+- Added regressions for existing assignments, new defaults, SQLite upgrades, historical reports and Excel values. Preserved the approved Rial formulas and rounding.
+
+## 1.1.1
+
+- Fixed Add Level, Remove Level and row reordering in the commission, retail and wholesale grids. Grid operations now select cells and synchronize the active edit before changing rows.
+- Moved required-value and range validation to Save. Blank entries remain editable, and invalid fields receive a Persian inline message. The designated Standard row remains protected even while another row is being renamed.
+- Replaced recursive dispatcher dialogs with a single logged fault and a controlled shutdown if unexpected UI state becomes invalid. Expected business and file errors remain recoverable.
+- Added automated WPF regressions and rebuilt the Windows x64 release without a schema or financial-policy change.
+
+## 1.1.0
+
+- Password-protected the shared Base Settings route, with an editable local JSON file and fail-closed behavior.
+- Removed the supervisor multiplier from seller WPF and XLSX views. Kept the dedicated supervisor report and approved calculations.
+- Presented inclusive whole-Rial upper limits with exact fractional-boundary handling.
+- Fixed nested wheel routing, right-hand report whitespace, small-grid viewport sizing and same-page scroll restoration.
+- Added live numeric grouping, validation and caret handling. Suppressed false dirty states from initial formatting.
+- Made the participation method version read-only, with transactional and SQLite enforcement.
+- Improved editable grid borders, focus indication, Tab and Shift+Tab, and inline validation.
+
+## 1.0.1 baseline
+
+## Fixed
+
+- Validate SQLite structure and finalized-record completeness before accepting a backup.
+- Limit the history page audit query at the database.
+- Fit the initial window to the desktop work area and make the sidebar scroll at compact heights.
+
+- Reject invalid saved theme, retention and backup-folder settings before applying them.
+
+## Changed
+
+- Render an explicit theme background on the desktop root layout.
+- Publish through a staging directory before replacing the stable local app.
+- Keep engine rule version 1.0.0 and the approved Rial formulas.
+
+## Improved
+
+- Preserve the prior local app at a separate path during publication.
+- Added benchmark, desktop capture and regression evidence against isolated fixtures.
+
+## Added
+
+- Root Commission Manager shortcut, application icon and release checksums.
+- 26 automated cases covering independent financial expectations, restore guards and audit query ordering.
+
+## Security
+
+- Missing financial lock definitions or required finalized records block database acceptance.
+- NuGet advisory check includes direct and transitive dependencies.
+
+## Known limitations
+
+- Installer is unsigned and SQLite data uses Windows filesystem access controls.
+- Mixed-direction codes can display in a reordered visual sequence.
+- Native DPI and full dialog-workflow verification remain incomplete.
