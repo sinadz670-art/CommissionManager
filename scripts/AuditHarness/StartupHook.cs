@@ -41,6 +41,12 @@ public static class StartupHook
             var vm = (WorkspaceViewModel)window.DataContext;
             while (vm.Busy) await Task.Delay(50);
             string mode = Environment.GetEnvironmentVariable("COMMISSIONMANAGER_WPF_MODE") ?? "interactive";
+            if (mode is "components" or "components-reopen")
+            {
+                await Program.VerifyComponents(window, vm, output, mode == "components-reopen", Navigate, Layout);
+                app.Shutdown();
+                return;
+            }
             if (mode is "period-settings" or "period-reopen" or "period-interactive")
             {
                 await Program.VerifyPeriodSettings(window, vm, output, mode, () => Navigate(Key.D4), InvokeButton, Layout);
@@ -108,6 +114,8 @@ public static class StartupHook
         catch (Exception e)
         {
             File.WriteAllText(Path.Combine(output, "published-test-error.txt"), e.ToString());
+            if (app.MainWindow is MainWindow { DataContext: WorkspaceViewModel failed })
+                failed.Dirty = false;
             app.Shutdown(1);
         }
     }

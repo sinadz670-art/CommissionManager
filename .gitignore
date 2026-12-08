@@ -78,6 +78,8 @@ secrets.*
 *.webp
 !/docs/images/dashboard-light.png
 !/docs/images/dashboard-dark.png
+!/docs/images/v1.2.0-method-builder-light.png
+!/docs/images/v1.2.0-seller-report-dark.png
 
 # Installers, published builds and archives
 *.lnk

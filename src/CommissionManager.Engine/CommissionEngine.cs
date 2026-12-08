@@ -9,7 +9,7 @@ public sealed record RewardBreakdown(int Count, IReadOnlyList<RewardBand> Levels
 public sealed record Calculation(IReadOnlyList<CommissionBand> Bands, string? Level, decimal? EffectiveRate,
     decimal? Commission, RewardBreakdown Retail, RewardBreakdown Wholesale, decimal? Benefits, decimal? Supervisor);
 
-public sealed class CommissionEngine
+public sealed partial class CommissionEngine
 {
     public const string Version = "1.0.0";
     private readonly ISupervisorRule? supervisor;
@@ -28,7 +28,17 @@ public sealed class CommissionEngine
         Validation.Require(new StandardValuesValidator(), standard);
         Validation.Require(new PerformanceValidator(), input);
 
-        CommissionRule[] rules = method.Commission.OrderBy(x => x.SalesMultiplier).ToArray();
+        var sale = Period(method.Commission, standard, input);
+        RewardBreakdown retail = Reward(method.Retail, standard.RetailReward, input.RetailCount);
+        RewardBreakdown wholesale = Reward(method.Wholesale, standard.WholesaleReward, input.WholesaleCount);
+        return new Calculation(sale.Bands, sale.Level, sale.Rate, sale.Amount, retail, wholesale,
+            sale.Amount + retail.Amount + wholesale.Amount, sale.Supervisor);
+    }
+
+    private (CommissionBand[] Bands, string? Level, decimal? Rate, decimal? Amount, decimal? Supervisor, decimal? SupervisorRate)
+        Period(IReadOnlyList<CommissionRule> levels, StandardValues standard, PerformanceInput input)
+    {
+        CommissionRule[] rules = levels.OrderBy(x => x.SalesMultiplier).ToArray();
         decimal[] thresholds = rules.Select(x => standard.SalesTarget * x.SalesMultiplier / 100).ToArray();
         int reached = Array.FindLastIndex(thresholds, x => x <= input.Sales);
         if (reached < 0 && Policy.BelowThreshold == BelowThreshold.LowestLevel)
@@ -41,14 +51,13 @@ public sealed class CommissionEngine
         CommissionBand? achieved = reached < 0 ? null : bands[reached];
         decimal? rate = achieved?.Rate ?? (Policy.BelowThreshold == BelowThreshold.Zero ? 0m : null);
         decimal? commission = rate.HasValue ? Policy.Payable(input.Sales * rate.Value / 100) : null;
-        RewardBreakdown retail = Reward(method.Retail, standard.RetailReward, input.RetailCount);
-        RewardBreakdown wholesale = Reward(method.Wholesale, standard.WholesaleReward, input.WholesaleCount);
         decimal? supervisorAmount = CanFinalize ? Policy.Payable(supervisor!.Calculate(standard, input, achieved)) : null;
         if (supervisorAmount < 0)
             throw new BusinessException("مبلغ پورسانت مسئول فروش معتبر نیست.");
 
-        return new Calculation(bands, achieved?.Name, rate, commission, retail, wholesale,
-            commission + retail.Amount + wholesale.Amount, supervisorAmount);
+        decimal? supervisorRate = Policy.SupervisorRuleId == StandardRateSupervisorRule.Version
+            ? StandardRateSupervisorRule.EffectiveRate(standard.Rate, achieved) : null;
+        return (bands, achieved?.Name, rate, commission, supervisorAmount, supervisorRate);
     }
 
     private RewardBreakdown Reward(IReadOnlyList<RewardRule> rules, long standardAmount, int count)

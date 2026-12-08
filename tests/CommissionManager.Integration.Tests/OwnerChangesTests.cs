@@ -118,7 +118,7 @@ public sealed class OwnerChangesTests : IAsyncLifetime
         {
             await connection.OpenAsync();
             await using var command = connection.CreateCommand();
-            command.CommandText = """
+            command.CommandText = LegacySchema.RemoveComponents + """
                 DROP TRIGGER LockPerformanceStandardValues;
                 DROP TRIGGER LockPerformanceMethodVersion;
                 DELETE FROM __EFMigrationsHistory WHERE MigrationId IN
@@ -128,7 +128,7 @@ public sealed class OwnerChangesTests : IAsyncLifetime
         }
 
         await Storage.Restore(old);
-        Assert.EndsWith("LockPerformanceStandardValues", (await Storage.Information()).Migration);
+        Assert.EndsWith("DynamicCommissionComponents", (await Storage.Information()).Migration);
         var restored = (await Store.Report(period)).Sellers.Single();
         Assert.Equal(participant.MethodVersionId, restored.Seller.MethodVersionId);
         Assert.Equal(saved.Calculation.Supervisor, restored.Calculation.Supervisor);
@@ -201,7 +201,7 @@ public sealed class OwnerChangesTests : IAsyncLifetime
         {
             await connection.OpenAsync();
             await using var prior = connection.CreateCommand();
-            prior.CommandText = """
+            prior.CommandText = LegacySchema.RemoveComponents + """
                 DROP TRIGGER LockPerformanceStandardValues;
                 DELETE FROM __EFMigrationsHistory WHERE MigrationId = '20261207000100_LockPerformanceStandardValues';
                 UPDATE SellerPerformances SET SalesTarget = 1_100_000_000, Rate = 12500, RetailReward = 150, WholesaleReward = 250;
@@ -210,7 +210,7 @@ public sealed class OwnerChangesTests : IAsyncLifetime
         }
 
         await Storage.Initialize();
-        Assert.EndsWith("LockPerformanceStandardValues", (await Storage.Information()).Migration);
+        Assert.EndsWith("DynamicCommissionComponents", (await Storage.Information()).Migration);
         Assert.Equal(participant with { Standard = new StandardValues(1_100_000_000, 1.25m, 150, 250) },
             (await Store.Participants(period)).Single());
         Assert.Single(await Storage.Backups(location.Backups), x => Path.GetFileName(x.Path).Contains("before-migration"));

@@ -10,13 +10,29 @@ public sealed class SellerWorkbook
     public string DefaultName(SellerReport report)
     {
         var period = report.Period;
-        string raw = $"{report.Seller.Name} - {period.Year:0000}-{period.Month:00} - {period.Campaign} - v{period.Revision}";
+        return FileName($"{report.Seller.Name} - {period.Year:0000}-{period.Month:00} - {period.Campaign} - v{period.Revision}");
+    }
+
+    public string DefaultName(PeriodReport report) =>
+        FileName($"پورسانت مسئول فروش - {report.Period.Year:0000}-{report.Period.Month:00} - {report.Period.Campaign} - v{report.Period.Revision}");
+
+    private static string FileName(string raw)
+    {
         char[] invalid = Path.GetInvalidFileNameChars();
         string name = string.Concat(raw.Select(x => invalid.Contains(x) ? '-' : x)).Trim();
         return name[..Math.Min(name.Length, 160)] + ".xlsx";
     }
 
-    public void Save(SellerReport report, string output)
+    public void Save(SellerReport report, string output) =>
+        Write(output, "گزارش عملکرد فروشنده", "گزارش فروشنده", $"گزارش عملکرد {report.Seller.Name}", report.Period,
+            report.Policy.CurrencyLabel, ReportLayout.Seller(report));
+
+    public void Save(PeriodReport report, string output) =>
+        Write(output, "پورسانت مسئول فروش", "پورسانت مسئول فروش", "گزارش پورسانت مسئول فروش", report.Period,
+            "ریال", [ReportLayout.Supervisor(report)]);
+
+    private static void Write(string output, string title, string sheetName, string headline, PeriodDetails period,
+        string currency, IReadOnlyList<ReportSection> sections)
     {
         string path = Path.GetFullPath(output);
         string directory = Path.GetDirectoryName(path)!;
@@ -24,15 +40,14 @@ public sealed class SellerWorkbook
         try
         {
             using var workbook = new XLWorkbook();
-            workbook.Properties.Title = "گزارش عملکرد فروشنده";
-            workbook.Properties.Subject = report.Period.Campaign;
-            var sheet = workbook.Worksheets.Add("گزارش فروشنده");
+            workbook.Properties.Title = title;
+            workbook.Properties.Subject = period.Campaign;
+            var sheet = workbook.Worksheets.Add(sheetName);
             sheet.RightToLeft = true;
             sheet.Style.Font.SetFontName("Vazirmatn").Font.SetFontSize(11);
             sheet.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
             sheet.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
             sheet.ShowGridLines = false;
-            var sections = ReportLayout.Seller(report);
             int width = Math.Max(4, sections.SelectMany(x => x.Rows).Max(x => x.Count));
             sheet.Column(1).Width = 32;
             sheet.Columns(2, width).Width = 24;
@@ -42,9 +57,9 @@ public sealed class SellerWorkbook
             sheet.PageSetup.PagesTall = 0;
             sheet.PageSetup.SetRowsToRepeatAtTop(1, 2);
             sheet.PageSetup.SetColumnsToRepeatAtLeft(1, 1);
-            string status = report.Period.Status == PeriodStatus.Draft ? "پیش‌نویس" : "نهایی";
-            Banner(sheet, 1, width, $"گزارش عملکرد {report.Seller.Name} · {status}", "#173956", 17, 35);
-            Banner(sheet, 2, width, $"{PersianDates.Period(report.Period)}  |  واحد پرداخت {report.Policy.CurrencyLabel}", "#285472", 11, 26);
+            string status = period.Status == PeriodStatus.Draft ? "پیش‌نویس" : "نهایی";
+            Banner(sheet, 1, width, $"{headline} · {status}", "#173956", 17, 35);
+            Banner(sheet, 2, width, $"{PersianDates.Period(period)}  |  {PersianDates.Date(period.Start)} تا {PersianDates.Date(period.End)}  |  نسخه {PersianDates.Number(period.Revision)}  |  واحد پرداخت {currency}", "#285472", 11, 26);
 
             int row = 4;
             bool containsExactText = false;

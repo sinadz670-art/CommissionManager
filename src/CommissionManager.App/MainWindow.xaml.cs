@@ -219,11 +219,11 @@ public partial class MainWindow : FluentWindow
         if (track) entry.TextChanged += (_, _) => vm.Editing();
         return entry;
     }
-    private TextBox NumberEntry(string label, string value, bool fraction = false, double width = 196)
+    private TextBox NumberEntry(string label, string value, bool fraction = false, double width = 196, bool track = true)
     {
         var box = Entry(label, value, track: false, width: width);
         NumericEntry.Attach(box, fraction);
-        box.TextChanged += (_, _) => vm.Editing();
+        if (track) box.TextChanged += (_, _) => vm.Editing();
         return box;
     }
 

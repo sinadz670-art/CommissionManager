@@ -164,7 +164,7 @@ public sealed class DatabaseWorkflowTests : IAsyncLifetime
     {
         var data = await Prepare();
         await store.FinalizePeriod(data.Period);
-        Assert.EndsWith("LockPerformanceStandardValues", (await storage.Information()).Migration);
+        Assert.EndsWith("DynamicCommissionComponents", (await storage.Information()).Migration);
         await using var connection = new SqliteConnection($"Data Source={location.FilePath};Foreign Keys=True;Pooling=False");
         await connection.OpenAsync();
         await using var command = connection.CreateCommand();

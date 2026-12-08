@@ -58,20 +58,27 @@ public partial class MainWindow
             return heading;
         }
         PeriodReport report = await vm.Store.Report(period.Id);
+        heading.Children.Add(Toolbar(Action("خروجی اکسل", () => Export(report), true)));
         heading.Children.Add(Surface(Text($"جمع پورسانت مسئول فروش   {Num(report.Supervisor)} ریال", 19, true)));
         var layout = ReportLayout.Supervisor(report);
-        var grid = Table(layout.Rows.Skip(1).Take(report.Sellers.Count).ToArray(),
-            ("نام فروشنده", "[0].Display"), ("سطح کسب‌شده", "[1].Display"), ("درصد فروشنده", "[2].Display"),
-            ("ضریب مسئول فروش", "[3].Display"), ("فروش (ریال)", "[4].Display"), ("پورسانت مسئول (ریال)", "[5].Display"));
+        var columns = layout.Rows[0].Select((cell, index) => (cell.Text, $"[{index}].Display")).ToArray();
+        var grid = Table(layout.Rows.Skip(1).SkipLast(1).ToArray(), columns);
+        foreach (var column in grid.Columns) column.MinWidth = 103;
         return WithHeader(heading, grid);
     }
 
     private async Task Export(SellerReport report)
+        => await ExportWorkbook("ذخیره گزارش فروشنده", vm.Workbook.DefaultName(report), path => vm.Workbook.Save(report, path));
+
+    private async Task Export(PeriodReport report)
+        => await ExportWorkbook("ذخیره گزارش مسئول فروش", vm.Workbook.DefaultName(report), path => vm.Workbook.Save(report, path));
+
+    private async Task ExportWorkbook(string title, string fileName, Action<string> save)
     {
-        var dialog = new SaveFileDialog { Title = "ذخیره گزارش فروشنده", FileName = vm.Workbook.DefaultName(report),
+        var dialog = new SaveFileDialog { Title = title, FileName = fileName,
             Filter = "گزارش اکسل (*.xlsx)|*.xlsx", DefaultExt = ".xlsx", AddExtension = true, OverwritePrompt = true };
         if (dialog.ShowDialog(this) != true) return;
-        await Task.Run(() => vm.Workbook.Save(report, dialog.FileName));
+        await Task.Run(() => save(dialog.FileName));
         vm.Notice = "گزارش اکسل ذخیره شد.";
     }
 

@@ -14,7 +14,13 @@ Retail and wholesale have separate thresholds and separate standard reward amoun
 
 ## Supervisor
 
-For each seller, multiply the seller's standard commission rate by the achieved level's supervisor multiplier and divide by 100. Apply this rate to that seller's entire period sales. Seller commission, seller step multiplier and recruitment rewards do not affect the supervisor result. The supervisor report sums each rounded seller contribution.
+For each assigned Period Commission component, multiply its captured seller standard commission rate by that component's achieved level supervisor multiplier and divide by 100. Apply the rate to that component's entire actual sales amount. Round each component contribution independently. The supervisor total for a seller is the sum of their rounded contributions, and the period total is the sum across sellers. Seller commission, the seller commission multiplier, recruitment rewards and Product Sales have no effect on the supervisor result.
+
+## Product Sales
+
+Each Product Sales component uses its own nonnegative whole quantity. Its levels use distinct nonnegative integer minimum quantities and fixed nonnegative Rial amounts. The highest minimum at or below the actual quantity determines the single payout. Below the lowest threshold, the payout is zero. The report displays an inclusive integer maximum of the next threshold minus one and labels the last band «بدون سقف».
+
+For levels at 5 units paying 50,000,000 Rial and 10 units paying 120,000,000 Rial, 4 units pay zero, 5 and 9 units pay 50,000,000 Rial, and 10 or more units pay 120,000,000 Rial. A zero threshold explicitly qualifies zero units. Every Product Sales instance is independent. The seller receives its fixed payout even if sales commission is zero. The total seller benefits sum all assigned seller payouts, including Product Sales.
 
 ## Amounts
 
@@ -24,4 +30,6 @@ The finalization workflow requires a known approved policy with the matching ver
 
 ## Assigned period settings
 
-When a seller joins a period, the system copies their assigned method version, standard sales target, standard commission rate, standard retail reward and standard wholesale reward. Those values stay fixed for that participation. A revision inherits them from the original participation. Performance editing changes only sales, period customers, invoices, and the two recruitment counts.
+When a seller joins a period, the system copies their assigned method version and the standard values needed by each assigned component. Product Sales uses the method's fixed levels and has no seller-specific standard amount. Performance editing accepts period customers, invoices and each component's actual sales or count. A revision inherits the original assignments, standards and performance. A user who authenticates with the Base Settings password may set a display name for a component in a draft period. The alias affects display only and is kept in the finalized snapshot.
+
+Dashboard financial totals are for the selected period revision. The recent list excludes a finalized revision after its replacement is finalized. Reports still expose earlier revisions through period selection and history. Where multiple Period Commission inputs might represent the same sales, the dashboard omits the aggregate sales amount. Approved commission and supervisor amounts are still calculated independently for each configured component.

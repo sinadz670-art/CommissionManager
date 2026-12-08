@@ -20,6 +20,7 @@ public static class ReportLayout
         var result = report.Calculation;
         var standard = seller.Standard;
         string currency = report.Policy.CurrencyLabel;
+        if (report.Components is { } components) return DynamicSeller(report, components);
         var levels = result.Bands;
         var rules = report.Rules.Commission.ToDictionary(x => x.Name, StringComparer.Ordinal);
         return
@@ -63,18 +64,99 @@ public static class ReportLayout
     {
         var rows = new List<IReadOnlyList<ReportCell>>
         {
-            new[] { T("نام فروشنده"), T("سطح کسب‌شده"), T("درصد پورسانت فروشنده"),
-                T("ضریب مسئول فروش"), T("مبلغ فروش دوره"), T("پورسانت مسئول فروش") }
+            new[] { T("نام فروشنده"), T("کد فروشنده"), T("مؤلفه پورسانت دوره"), T("سطح کسب‌شده"), T("درصد پورسانت فروشنده"),
+                T("ضریب مسئول فروش"), T("درصد نهایی مسئول فروش"), T("مبلغ فروش دوره (ریال)"), T("پورسانت مسئول فروش (ریال)") }
         };
         foreach (var seller in report.Sellers)
         {
-            var result = seller.Calculation;
-            var achieved = result.Bands.SingleOrDefault(x => x.Achieved);
-            rows.Add([T(seller.Seller.Name), T(result.Level ?? "زیر حداقل سطح"), P(result.EffectiveRate),
-                achieved is null ? T("—") : P(achieved.SupervisorMultiplier), A(seller.Seller.Input.Sales), A(result.Supervisor)]);
+            if (seller.Components is { } components)
+            {
+                foreach (var component in components.Where(x => x.Type == ComponentType.PeriodCommission))
+                    Add(component.Name, component.AchievedLevel, component.EffectiveRate, component.CommissionBands?.SingleOrDefault(x => x.Achieved),
+                        component.SupervisorRate, component.Assignment.Actual.Sales, component.SupervisorAmount);
+            }
+            else
+            {
+                var result = seller.Calculation;
+                var achieved = result.Bands.SingleOrDefault(x => x.Achieved);
+                decimal? supervisorRate = seller.Policy.SupervisorRuleId == StandardRateSupervisorRule.Version
+                    ? StandardRateSupervisorRule.EffectiveRate(seller.Seller.Standard.Rate, achieved) : null;
+                Add(MethodComponent.Label(ComponentType.PeriodCommission), result.Level, result.EffectiveRate,
+                    achieved, supervisorRate, seller.Seller.Input.Sales, result.Supervisor);
+            }
+            rows.Add(Total($"جمع {seller.Seller.Name} · {seller.Seller.Code}", seller.Calculation.Supervisor));
+
+            void Add(string name, string? level, decimal? rate, CommissionBand? achieved, decimal? supervisorRate, long sales, decimal? amount) =>
+                rows.Add([T(seller.Seller.Name), T(seller.Seller.Code), T(name), T(level ?? "زیر حداقل سطح"), P(rate),
+                    achieved is null ? T("—") : P(achieved.SupervisorMultiplier), P(supervisorRate), A(sales), A(amount)]);
         }
-        rows.Add([T("جمع پورسانت مسئول فروش"), T(""), T(""), T(""), T(""), A(report.Supervisor)]);
+        rows.Add(Total("جمع پورسانت مسئول فروش", report.Supervisor));
         return new ReportSection("پورسانت مسئول فروش (ریال)", rows, true);
+
+        static ReportCell[] Total(string name, decimal? value) => [T(name), T(""), T(""), T(""), T(""), T(""), T(""), T(""), A(value)];
+    }
+
+    private static IReadOnlyList<ReportSection> DynamicSeller(SellerReport report, IReadOnlyList<ComponentResult> components)
+    {
+        var seller = report.Seller;
+        var period = report.Period;
+        string currency = report.Policy.CurrencyLabel;
+        var sections = new List<ReportSection>
+        {
+            new("اطلاعات فروشنده و دوره", [
+                [T("نام فروشنده"), T(seller.Name), T("نام شغلی"), T(seller.Alias)],
+                [T("کد فروشنده"), T(seller.Code), T("روش پورسانت"), T(seller.Method)],
+                [T("تعداد مشتریان"), I(seller.Customers), T("مشتریان دوره"), I(seller.Input.Customers)],
+                [T("فاکتور نهایی"), I(seller.Input.Invoices), T("نسخه روش"), I(seller.MethodVersion)],
+                [T("طرح فروش"), T(period.Campaign), T("نسخه دوره"), I(period.Revision)],
+                [T("تاریخ شروع"), T(PersianDates.Date(period.Start)), T("تاریخ پایان"), T(PersianDates.Date(period.End))],
+                [T("وضعیت"), T(period.Status == PeriodStatus.Finalized ? "نهایی" : "پیش‌نویس"), T("نسخه موتور"), T(report.EngineVersion)]
+            ])
+        };
+        foreach (var component in components)
+        {
+            var assigned = component.Assignment;
+            string title = $"{component.Name} ({currency})";
+            switch (component.Type)
+            {
+                case ComponentType.PeriodCommission:
+                    var bands = component.CommissionBands!;
+                    var rules = assigned.Rule.Commission.ToDictionary(x => x.Name, StringComparer.Ordinal);
+                    sections.Add(new(title, [
+                        BandRow("نام سطح", bands, x => T(x.Name)),
+                        BandRow("ضریب مبلغ سطح", bands, x => P(rules[x.Name].SalesMultiplier)),
+                        BandRow("ضریب پورسانت سطح", bands, x => P(rules[x.Name].CommissionMultiplier)),
+                        BandRow("حداقل مبلغ (شامل)", bands, x => A(x.Minimum)),
+                        BandRow("سقف مبلغ (شامل)", bands, x => x.UpperExclusive is decimal max ? A(decimal.Ceiling(max) - 1) : T("بدون سقف")),
+                        BandRow("درصد پورسانت سطح", bands, x => P(x.Rate)),
+                        [T("فروش استاندارد"), A(assigned.Standard?.SalesTarget), T("درصد استاندارد"), P(assigned.Standard?.Rate)],
+                        [T("مبلغ فروش دوره"), A(assigned.Actual.Sales), T("سطح کسب‌شده"), T(component.AchievedLevel ?? "زیر حداقل سطح")],
+                        [T("مبلغ پورسانت"), A(component.Amount), T("درصد محاسبه‌شده"), P(component.EffectiveRate)]
+                    ], true));
+                    break;
+                case ComponentType.ProductSales:
+                    var products = component.ProductBands!;
+                    sections.Add(new(title, [
+                        ProductRow("نام سطح", x => T(x.Name)),
+                        ProductRow("حداقل تعداد فروش", x => I(x.Minimum)),
+                        ProductRow("حداکثر تعداد فروش (شامل)", x => x.MaximumInclusive is int maximum ? I(maximum) : T("بدون سقف")),
+                        ProductRow("مبلغ پاداش هر سطح", x => A(x.Reward)),
+                        [T("تعداد کالای فروخته‌شده"), I(assigned.Actual.Quantity), T("سطح کسب‌شده"), T(component.AchievedLevel ?? "زیر حداقل سطح")],
+                        [T("مبلغ پاداش کسب‌شده"), A(component.Amount)]
+                    ], true));
+                    ReportCell[] ProductRow(string label, Func<ProductBand, ReportCell> selector) =>
+                        products.Select(x => selector(x) with { Achieved = x.Achieved }).Prepend(T(label)).ToArray();
+                    break;
+                default:
+                    var section = Rewards(title, component.Recruitment!);
+                    sections.Add(section with { Rows = [.. section.Rows, [T("پاداش استاندارد"), A(assigned.Standard?.Reward)]] });
+                    break;
+            }
+        }
+        var summary = components.Select<ComponentResult, IReadOnlyList<ReportCell>>(x => [T(x.Name), A(x.Amount)]).ToList();
+        summary.Add([T("جمع مزایای فروشنده"), A(report.Calculation.Benefits)]);
+        sections.Add(new($"جمع مزایا ({currency})", summary));
+        return sections;
     }
 
     private static ReportSection Rewards(string title, RewardBreakdown reward) => new(title, [

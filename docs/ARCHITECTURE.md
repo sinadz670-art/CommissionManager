@@ -47,3 +47,32 @@ Base Settings authentication reads an owner-editable JSON file at the shared nav
 Migration `20261206000200_LockPerformanceMethodVersion` adds a SQLite trigger that rejects changes to an existing participation's `MethodVersionId`. Restoration resolves the expected schema from the backup's applied migration history, validates it, and upgrades the staged copy before replacing the live database.
 
 Migration `20261207000100_LockPerformanceStandardValues` adds a second trigger for the copied sales target, commission rate, retail reward and wholesale reward. Both triggers protect draft and finalized rows. The Application save contract takes the period ID, participation ID and performance inputs, keeping assigned settings out of the write.
+
+## 1.2.0 versioned calculation components
+
+Each item has a stable identifier, calculation type, user-defined display name and position within a method version. Renaming or moving an item preserves its ID. Duplicating an item or method allocates a new ID. The engine dispatches by type and delegates Period Commission and recruitment to the same decimal calculation routines used by earlier versions.
+
+```mermaid
+flowchart LR
+    A[Versioned method rules] --> D[Assigned participation]
+    B[Seller component defaults] --> D
+    C[Draft display name] --> D
+    E[Editable performance] --> F[Commission engine]
+    D --> F
+    F --> G[Versioned snapshot and integer payables]
+    G --> H[Seller and supervisor report layouts]
+    H --> I[WPF and Excel]
+```
+
+| Added or extended table | Keys and purpose |
+| --- | --- |
+| CommissionMethodVersions | `Dynamic` is a SQLite integer flag. Existing versions use the legacy calculation and storage adapter |
+| MethodComponents | Primary key `(VersionId, ComponentId)`. Unique `(VersionId, Position)`. Version owns the calculation type, name and position |
+| ComponentLevels | Primary key `(VersionId, ComponentId, Position)`. Unique thresholds within each versioned component. Type determines whether values are counts, whole Rial or fixed-scale percentages |
+| SellerComponentDefaults | Primary key `(SellerId, ComponentId)`. Stores reusable per-seller standards for that component ID |
+| PerformanceComponents | Primary key `(PerformanceId, ComponentId)`. Foreign keys link the participation and exact rule version. Assigned target, rate and reward are immutable. Sales or quantity can change in draft only |
+| PeriodComponentNames | Primary key `(PeriodId, ComponentId)`. Draft alias applies to participating sellers using that identity. The name is locked at finalization |
+| ComponentPayables | Primary key `(PerformanceId, ComponentId)`. Whole-Rial seller amounts and nullable supervisor amounts are immutable |
+| CommissionResults | Added the whole-Rial `Product` total. The original `Benefits` field retains its pre-1.2 subtotal meaning and constraint. Total seller benefits equal `Benefits + Product` |
+
+Migration `20261208084804_DynamicCommissionComponents` adds these tables, columns and protections. It projects each existing method version's three types and all former levels into normalized component rows using deterministic IDs. It leaves all existing rows, fixed-period assignments and JSON values intact. Component snapshot schema 2 captures the exact rules, assigned settings, inputs, aliases, breakdowns and totals. The report reader accepts unversioned 1.1.2 snapshots as schema 1 and reads their original amounts.

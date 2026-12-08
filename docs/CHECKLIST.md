@@ -60,3 +60,13 @@ The installed application's process had zero TCP connections and zero UDP endpoi
 - [x] Save only performance inputs. Keep the existing assignment lock and add a forward SQLite migration for the four standard values.
 - [x] Test direct writes against the SQLite triggers, retained draft settings, new participations, migrated data, revisions, historical calculations and XLSX.
 - [x] Run all 79 tests and verify the actual self-contained app with synthetic data.
+
+## 1.2.0 dynamic calculation components
+
+- [x] Build ordered method components, dynamic seller defaults, protected period inputs, historical reports and both XLSX exports.
+- [x] Verify the forward SQLite migration on a 1.1.2 fixture and on an isolated copy of the production backup.
+- [x] Check fixed product quantity tiers, separate supervisor commissions, immutable snapshots and finalized report confidentiality.
+- [x] Run the complete Release suite, including the previously shipped 79 cases.
+- [x] Exercise the self-contained WPF workflow, both themes, native export dialogs and restart against synthetic data.
+- [x] Preserve the production database, preferences, existing backups and security configuration, and verify stable shortcut startup.
+- [x] Verify the final installer and portable lifecycle, check release hashes and archive the measured 1.2.0 evidence.

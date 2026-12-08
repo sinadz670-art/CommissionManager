@@ -23,7 +23,11 @@ public static class FinancialLimits
 
 public sealed record CommissionRule(string Name, decimal SalesMultiplier, decimal CommissionMultiplier, decimal SupervisorMultiplier);
 public sealed record RewardRule(string Name, int MinimumCount, decimal Multiplier);
-public sealed record MethodRules(IReadOnlyList<CommissionRule> Commission, IReadOnlyList<RewardRule> Retail, IReadOnlyList<RewardRule> Wholesale);
+public sealed record MethodRules(IReadOnlyList<CommissionRule> Commission, IReadOnlyList<RewardRule> Retail, IReadOnlyList<RewardRule> Wholesale)
+{
+    public IReadOnlyList<MethodComponent>? Components { get; init; }
+    public static MethodRules Configured(IReadOnlyList<MethodComponent> components) => new([], [], []) { Components = components };
+}
 public sealed record StandardValues(long SalesTarget, decimal Rate, long RetailReward, long WholesaleReward);
 public sealed record PerformanceInput(long Sales, int Customers, int Invoices, int RetailCount, int WholesaleCount);
 
@@ -33,7 +37,10 @@ public sealed record MethodOption(long Id, string Name, bool Archived, long Vers
 }
 
 public sealed record MethodDetails(MethodOption Method, MethodRules Rules);
-public sealed record SellerDetails(long Id, string Name, string Alias, string Code, int Customers, SellerStatus Status, long MethodId, StandardValues Standard);
+public sealed record SellerDetails(long Id, string Name, string Alias, string Code, int Customers, SellerStatus Status, long MethodId, StandardValues Standard)
+{
+    public IReadOnlyList<ComponentStandard>? ComponentDefaults { get; init; }
+}
 public sealed record PeriodDetails(long Id, int Year, int Month, string Campaign, DateOnly Start, DateOnly End, string Notes,
     PeriodStatus Status = PeriodStatus.Draft, int Revision = 1, long? PreviousPeriodId = null, DateTimeOffset? FinalizedAt = null);
 public sealed record Participant(long Id, long PeriodId, long SellerId, string Name, string Alias, string Code, int Customers,

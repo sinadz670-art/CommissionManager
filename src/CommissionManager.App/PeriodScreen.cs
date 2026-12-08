@@ -109,8 +109,8 @@ public partial class MainWindow
     {
         var all = Stack();
         var table = Table(participants.Select(x => new PerformanceListRow(x)).ToArray(),
-            ("فروشنده", "Name"), ("روش و نسخه", "Method"), ("فروش (ریال)", "Sales"), ("فاکتور", "Invoices"),
-            ("خرده‌فروش", "Retail"), ("عمده‌فروش", "Wholesale"));
+            ("فروشنده", "Name"), ("روش و نسخه", "Method"), ("مشتریان دوره", "Customers"),
+            ("فاکتور", "Invoices"));
         table.Height = 225;
         var buttons = Toolbar();
         var part = participants.FirstOrDefault(x => x.Id == participantId);
@@ -192,39 +192,79 @@ public partial class MainWindow
             vm.Persisted("دوره نهایی و قفل شد.");
             await Navigate(Screen.Periods, false);
         }));
-        if (performanceEdit && part is not null) all.Children.Add(PerformanceForm(part));
+        if (performanceEdit && part is not null) all.Children.Add(PerformanceForm(part, await vm.Store.ParticipationComponents(period.Id, part.Id)));
         return all;
     }
 
-    private UIElement PerformanceForm(Participant model)
+    private UIElement PerformanceForm(Participant model, IReadOnlyList<AssignedComponent> components)
     {
         var children = Stack();
         children.Children.Add(Text($"عملکرد دوره · {model.Name} ({model.Code})", 16, true));
-        var sales = NumberEntry("مبلغ فروش (ریال)", Num(model.Input.Sales));
         var customers = NumberEntry("تعداد مشتریان دوره", Num(model.Input.Customers));
         var invoices = NumberEntry("تعداد فاکتور نهایی", Num(model.Input.Invoices));
-        var retailCount = NumberEntry("خرده‌فروش جذب یا فعال‌شده", Num(model.Input.RetailCount));
-        var wholesaleCount = NumberEntry("عمده‌فروش جذب یا فعال‌شده", Num(model.Input.WholesaleCount));
-        children.Children.Add(Toolbar(Field("مبلغ فروش (ریال)", sales), Field("مشتریان دوره", customers), Field("فاکتور نهایی", invoices),
-            Field("خرده‌فروش جذب یا فعال‌شده", retailCount), Field("عمده‌فروش جذب یا فعال‌شده", wholesaleCount)));
-        children.Children.Add(Secondary("تنظیمات محاسبه دوره · فقط خواندنی"));
-        children.Children.Add(Toolbar(
-            AssignedField("نسخه روش دوره", $"{model.Method} · نسخه {Num(model.MethodVersion)}", false),
-            AssignedField("فروش استاندارد دوره (ریال)", Num(model.Standard.SalesTarget)),
-            AssignedField("درصد استاندارد دوره", Num(model.Standard.Rate)),
-            AssignedField("پاداش استاندارد خرده‌فروش (ریال)", Num(model.Standard.RetailReward)),
-            AssignedField("پاداش استاندارد عمده‌فروش (ریال)", Num(model.Standard.WholesaleReward))));
+        children.Children.Add(Toolbar(Field("مشتریان دوره", customers), Field("فاکتور نهایی", invoices),
+            AssignedField("نسخه روش دوره", $"{model.Method} · نسخه {Num(model.MethodVersion)}", false)));
+
+        var fields = new List<(AssignedComponent Component, TextBox Actual)>();
+        foreach (var component in components)
+        {
+            var rule = component.Rule;
+            var group = Stack();
+            group.Children.Add(Text(rule.DisplayName, 15, true));
+            bool sales = rule.Type == ComponentType.PeriodCommission;
+            string label = rule.Type switch
+            {
+                ComponentType.PeriodCommission => "مبلغ فروش (ریال)",
+                ComponentType.RetailRecruitmentReward => "خرده‌فروش جذب یا فعال‌شده",
+                ComponentType.WholesaleRecruitmentReward => "عمده‌فروش جذب یا فعال‌شده",
+                _ => "تعداد کالای فروخته‌شده"
+            };
+            var actual = NumberEntry(label, sales ? Num(component.Actual.Sales) : Num(component.Actual.Quantity));
+            fields.Add((component, actual));
+            var line = Toolbar(Field(label, actual));
+            if (sales)
+            {
+                line.Children.Add(AssignedField("فروش استاندارد دوره (ریال)", Num(component.Standard?.SalesTarget)));
+                line.Children.Add(AssignedField("درصد استاندارد دوره", Num(component.Standard?.Rate)));
+            }
+            if (component.Standard?.Reward is long reward)
+                line.Children.Add(AssignedField("پاداش استاندارد (ریال)", Num(reward)));
+            line.Children.Add(Action("تغییر نام نمایشی دوره", async () =>
+            {
+                if (vm.Dirty) throw new BusinessException("پیش از تغییر نام، عملکرد را ذخیره کنید.");
+                if (!UnlockBaseSettings()) return;
+                string? displayName = PeriodComponentName(rule.DisplayName);
+                if (displayName is null) return;
+                await vm.Store.RenamePeriodComponent(model.PeriodId, rule.Id, displayName);
+                vm.Persisted("نام نمایشی مؤلفه در این دوره ثبت شد.");
+                await Navigate(Screen.Periods, false);
+            }));
+            group.Children.Add(line);
+            if (rule.Type == ComponentType.ProductSales)
+            {
+                var tiers = rule.Products.OrderBy(x => x.MinimumQuantity).Select(x => new
+                    { x.Name, Minimum = Num(x.MinimumQuantity), Reward = Num(x.Reward) }).ToArray();
+                var grid = Table(tiers, ("نام سطح", "Name"), ("حداقل تعداد کالا", "Minimum"), ("پاداش سطح (ریال)", "Reward"));
+                grid.Height = Math.Clamp(tiers.Length * 33 + 44, 81, 198);
+                grid.IsTabStop = false;
+                group.Children.Add(new Expander { Header = "سطوح پاداش تخصیص‌یافته", Content = grid });
+            }
+            children.Children.Add(group);
+        }
+        if (fields.Count == 0) children.Children.Add(Secondary("این روش مؤلفه‌ای برای ثبت عملکرد مالی ندارد."));
 
         async Task Save()
         {
-            var input = new PerformanceInput(Whole(sales), (int)Whole(customers, int.MaxValue), (int)Whole(invoices, int.MaxValue),
-                (int)Whole(retailCount, int.MaxValue), (int)Whole(wholesaleCount, int.MaxValue));
-            await vm.Store.SavePerformance(model.PeriodId, model.Id, input);
+            var values = fields.Select(x => x.Component.Rule.Type == ComponentType.PeriodCommission
+                ? new ComponentInput(x.Component.Rule.Id, Sales: Whole(x.Actual))
+                : new ComponentInput(x.Component.Rule.Id, Quantity: (int)Whole(x.Actual, int.MaxValue))).ToArray();
+            await vm.Store.SaveComponentPerformance(model.PeriodId, model.Id, (int)Whole(customers, int.MaxValue),
+                (int)Whole(invoices, int.MaxValue), values);
             vm.Persisted("عملکرد دوره ذخیره شد.");
             await Navigate(Screen.Periods, false);
         }
         savePage = Save;
-        foreach (var field in new[] { sales, customers, invoices, retailCount, wholesaleCount })
+        foreach (var field in fields.Select(x => x.Actual).Prepend(invoices).Prepend(customers))
             field.GotKeyboardFocus += (_, _) => savePage = Save;
         children.Children.Add(Toolbar(Action("ذخیره عملکرد", Save, true)));
         return Surface(children);
@@ -244,13 +284,43 @@ public partial class MainWindow
         }
     }
 
+    private string? PeriodComponentName(string currentName)
+    {
+        var dialog = new Window
+        {
+            Title = "نام نمایشی مؤلفه در این دوره", Owner = this, WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            FlowDirection = FlowDirection.RightToLeft, SizeToContent = SizeToContent.Height, Width = 465,
+            ResizeMode = ResizeMode.NoResize, FontFamily = FontFamily, ShowInTaskbar = false
+        };
+        dialog.SetResourceReference(BackgroundProperty, "ApplicationBackgroundBrush");
+        dialog.SetResourceReference(ForegroundProperty, "TextFillColorPrimaryBrush");
+        var panel = Stack();
+        panel.Margin = new Thickness(18);
+        var name = Entry("نام نمایشی مؤلفه", currentName, false, 350);
+        name.MaxLength = 120;
+        var validation = Text("", 13);
+        validation.SetResourceReference(TextBlock.ForegroundProperty, "SystemFillColorCriticalBrush");
+        var ok = new Wpf.Ui.Controls.Button { Content = "ذخیره نام", IsDefault = true };
+        ok.Click += (_, _) =>
+        {
+            if (string.IsNullOrWhiteSpace(name.Text)) validation.Text = "نام نمایشی را وارد کنید.";
+            else dialog.DialogResult = true;
+        };
+        panel.Children.Add(Secondary("این نام برای مؤلفه در گزارش این دوره استفاده می‌شود."));
+        panel.Children.Add(Field("نام نمایشی مؤلفه", name));
+        panel.Children.Add(validation);
+        panel.Children.Add(Toolbar(ok, new Wpf.Ui.Controls.Button { Content = "انصراف", IsCancel = true }));
+        dialog.Content = panel;
+        dialog.Loaded += (_, _) => { name.Focus(); name.SelectAll(); };
+        return dialog.ShowDialog() == true ? name.Text : null;
+    }
+
+
     private sealed record PerformanceListRow(Participant Model)
     {
         public string Name => Model.Name;
         public string Method => $"{Model.Method} · {Num(Model.MethodVersion)}";
-        public string Sales => Num(Model.Input.Sales);
+        public string Customers => Num(Model.Input.Customers);
         public string Invoices => Num(Model.Input.Invoices);
-        public string Retail => Num(Model.Input.RetailCount);
-        public string Wholesale => Num(Model.Input.WholesaleCount);
     }
 }

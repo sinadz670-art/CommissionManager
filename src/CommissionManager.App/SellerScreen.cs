@@ -46,7 +46,10 @@ public partial class MainWindow
         root.Children.Add(Surface(table, new Thickness(0)));
         if (selected is not null || newSeller || sellers.Count == 0)
         {
-            root.Children.Add(SellerForm(selected, methods));
+            var configurations = new Dictionary<long, MethodDetails>();
+            foreach (var method in methods.Where(x => !x.Archived || x.Id == selected?.MethodId))
+                configurations[method.Id] = await vm.Store.Method(method.Id);
+            root.Children.Add(SellerForm(selected, methods, configurations));
         }
         else root.Children.Add(Secondary("برای ویرایش یا مشاهده تاریخچه، یک فروشنده را باز کنید."));
         return Scroller(root);
@@ -60,7 +63,8 @@ public partial class MainWindow
         }
     }
 
-    private UIElement SellerForm(SellerDetails? model, IReadOnlyList<MethodOption> methods)
+    private UIElement SellerForm(SellerDetails? model, IReadOnlyList<MethodOption> methods,
+        IReadOnlyDictionary<long, MethodDetails> configurations)
     {
         var fields = Stack();
         fields.Children.Add(Text(model is null ? "ثبت فروشنده" : model.Name, 16, true));
@@ -72,17 +76,52 @@ public partial class MainWindow
         var available = methods.Where(x => !x.Archived || x.Id == model?.MethodId).Select(x => x.Id).ToArray();
         var method = Choice(available, x => methods.Single(m => m.Id == x).Label, model?.MethodId ?? available.FirstOrDefault());
         var status = Choice(Enum.GetValues<SellerStatus>(), State, model?.Status ?? SellerStatus.Active);
-        method.SelectionChanged += (_, _) => vm.Editing();
         status.SelectionChanged += (_, _) => vm.Editing();
 
-        var target = NumberEntry("مبلغ استاندارد فروش (ریال)", model is null ? "" : Num(model.Standard.SalesTarget));
-        var rate = NumberEntry("درصد پورسانت استاندارد", model is null ? "" : Num(model.Standard.Rate), fraction: true);
-        var retail = NumberEntry("پاداش استاندارد خرده‌فروش (ریال)", Num(model?.Standard.RetailReward ?? 0));
-        var wholesale = NumberEntry("پاداش استاندارد عمده‌فروش (ریال)", Num(model?.Standard.WholesaleReward ?? 0));
         fields.Children.Add(Toolbar(Field("نام فروشنده", name), Field("نام شغلی", alias), Field("کد فروشنده", code), Field("تعداد مشتریان", customers)));
-        fields.Children.Add(Toolbar(Field("روش پورسانت", method), Field("وضعیت", status),
-            Field("مبلغ استاندارد فروش (ریال)", target), Field("درصد پورسانت استاندارد", rate),
-            Field("پاداش استاندارد خرده‌فروش (ریال)", retail), Field("پاداش استاندارد عمده‌فروش (ریال)", wholesale)));
+        fields.Children.Add(Toolbar(Field("روش پورسانت", method), Field("وضعیت", status)));
+        var standards = Stack();
+        fields.Children.Add(standards);
+        var controls = new Dictionary<long, (StackPanel Panel, List<(MethodComponent Rule, TextBox Amount, TextBox? Rate)> Entries)>();
+        void ShowStandards()
+        {
+            standards.Children.Clear();
+            if (method.SelectedValue is not long selected || !configurations.TryGetValue(selected, out var detail)) return;
+            if (!controls.TryGetValue(selected, out var cached))
+            {
+                cached = (Stack(), []);
+                controls.Add(selected, cached);
+                foreach (var rule in detail.Rules.Components ?? [])
+                {
+                    if (rule.Type == ComponentType.ProductSales) continue;
+                    var saved = model?.ComponentDefaults?.FirstOrDefault(x => x.ComponentId == rule.Id);
+                    bool sameLegacy = model?.MethodId == selected && rule.Id == MethodComponent.LegacyId(selected, rule.Type);
+                    var current = model?.Standard;
+                    var amount = rule.Type switch
+                    {
+                        ComponentType.PeriodCommission => saved?.SalesTarget ?? (sameLegacy ? current?.SalesTarget : null),
+                        ComponentType.RetailRecruitmentReward => saved?.Reward ?? (sameLegacy ? current?.RetailReward : null),
+                        _ => saved?.Reward ?? (sameLegacy ? current?.WholesaleReward : null)
+                    };
+                    decimal? rate = saved?.Rate ?? (sameLegacy ? current?.Rate : null);
+                    bool sales = rule.Type == ComponentType.PeriodCommission;
+                    cached.Entries.Add((rule,
+                        NumberEntry(sales ? "مبلغ استاندارد فروش (ریال)" : "پاداش استاندارد (ریال)", amount is long value ? Num(value) : ""),
+                        sales ? NumberEntry("درصد پورسانت استاندارد", rate is decimal percent ? Num(percent) : "", fraction: true) : null));
+                }
+                if (cached.Entries.Count == 0) cached.Panel.Children.Add(Secondary("این روش مقادیر استاندارد وابسته به فروشنده ندارد."));
+                foreach (var entry in cached.Entries)
+                {
+                    var line = Toolbar(Secondary(entry.Rule.DisplayName),
+                        Field(entry.Rate is null ? "پاداش استاندارد (ریال)" : "مبلغ استاندارد فروش (ریال)", entry.Amount));
+                    if (entry.Rate is not null) line.Children.Add(Field("درصد پورسانت استاندارد", entry.Rate));
+                    cached.Panel.Children.Add(line);
+                }
+            }
+            standards.Children.Add(cached.Panel);
+        }
+        ShowStandards();
+        method.SelectionChanged += (_, _) => { ShowStandards(); vm.Editing(); };
 
         if (available.Length == 0) fields.Children.Add(Secondary("ابتدا یک روش پورسانت در تنظیمات پایه ایجاد کنید."));
         var actions = Toolbar();
@@ -90,8 +129,16 @@ public partial class MainWindow
         {
             savePage = async () =>
             {
+                long selected = Selected<long>(method);
+                var values = controls[selected].Entries.Select(x => x.Rate is TextBox rate
+                    ? new ComponentStandard(x.Rule.Id, Whole(x.Amount), ReadNumber(rate))
+                    : new ComponentStandard(x.Rule.Id, Reward: Whole(x.Amount))).ToArray();
+                ComponentStandard? Legacy(ComponentType type) => values.FirstOrDefault(x => x.ComponentId == MethodComponent.LegacyId(selected, type));
+                var sales = Legacy(ComponentType.PeriodCommission);
+                var standard = new StandardValues(sales?.SalesTarget ?? 1, sales?.Rate ?? 0,
+                    Legacy(ComponentType.RetailRecruitmentReward)?.Reward ?? 0, Legacy(ComponentType.WholesaleRecruitmentReward)?.Reward ?? 0);
                 var value = new SellerDetails(model?.Id ?? 0, name.Text, alias.Text, code.Text, (int)Whole(customers, int.MaxValue),
-                    Selected<SellerStatus>(status), Selected<long>(method), Standard(target, rate, retail, wholesale));
+                    Selected<SellerStatus>(status), selected, standard) { ComponentDefaults = values };
                 sellerId = await vm.Store.SaveSeller(value);
                 newSeller = false;
                 vm.Persisted();
@@ -109,9 +156,6 @@ public partial class MainWindow
         fields.Children.Add(actions);
         return Surface(fields);
     }
-
-    private static StandardValues Standard(TextBox target, TextBox rate, TextBox retail, TextBox wholesale) =>
-        new(Whole(target), ReadNumber(rate), Whole(retail), Whole(wholesale));
 
     private sealed record SellerListRow(SellerDetails Seller)
     {

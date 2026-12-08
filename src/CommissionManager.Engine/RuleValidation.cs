@@ -15,19 +15,19 @@ public sealed class MethodRulesValidator : AbstractValidator<MethodRules>
 
     public static bool Rate(decimal n) => n >= 0 && n <= FinancialLimits.MaxPercentage && decimal.Truncate(n * FinancialLimits.RateScale) == n * FinancialLimits.RateScale;
 
-    private static bool UniqueNames(IEnumerable<string> names)
+    internal static bool UniqueNames(IEnumerable<string> names)
     {
         string[] trimmed = names.Select(x => x.Trim()).ToArray();
         return trimmed.All(x => x.Length is > 0 and <= 80) && trimmed.Distinct(StringComparer.OrdinalIgnoreCase).Count() == trimmed.Length;
     }
 
-    private static bool ValidCommission(IReadOnlyList<CommissionRule> rules) =>
+    internal static bool ValidCommission(IReadOnlyList<CommissionRule> rules) =>
         UniqueNames(rules.Select(x => x.Name)) && rules.Count(x => x.Name == FinancialLimits.Standard &&
             x.SalesMultiplier == 100 && x.CommissionMultiplier == 100) == 1
         && rules.Select(x => x.SalesMultiplier).Distinct().Count() == rules.Count
         && rules.All(x => Rate(x.SalesMultiplier) && Rate(x.CommissionMultiplier) && Rate(x.SupervisorMultiplier));
 
-    private static bool ValidRewards(IReadOnlyList<RewardRule> rules) =>
+    internal static bool ValidRewards(IReadOnlyList<RewardRule> rules) =>
         UniqueNames(rules.Select(x => x.Name)) && rules.Count(x => x.Name == FinancialLimits.Standard && x.Multiplier == 100) == 1
         && rules.Select(x => x.MinimumCount).Distinct().Count() == rules.Count
         && rules.All(x => x.MinimumCount >= 0 && Rate(x.Multiplier));

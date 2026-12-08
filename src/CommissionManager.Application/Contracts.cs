@@ -4,10 +4,26 @@ using CommissionManager.Engine;
 namespace CommissionManager.Application;
 
 public sealed record SellerReport(PeriodDetails Period, Participant Seller, MethodRules Rules, Calculation Calculation,
-    FinancialPolicy Policy, string EngineVersion);
+    FinancialPolicy Policy, string EngineVersion)
+{
+    public int SchemaVersion { get; init; } = 1;
+    public IReadOnlyList<ComponentResult>? Components { get; init; }
+    public long? SalesForDashboard
+    {
+        get
+        {
+            if (Components is null) return Seller.Input.Sales;
+            var sales = Components.Where(x => x.Type == ComponentType.PeriodCommission).Take(2).ToArray();
+            return sales.Length == 1 ? sales[0].Assignment.Actual.Sales : null;
+        }
+    }
+}
 public sealed record PeriodReport(PeriodDetails Period, IReadOnlyList<SellerReport> Sellers)
 {
-    public decimal Sales => Sellers.Sum(x => (decimal)x.Seller.Input.Sales);
+    public bool HasAmbiguousSales => Sellers.Any(x => x.Components?.Count(c => c.Type == ComponentType.PeriodCommission) > 1);
+    public decimal Sales => Sellers.Sum(x => (decimal)(x.SalesForDashboard ?? 0));
+    public decimal ProductSales => Sellers.Sum(x => x.Components?.Where(c => c.Type == ComponentType.ProductSales).Sum(c => c.Amount ?? 0) ?? 0);
+    public bool HasProducts => Sellers.Any(x => x.Components?.Any(c => c.Type == ComponentType.ProductSales) == true);
     public decimal? Commission => Sum(x => x.Calculation.Commission);
     public decimal Retail => Sellers.Sum(x => x.Calculation.Retail.Amount);
     public decimal Wholesale => Sellers.Sum(x => x.Calculation.Wholesale.Amount);
@@ -17,7 +33,7 @@ public sealed record PeriodReport(PeriodDetails Period, IReadOnlyList<SellerRepo
     private decimal? Sum(Func<SellerReport, decimal?> selector) =>
         Sellers.All(x => selector(x).HasValue) ? Sellers.Sum(selector) : null;
 }
-public sealed record HistorySummary(PeriodDetails Period, string Name, string Code, long Sales, decimal? Benefits);
+public sealed record HistorySummary(PeriodDetails Period, string Name, string Code, long? Sales, decimal? Benefits);
 public sealed record AuditEntry(DateTimeOffset At, string Operation, string Subject, string Detail);
 
 public interface ICommissionStore
@@ -34,6 +50,9 @@ public interface ICommissionStore
     Task<IReadOnlyList<Participant>> Participants(long periodId);
     Task<int> AddParticipants(long periodId, IReadOnlyCollection<long>? sellerIds = null);
     Task SavePerformance(long periodId, long participantId, PerformanceInput input);
+    Task<IReadOnlyList<AssignedComponent>> ParticipationComponents(long periodId, long participantId);
+    Task SaveComponentPerformance(long periodId, long participantId, int customers, int invoices, IReadOnlyList<ComponentInput> components);
+    Task RenamePeriodComponent(long periodId, string componentId, string displayName);
     Task RemoveParticipant(long periodId, long participantId);
     Task<PeriodReport> Report(long periodId);
     Task FinalizePeriod(long periodId);

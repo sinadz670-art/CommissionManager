@@ -15,6 +15,8 @@ internal sealed class VersionEntity
     public long MethodId { get; set; }
     public string Name { get; set; } = "";
     public int Number { get; set; }
+    public bool Dynamic { get; set; }
+    public List<ComponentEntity> Components { get; set; } = [];
     public List<LevelEntity> Levels { get; set; } = [];
     public List<RewardEntity> Rewards { get; set; } = [];
 }
@@ -51,6 +53,7 @@ internal sealed class SellerEntity
 }
 internal sealed class SettingsEntity
 {
+    public List<ComponentDefaultEntity> ComponentDefaults { get; set; } = [];
     public long SellerId { get; set; }
     public long MethodId { get; set; }
     public long SalesTarget { get; set; }
@@ -74,6 +77,7 @@ internal sealed class PeriodEntity
 }
 internal sealed class PerformanceEntity
 {
+    public List<PerformanceComponentEntity> Components { get; set; } = [];
     public long Id { get; set; }
     public long PeriodId { get; set; }
     public long SellerId { get; set; }
@@ -97,6 +101,7 @@ internal sealed class CommissionResultEntity
 {
     public long PerformanceId { get; set; }
     public long Commission { get; set; }
+    public long Product { get; set; }
     public long Retail { get; set; }
     public long Wholesale { get; set; }
     public long Benefits { get; set; }

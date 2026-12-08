@@ -33,18 +33,24 @@ public partial class MainWindow
 
         var report = await vm.Store.Report(period.Id);
         root.Children.Add(Secondary($"{PersianDates.Period(period)} · {State(period)} · همه مبالغ به ریال"));
-        var measures = Toolbar(Metric("فروش دوره", report.Sales), Metric("پورسانت فروشندگان", report.Commission),
+        var measures = Toolbar(Metric("فروش دوره", report.HasAmbiguousSales ? null : report.Sales), Metric("پورسانت فروشندگان", report.Commission),
             Metric("پاداش خرده‌فروش", report.Retail), Metric("پاداش عمده‌فروش", report.Wholesale),
             Metric("پورسانت مسئول فروش", report.Supervisor), Metric("کل مزایای قابل پرداخت", report.TotalPayable), Metric("فروشندگان فعال", active));
         root.Children.Add(measures);
+        if (report.HasProducts) measures.Children.Add(Metric("پاداش فروش کالایی", report.ProductSales));
+        if (report.HasAmbiguousSales)
+            root.Children.Add(Secondary("جمع فروش دوره به‌دلیل احتمال هم‌پوشانی مبالغ مؤلفه‌های پورسانت نمایش داده نمی‌شود."));
 
         if (report.Sellers.Count > 0)
         {
-            var top = report.Sellers.OrderByDescending(x => x.Seller.Input.Sales).Take(12).ToArray();
-            root.Children.Add(BuildChart("فروش فروشندگان برتر (ریال)", top.Select(x => x.Seller.Code).ToArray(),
-                top.Select(x => (decimal)x.Seller.Input.Sales).ToArray()));
-            root.Children.Add(BuildChart("ترکیب مزایای دوره (ریال)", ["پورسانت", "خرده‌فروش", "عمده‌فروش", "مسئول فروش"],
-                [report.Commission ?? 0, report.Retail, report.Wholesale, report.Supervisor ?? 0]));
+            var top = report.Sellers.Where(x => x.SalesForDashboard.HasValue).OrderByDescending(x => x.SalesForDashboard).Take(12).ToArray();
+            if (top.Length > 0)
+                root.Children.Add(BuildChart("فروش فروشندگان با مبلغ مشخص (ریال)", top.Select(x => x.Seller.Code).ToArray(),
+                    top.Select(x => (decimal)x.SalesForDashboard!.Value).ToArray()));
+            string[] categories = ["پورسانت", "خرده‌فروش", "عمده‌فروش", "مسئول فروش"];
+            decimal[] amounts = [report.Commission ?? 0, report.Retail, report.Wholesale, report.Supervisor ?? 0];
+            root.Children.Add(BuildChart("ترکیب مزایای دوره (ریال)", report.HasProducts ? [.. categories, "فروش کالایی"] : categories,
+                report.HasProducts ? [.. amounts, report.ProductSales] : amounts));
             root.Children.Add(Text("مقایسه عملکرد فروشندگان", 16, true));
             var rows = report.Sellers.Select(x => new DashboardRow(x)).ToArray();
             var comparison = Table(rows, ("فروشنده", "Seller"), ("فروش (ریال)", "Sales"), ("پورسانت (ریال)", "Commission"), ("جمع مزایا (ریال)", "Benefits"));
@@ -54,7 +60,9 @@ public partial class MainWindow
         else root.Children.Add(Secondary("هنوز عملکرد فروشنده‌ای برای این دوره ثبت نشده است."));
 
         root.Children.Add(Text("دوره‌های اخیر", 16, true));
-        foreach (var entry in periods.Take(5))
+        var superseded = periods.Where(x => x.Status == PeriodStatus.Finalized && x.PreviousPeriodId.HasValue)
+            .Select(x => x.PreviousPeriodId!.Value).ToHashSet();
+        foreach (var entry in periods.Where(x => !superseded.Contains(x.Id)).Take(5))
             root.Children.Add(Toolbar(Action($"{PersianDates.Period(entry)} · {State(entry)}", async () =>
             {
                 periodId = entry.Id;
@@ -101,7 +109,7 @@ public partial class MainWindow
     private sealed record DashboardRow(SellerReport Model)
     {
         public string Seller => Model.Seller.Name;
-        public string Sales => Num(Model.Seller.Input.Sales);
+        public string Sales => Num(Model.SalesForDashboard);
         public string Commission => Num(Model.Calculation.Commission);
         public string Benefits => Num(Model.Calculation.Benefits);
     }

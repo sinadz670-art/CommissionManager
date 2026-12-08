@@ -54,6 +54,9 @@ namespace CommissionManager.Infrastructure.Migrations
                     b.Property<long>("Commission")
                         .HasColumnType("INTEGER");
 
+                    b.Property<long>("Product")
+                        .HasColumnType("INTEGER");
+
                     b.Property<long>("Retail")
                         .HasColumnType("INTEGER");
 
@@ -63,6 +66,105 @@ namespace CommissionManager.Infrastructure.Migrations
                     b.HasKey("PerformanceId");
 
                     b.ToTable("CommissionResults", (string)null);
+                });
+
+            modelBuilder.Entity("CommissionManager.Infrastructure.ComponentDefaultEntity", b =>
+                {
+                    b.Property<long>("SellerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ComponentId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("Rate")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("Reward")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("Target")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("SellerId", "ComponentId");
+
+                    b.ToTable("SellerComponentDefaults", (string)null);
+                });
+
+            modelBuilder.Entity("CommissionManager.Infrastructure.ComponentEntity", b =>
+                {
+                    b.Property<long>("VersionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ComponentId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("VersionId", "ComponentId");
+
+                    b.HasIndex("VersionId", "Position")
+                        .IsUnique();
+
+                    b.ToTable("MethodComponents", (string)null);
+                });
+
+            modelBuilder.Entity("CommissionManager.Infrastructure.ComponentLevelEntity", b =>
+                {
+                    b.Property<long>("VersionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ComponentId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("Supervisor")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("Threshold")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("Value")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("VersionId", "ComponentId", "Position");
+
+                    b.HasIndex("VersionId", "ComponentId", "Threshold")
+                        .IsUnique();
+
+                    b.ToTable("ComponentLevels", (string)null);
+                });
+
+            modelBuilder.Entity("CommissionManager.Infrastructure.ComponentPayableEntity", b =>
+                {
+                    b.Property<long>("PerformanceId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ComponentId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("Amount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("Supervisor")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("PerformanceId", "ComponentId");
+
+                    b.ToTable("ComponentPayables", (string)null);
                 });
 
             modelBuilder.Entity("CommissionManager.Infrastructure.LevelEntity", b =>
@@ -121,6 +223,39 @@ namespace CommissionManager.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("CommissionMethods", (string)null);
+                });
+
+            modelBuilder.Entity("CommissionManager.Infrastructure.PerformanceComponentEntity", b =>
+                {
+                    b.Property<long>("PerformanceId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ComponentId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("Rate")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("Reward")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("Sales")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("Target")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("VersionId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("PerformanceId", "ComponentId");
+
+                    b.HasIndex("VersionId", "ComponentId");
+
+                    b.ToTable("PerformanceComponents", (string)null);
                 });
 
             modelBuilder.Entity("CommissionManager.Infrastructure.PerformanceEntity", b =>
@@ -190,6 +325,23 @@ namespace CommissionManager.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("SellerPerformances", (string)null);
+                });
+
+            modelBuilder.Entity("CommissionManager.Infrastructure.PeriodComponentNameEntity", b =>
+                {
+                    b.Property<long>("PeriodId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ComponentId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("PeriodId", "ComponentId");
+
+                    b.ToTable("PeriodComponentNames", (string)null);
                 });
 
             modelBuilder.Entity("CommissionManager.Infrastructure.PeriodEntity", b =>
@@ -369,6 +521,9 @@ namespace CommissionManager.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("Dynamic")
+                        .HasColumnType("INTEGER");
+
                     b.Property<long>("MethodId")
                         .HasColumnType("INTEGER");
 
@@ -396,12 +551,63 @@ namespace CommissionManager.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("CommissionManager.Infrastructure.ComponentDefaultEntity", b =>
+                {
+                    b.HasOne("CommissionManager.Infrastructure.SettingsEntity", null)
+                        .WithMany("ComponentDefaults")
+                        .HasForeignKey("SellerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CommissionManager.Infrastructure.ComponentEntity", b =>
+                {
+                    b.HasOne("CommissionManager.Infrastructure.VersionEntity", null)
+                        .WithMany("Components")
+                        .HasForeignKey("VersionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CommissionManager.Infrastructure.ComponentLevelEntity", b =>
+                {
+                    b.HasOne("CommissionManager.Infrastructure.ComponentEntity", null)
+                        .WithMany("Levels")
+                        .HasForeignKey("VersionId", "ComponentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CommissionManager.Infrastructure.ComponentPayableEntity", b =>
+                {
+                    b.HasOne("CommissionManager.Infrastructure.PerformanceEntity", null)
+                        .WithMany()
+                        .HasForeignKey("PerformanceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("CommissionManager.Infrastructure.LevelEntity", b =>
                 {
                     b.HasOne("CommissionManager.Infrastructure.VersionEntity", null)
                         .WithMany("Levels")
                         .HasForeignKey("VersionId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CommissionManager.Infrastructure.PerformanceComponentEntity", b =>
+                {
+                    b.HasOne("CommissionManager.Infrastructure.PerformanceEntity", null)
+                        .WithMany("Components")
+                        .HasForeignKey("PerformanceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CommissionManager.Infrastructure.ComponentEntity", null)
+                        .WithMany()
+                        .HasForeignKey("VersionId", "ComponentId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
@@ -426,6 +632,15 @@ namespace CommissionManager.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Version");
+                });
+
+            modelBuilder.Entity("CommissionManager.Infrastructure.PeriodComponentNameEntity", b =>
+                {
+                    b.HasOne("CommissionManager.Infrastructure.PeriodEntity", null)
+                        .WithMany()
+                        .HasForeignKey("PeriodId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("CommissionManager.Infrastructure.PeriodEntity", b =>
@@ -487,14 +702,31 @@ namespace CommissionManager.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("CommissionManager.Infrastructure.ComponentEntity", b =>
+                {
+                    b.Navigation("Levels");
+                });
+
+            modelBuilder.Entity("CommissionManager.Infrastructure.PerformanceEntity", b =>
+                {
+                    b.Navigation("Components");
+                });
+
             modelBuilder.Entity("CommissionManager.Infrastructure.SellerEntity", b =>
                 {
                     b.Navigation("Settings")
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("CommissionManager.Infrastructure.SettingsEntity", b =>
+                {
+                    b.Navigation("ComponentDefaults");
+                });
+
             modelBuilder.Entity("CommissionManager.Infrastructure.VersionEntity", b =>
                 {
+                    b.Navigation("Components");
+
                     b.Navigation("Levels");
 
                     b.Navigation("Rewards");

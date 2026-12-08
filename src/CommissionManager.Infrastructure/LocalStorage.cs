@@ -207,5 +207,18 @@ public sealed class LocalStorage(DatabaseLocation location) : ILocalStorage
             """;
         if (Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture) != 0)
             throw new BusinessException("سوابق مالی نهایی در فایل پایگاه داده کامل نیست.");
+        if (!actual.ContainsKey("MethodComponents")) return;
+        command.CommandText = """
+            SELECT EXISTS (
+                SELECT 1 FROM SellerPerformances s JOIN SalesPeriods p ON p.Id = s.PeriodId
+                JOIN CommissionMethodVersions v ON v.Id = s.MethodVersionId AND v.Dynamic = 1
+                JOIN MethodComponents c ON c.VersionId = v.Id
+                LEFT JOIN PerformanceComponents a ON a.PerformanceId = s.Id AND a.ComponentId = c.ComponentId
+                LEFT JOIN ComponentPayables r ON r.PerformanceId = s.Id AND r.ComponentId = c.ComponentId
+                WHERE a.PerformanceId IS NULL OR (p.Status = 1 AND r.PerformanceId IS NULL)
+            )
+            """;
+        if (Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture) != 0)
+            throw new BusinessException("سوابق مؤلفه‌های دوره در فایل پایگاه داده کامل نیست.");
     }
 }

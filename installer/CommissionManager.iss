@@ -1,5 +1,5 @@
 #define AppName "Commission Manager"
-#define AppVersion "1.1.2"
+#define AppVersion "1.2.0"
 #define AppExe "CommissionManager.App.exe"
 
 [Setup]

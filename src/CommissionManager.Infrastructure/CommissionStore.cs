@@ -45,7 +45,8 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
     {
         var method = await FindMethod(db, id);
         var version = await VersionWithRules(db).Where(x => x.MethodId == id).OrderByDescending(x => x.Number).FirstAsync();
-        return new MethodDetails(new MethodOption(id, method.Name, method.Archived, version.Id, version.Number), Rules(version));
+        return new MethodDetails(new MethodOption(id, method.Name, method.Archived, version.Id, version.Number),
+            Rules(version) with { Components = Components(version) });
     });
 
     public Task<long> SaveMethod(long id, string name, MethodRules rules, long expectedVersion = 0) => Write(async db =>
@@ -53,10 +54,26 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
         name = name.Trim();
         if (name.Length is < 1 or > 120)
             throw new BusinessException("نام روش پورسانت را وارد کنید.");
-        rules = new MethodRules(rules.Commission.Select(x => x with { Name = x.Name.Trim() }).ToArray(),
-            rules.Retail.Select(x => x with { Name = x.Name.Trim() }).ToArray(),
-            rules.Wholesale.Select(x => x with { Name = x.Name.Trim() }).ToArray());
-        Validation.Require(new MethodRulesValidator(), rules);
+        bool dynamic = rules.Components is not null;
+        if (dynamic)
+        {
+            rules = MethodRules.Configured(rules.Components!.Select(Normalize).ToArray());
+            ComponentValidation.Rules(rules.Components!);
+            var ids = rules.Components!.Select(x => x.Id).ToArray();
+            var known = await (from component in db.Set<ComponentEntity>()
+                join version in db.CommissionMethodVersions on component.VersionId equals version.Id
+                where ids.Contains(component.ComponentId)
+                select new { component.ComponentId, component.Type, version.MethodId }).Distinct().ToArrayAsync();
+            if (known.Any(x => x.MethodId != id || rules.Components!.Single(c => c.Id == x.ComponentId).Type != x.Type))
+                throw new BusinessException("شناسه و نوع مؤلفه را نمی‌توان به روش یا نوع دیگری منتقل کرد.");
+        }
+        else
+        {
+            rules = new MethodRules(rules.Commission.Select(x => x with { Name = x.Name.Trim() }).ToArray(),
+                rules.Retail.Select(x => x with { Name = x.Name.Trim() }).ToArray(),
+                rules.Wholesale.Select(x => x with { Name = x.Name.Trim() }).ToArray());
+            Validation.Require(new MethodRulesValidator(), rules);
+        }
         string key = SellerValidator.Key(name);
         if (await db.CommissionMethods.AnyAsync(x => x.Id != id && x.NameKey == key))
             throw new BusinessException("این نام روش پورسانت قبلاً ثبت شده است.");
@@ -82,7 +99,8 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
         await db.SaveChangesAsync();
         db.CommissionMethodVersions.Add(new VersionEntity
         {
-            MethodId = method.Id, Name = name, Number = number,
+            MethodId = method.Id, Name = name, Number = number, Dynamic = dynamic,
+            Components = (rules.Components ?? MethodComponent.FromLegacy(method.Id, rules)).Select(ToEntity).ToList(),
             Levels = rules.Commission.Select((level, i) => new LevelEntity
             {
                 Name = level.Name, Position = i, SalesMultiplier = FinancialLimits.EncodeRate(level.SalesMultiplier),
@@ -114,7 +132,7 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
     });
 
     public Task<IReadOnlyList<SellerDetails>> Sellers() => Read<IReadOnlyList<SellerDetails>>(async db =>
-        (await db.Sellers.Include(x => x.Settings).OrderBy(x => x.Name).ToListAsync()).Select(ToSeller).ToArray());
+        (await db.Sellers.Include(x => x.Settings).ThenInclude(x => x.ComponentDefaults).OrderBy(x => x.Name).ToListAsync()).Select(ToSeller).ToArray());
 
     public Task<long> SaveSeller(SellerDetails seller) => Write(async db =>
     {
@@ -127,10 +145,26 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
         var method = await FindMethod(db, seller.MethodId);
 
         var row = seller.Id == 0 ? new SellerEntity { Settings = new SettingsEntity() } :
-            await db.Sellers.Include(x => x.Settings).SingleOrDefaultAsync(x => x.Id == seller.Id)
+            await db.Sellers.Include(x => x.Settings).ThenInclude(x => x.ComponentDefaults).SingleOrDefaultAsync(x => x.Id == seller.Id)
             ?? throw new BusinessException("فروشنده پیدا نشد.");
         if (method.Archived && row.Settings.MethodId != method.Id)
             throw new BusinessException("روش بایگانی‌شده برای انتساب جدید قابل استفاده نیست.");
+        var version = await VersionWithRules(db).Where(x => x.MethodId == method.Id).OrderByDescending(x => x.Number).FirstAsync();
+        if (version.Dynamic && seller.ComponentDefaults is null)
+            throw new BusinessException("مقادیر استاندارد مؤلفه‌های روش فعلی را وارد کنید.");
+        if (seller.Id != 0 && row.Settings.MethodId != method.Id)
+        {
+            var old = row.Settings;
+            foreach (var type in new[] { ComponentType.PeriodCommission, ComponentType.RetailRecruitmentReward, ComponentType.WholesaleRecruitmentReward })
+            {
+                string id = MethodComponent.LegacyId(old.MethodId, type);
+                if (old.ComponentDefaults.Any(x => x.ComponentId == id)) continue;
+                var rule = MethodComponent.Create(type) with { Id = id };
+                var value = LegacyStandard(rule, old.MethodId, old.SalesTarget, old.Rate, old.RetailReward, old.WholesaleReward)!;
+                old.ComponentDefaults.Add(new ComponentDefaultEntity
+                { ComponentId = id, Target = value.SalesTarget, Rate = value.Rate is decimal rate ? FinancialLimits.EncodeRate(rate) : null, Reward = value.Reward });
+            }
+        }
         if (seller.Id == 0) db.Sellers.Add(row);
         row.Name = seller.Name;
         row.Alias = seller.Alias;
@@ -143,6 +177,26 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
         row.Settings.Rate = FinancialLimits.EncodeRate(seller.Standard.Rate);
         row.Settings.RetailReward = seller.Standard.RetailReward;
         row.Settings.WholesaleReward = seller.Standard.WholesaleReward;
+        if (seller.ComponentDefaults is { } defaults)
+        {
+            var required = Components(version).Where(x => x.Type != ComponentType.ProductSales).ToArray();
+            if (defaults.Count != required.Length || defaults.Select(x => x.ComponentId).Distinct().Count() != required.Length)
+                throw new BusinessException("مقادیر استاندارد روش فعلی را کامل کنید.");
+            foreach (var rule in required)
+            {
+                var standard = defaults.SingleOrDefault(x => x.ComponentId == rule.Id);
+                ComponentValidation.Standard(rule, standard);
+                var entry = row.Settings.ComponentDefaults.SingleOrDefault(x => x.ComponentId == rule.Id);
+                if (entry is null)
+                {
+                    entry = new ComponentDefaultEntity { ComponentId = rule.Id };
+                    row.Settings.ComponentDefaults.Add(entry);
+                }
+                entry.Target = standard!.SalesTarget;
+                entry.Rate = standard.Rate is decimal rate ? FinancialLimits.EncodeRate(rate) : null;
+                entry.Reward = standard.Reward;
+            }
+        }
         await db.SaveChangesAsync();
         Audit(db, "ثبت فروشنده", $"فروشنده {row.Id}", $"{row.Code} | {row.Status}");
         return row.Id;
@@ -187,25 +241,28 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
     {
         await Draft(db, periodId);
         var existing = await db.SellerPerformances.Where(x => x.PeriodId == periodId).Select(x => x.SellerId).ToListAsync();
-        var query = db.Sellers.Include(x => x.Settings).Where(s => s.Status == SellerStatus.Active && !existing.Contains(s.Id));
+        var query = db.Sellers.Include(x => x.Settings).ThenInclude(x => x.ComponentDefaults)
+            .Where(s => s.Status == SellerStatus.Active && !existing.Contains(s.Id));
         if (sellerIds is not null)
             query = query.Where(s => sellerIds.Contains(s.Id));
         var candidates = await query.ToListAsync();
         var methodIds = candidates.Select(s => s.Settings.MethodId).Distinct().ToArray();
-        var versions = await db.CommissionMethodVersions.Where(v => methodIds.Contains(v.MethodId) &&
+        var latest = await db.CommissionMethodVersions.Where(v => methodIds.Contains(v.MethodId) &&
             db.CommissionMethods.Any(m => m.Id == v.MethodId && !m.Archived))
-            .GroupBy(v => v.MethodId).Select(g => g.OrderByDescending(v => v.Number).First()).ToDictionaryAsync(v => v.MethodId);
+            .GroupBy(v => v.MethodId).Select(g => g.OrderByDescending(v => v.Number).First().Id).ToArrayAsync();
+        var versions = await VersionWithRules(db).Where(v => latest.Contains(v.Id)).ToDictionaryAsync(v => v.MethodId);
         if (candidates.Any(s => !versions.ContainsKey(s.Settings.MethodId)))
             throw new BusinessException("روش پورسانت یکی از فروشندگان بایگانی شده است. ابتدا روش جایگزین را در تنظیمات فردی ثبت کنید.");
         foreach (var seller in candidates)
         {
             var defaults = seller.Settings;
+            var version = versions[defaults.MethodId];
             db.SellerPerformances.Add(new PerformanceEntity
             {
                 PeriodId = periodId, SellerId = seller.Id, Name = seller.Name, Alias = seller.Alias, Code = seller.Code,
-                Customers = seller.Customers, MethodVersionId = versions[defaults.MethodId].Id,
+                Customers = seller.Customers, MethodVersionId = version.Id,
                 SalesTarget = defaults.SalesTarget, Rate = defaults.Rate, RetailReward = defaults.RetailReward,
-                WholesaleReward = defaults.WholesaleReward
+                WholesaleReward = defaults.WholesaleReward, Components = version.Dynamic ? CaptureComponents(version, defaults) : []
             });
         }
         if (candidates.Count > 0)
@@ -217,8 +274,9 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
     {
         await Draft(db, periodId);
         Validation.Require(new PerformanceValidator(), input);
-        var row = await db.SellerPerformances.SingleOrDefaultAsync(x => x.Id == participantId && x.PeriodId == periodId)
+        var row = await db.SellerPerformances.Include(x => x.Version).SingleOrDefaultAsync(x => x.Id == participantId && x.PeriodId == periodId)
             ?? throw new BusinessException("عملکرد فروشنده پیدا نشد.");
+        if (row.Version.Dynamic) throw new BusinessException("عملکرد را با مؤلفه‌های روش دوره ذخیره کنید.");
         row.Sales = input.Sales;
         row.PeriodCustomers = input.Customers;
         row.Invoices = input.Invoices;
@@ -253,7 +311,7 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
         db.AuditLogs.Add(new AuditEntity { At = DateTimeOffset.UtcNow, Operation = operation, Subject = subject, Detail = detail });
 
     private static IQueryable<VersionEntity> VersionWithRules(CommissionDb db) => db.CommissionMethodVersions
-        .Include(x => x.Levels).Include(x => x.Rewards).AsSplitQuery();
+        .Include(x => x.Levels).Include(x => x.Rewards).Include(x => x.Components).ThenInclude(x => x.Levels).AsSplitQuery();
 
     private static MethodRules Rules(VersionEntity version) => new(version.Levels.OrderBy(x => x.Position).Select(x =>
         new CommissionRule(x.Name, FinancialLimits.DecodeRate(x.SalesMultiplier), FinancialLimits.DecodeRate(x.CommissionMultiplier),
@@ -268,7 +326,10 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
             Multiplier = FinancialLimits.EncodeRate(level.Multiplier) });
 
     private static SellerDetails ToSeller(SellerEntity x) => new(x.Id, x.Name, x.Alias, x.Code, x.Customers, x.Status, x.Settings.MethodId,
-        new StandardValues(x.Settings.SalesTarget, FinancialLimits.DecodeRate(x.Settings.Rate), x.Settings.RetailReward, x.Settings.WholesaleReward));
+        new StandardValues(x.Settings.SalesTarget, FinancialLimits.DecodeRate(x.Settings.Rate), x.Settings.RetailReward, x.Settings.WholesaleReward))
+    {
+        ComponentDefaults = x.Settings.ComponentDefaults.Count == 0 ? null : x.Settings.ComponentDefaults.Select(ToStandard).ToArray()
+    };
 
     private static PeriodDetails ToPeriod(PeriodEntity x) => new(x.Id, x.Year, x.Month, x.Campaign, x.Start, x.End, x.Notes,
         x.Status, x.Revision, x.PreviousPeriodId, x.FinalizedAt);

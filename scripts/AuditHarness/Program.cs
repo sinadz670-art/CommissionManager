@@ -71,6 +71,7 @@ internal static partial class Program
         Directory.CreateDirectory(output);
         Directory.CreateDirectory(scratch);
         var measures = new List<object>();
+        bool dynamic = Environment.GetEnvironmentVariable("COMMISSIONMANAGER_BENCH_COMPONENTS") == "1";
         foreach (int count in new[] { 20, 100, 500 })
         {
             var root = Path.Combine(scratch, count.ToString());
@@ -96,13 +97,28 @@ internal static partial class Program
                 JsonSerializer.Serialize(measures, new JsonSerializerOptions { WriteIndented = true }));
             await storage.Initialize();
             var methods = new long[4];
+            var componentStandards = new IReadOnlyList<ComponentStandard>?[4];
             for (int i = 0; i < 4; i++)
-                methods[i] = await store.SaveMethod(0, $"روش آزمایشی {i + 1}",
-                    new([new("پایه", 70 + i, 50 + i, 20), new("استاندارد", 100, 100, 30), new("برتر", 120 + i, 145 + i, 45)],
-                    [new("استاندارد", 2, 100), new("برتر", 4 + i, 250)], [new("استاندارد", 1, 100), new("برتر", 3 + i, 140)]));
+            {
+                MethodRules rules = new([new("پایه", 70 + i, 50 + i, 20), new("استاندارد", 100, 100, 30), new("برتر", 120 + i, 145 + i, 45)],
+                    [new("استاندارد", 2, 100), new("برتر", 4 + i, 250)], [new("استاندارد", 1, 100), new("برتر", 3 + i, 140)]);
+                if (dynamic)
+                {
+                    var sales = MethodComponent.Create(ComponentType.PeriodCommission) with { Commission = rules.Commission };
+                    var retail = MethodComponent.Create(ComponentType.RetailRecruitmentReward) with { Recruitment = rules.Retail };
+                    var wholesale = MethodComponent.Create(ComponentType.WholesaleRecruitmentReward) with { Recruitment = rules.Wholesale };
+                    var products = Enumerable.Range(0, i + 1).Select(j => MethodComponent.Create(ComponentType.ProductSales, $"کالای آزمایشی {j + 1}") with
+                    { Products = [new("پایه", 1, 5_000_000), new("برتر", 5, 8_000_000)] });
+                    rules = MethodRules.Configured([sales, retail, wholesale, .. products]);
+                    componentStandards[i] = [new(sales.Id, 1_000_000_000, 1 + i / 10m), new(retail.Id, Reward: 1_000_003),
+                        new(wholesale.Id, Reward: 800_006)];
+                }
+                methods[i] = await store.SaveMethod(0, $"روش آزمایشی {i + 1}", rules);
+            }
             for (int i = 0; i < count; i++)
                 await store.SaveSeller(new(0, $"فروشنده آزمایشی {i + 1:000}", "آزمایشی", $"SIM-{i + 1:000}", 50 + i,
-                    SellerStatus.Active, methods[i % 4], new(1_000_000_000 + i * 10000L, 1 + (i % 4) / 10m, 1_000_003, 800_006)));
+                    SellerStatus.Active, methods[i % 4], new(1_000_000_000 + i * 10000L, 1 + (i % 4) / 10m, 1_000_003, 800_006))
+                    { ComponentDefaults = componentStandards[i % 4] });
 
             long last = 0;
             for (int month = 0; month < 60; month++)
@@ -129,14 +145,30 @@ internal static partial class Program
                     RetailCount = SellerId % 9, WholesaleCount = (SellerId + PeriodId) % 6
                     """;
                 await cmd.ExecuteNonQueryAsync();
+                if (dynamic)
+                {
+                    cmd.CommandText = """
+                        UPDATE PerformanceComponents AS a
+                        SET Sales = CASE WHEN c.Type = 0 THEN p.Sales ELSE 0 END,
+                            Quantity = CASE c.Type WHEN 0 THEN 0 WHEN 1 THEN p.RetailCount WHEN 2 THEN p.WholesaleCount
+                                ELSE (a.PerformanceId + c.Position) % 10 END
+                        FROM MethodComponents c JOIN SellerPerformances p
+                        WHERE a.PerformanceId = p.Id AND a.VersionId = c.VersionId AND a.ComponentId = c.ComponentId
+                        """;
+                    await cmd.ExecuteNonQueryAsync();
+                }
             }
 
             var periods = await Measure("period list", () => store.Periods());
             var first = periods.Last().Id;
             await store.FinalizePeriod(first);
             var draft = await Measure("draft load plus calculation", () => store.Report(last));
-            await Measure("engine only", () => Task.FromResult(draft.Sellers.Select(r =>
-                engine.Calculate(r.Rules, r.Seller.Standard, r.Seller.Input)).ToArray()));
+            if (dynamic)
+                await Measure("component engine only", () => Task.FromResult(draft.Sellers.Select(r =>
+                    engine.CalculateComponents(r.Components!.Select(x => x.Assignment).ToArray())).ToArray()));
+            else
+                await Measure("engine only", () => Task.FromResult(draft.Sellers.Select(r =>
+                    engine.Calculate(r.Rules, r.Seller.Standard, r.Seller.Input)).ToArray()));
             await Measure("finalization", async () => { await store.FinalizePeriod(last); return true; });
             var result = await Measure("finalized report", () => store.Report(last));
             await Measure("seller history", () => store.CompareSeller(1));
@@ -153,7 +185,7 @@ internal static partial class Program
                 throw new InvalidDataException("Restored dataset differs.");
             var info = await storage.Information();
             measures.Add(new { count, operation = "dataset", periods = original, performanceRows = original * count, bytes = info.Bytes,
-                finalized = 2, totalPayable = result.TotalPayable });
+                finalized = 2, totalPayable = result.TotalPayable, dynamicComponents = dynamic });
             Flush();
         }
     }

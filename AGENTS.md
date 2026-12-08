@@ -10,3 +10,4 @@
 - Publish the root shortcut and stable local executable through scripts/Publish-Local.ps1. Never point the launcher at debug output.
 - Keep destructive verification in synthetic scratch profiles. Run scripts/Package-Audit.py after collecting fresh TRX, screen captures and benchmark measurements.
 - Keep credentials, business data, and generated audit or release output out of source control. Use security.example.json for the public configuration template.
+- Preserve stable component IDs across method versions. Keep assigned period values and finalized snapshots immutable, and include the legacy snapshot reader and legacy migration tests in future component changes.

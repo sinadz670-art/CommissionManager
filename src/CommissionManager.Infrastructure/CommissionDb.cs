@@ -19,6 +19,7 @@ internal sealed class CommissionDb(DbContextOptions<CommissionDb> options) : DbC
 
     protected override void OnModelCreating(ModelBuilder model)
     {
+        ComponentSchema.Configure(model);
         model.Entity<MethodEntity>().ToTable("CommissionMethods");
         model.Entity<VersionEntity>().ToTable("CommissionMethodVersions");
         model.Entity<LevelEntity>().ToTable("CommissionLevels");

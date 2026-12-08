@@ -18,9 +18,7 @@ public sealed partial class CommissionStore
         var snapshots = await db.SellerPerformances.Where(x => x.PeriodId == periodId).OrderBy(x => x.Name)
             .GroupJoin(db.CalculationSnapshots, x => x.Id, x => x.PerformanceId, (p, s) => new { p, s })
             .SelectMany(x => x.s.DefaultIfEmpty(), (x, s) => s == null ? null : s.ReportJson).ToListAsync();
-        return new PeriodReport(period, snapshots.Select(x => x == null
-            ? throw new InvalidDataException("تصویر محاسبات دوره کامل نیست.")
-            : JsonSerializer.Deserialize<SellerReport>(x) ?? throw new InvalidDataException("تصویر محاسبات دوره معتبر نیست.")).ToArray());
+        return new PeriodReport(period, snapshots.Select(ReadSnapshot).ToArray());
     });
 
     public Task FinalizePeriod(long periodId) => Write(async db =>
@@ -36,18 +34,26 @@ public sealed partial class CommissionStore
         {
             long id = report.Seller.Id;
             var result = report.Calculation;
+            long nonProduct = Whole(result.Commission + result.Retail.Amount + result.Wholesale.Amount);
             db.CommissionResults.Add(new CommissionResultEntity
             {
                 PerformanceId = id, Commission = Whole(result.Commission), Retail = Whole(result.Retail.Amount),
-                Wholesale = Whole(result.Wholesale.Amount), Benefits = Whole(result.Benefits)
+                Wholesale = Whole(result.Wholesale.Amount), Benefits = nonProduct, Product = Whole(result.Benefits) - nonProduct
             });
             db.SupervisorResults.Add(new SupervisorResultEntity { PerformanceId = id, Amount = Whole(result.Supervisor) });
+            if (report.Components is { } components)
+                db.Set<ComponentPayableEntity>().AddRange(components.Select(component => new ComponentPayableEntity
+                {
+                    PerformanceId = id, ComponentId = component.Assignment.Rule.Id, Amount = Whole(component.Amount),
+                    Supervisor = component.SupervisorAmount is decimal supervisor ? Whole(supervisor) : null
+                }));
             db.CalculationSnapshots.Add(new SnapshotEntity { PerformanceId = id, ReportJson = JsonSerializer.Serialize(report) });
         }
         await db.SaveChangesAsync();
         row.Status = period.Status;
         row.FinalizedAt = period.FinalizedAt;
-        Audit(db, "نهایی‌سازی دوره", $"دوره {row.Id}", $"نسخه موتور {CommissionEngine.Version} | {engine.Policy.ApprovalReference}");
+        string versions = string.Join(", ", reports.Select(x => x.EngineVersion).Distinct());
+        Audit(db, "نهایی‌سازی دوره", $"دوره {row.Id}", $"نسخه موتور {versions} | {engine.Policy.ApprovalReference}");
     });
 
     public Task<long> RevisePeriod(long periodId, string reason) => Write(async db =>
@@ -66,13 +72,21 @@ public sealed partial class CommissionStore
         };
         db.SalesPeriods.Add(revision);
         await db.SaveChangesAsync();
-        var participants = await db.SellerPerformances.AsNoTracking().Where(x => x.PeriodId == periodId).ToListAsync();
+        var participants = await db.SellerPerformances.AsNoTracking().Include(x => x.Components).Where(x => x.PeriodId == periodId).ToListAsync();
         foreach (var item in participants)
         {
             item.Id = 0;
             item.PeriodId = revision.Id;
+            item.Components = item.Components.Select(x => new PerformanceComponentEntity
+            {
+                ComponentId = x.ComponentId, VersionId = x.VersionId, Target = x.Target, Rate = x.Rate, Reward = x.Reward,
+                Sales = x.Sales, Quantity = x.Quantity
+            }).ToList();
             db.SellerPerformances.Add(item);
         }
+        var aliases = await Names(db, periodId);
+        db.Set<PeriodComponentNameEntity>().AddRange(aliases.Select(x =>
+            new PeriodComponentNameEntity { PeriodId = revision.Id, ComponentId = x.Key, DisplayName = x.Value }));
         Audit(db, "ایجاد نسخه اصلاحی", $"دوره {revision.Id}", $"دوره {periodId} | {reason}");
         return revision.Id;
     });
@@ -85,8 +99,14 @@ public sealed partial class CommissionStore
             from result in results.DefaultIfEmpty()
             where performance.SellerId == sellerId
             orderby period.Start descending, period.Id descending
-            select new { Period = period, performance.Name, performance.Code, performance.Sales,
-                Benefits = result == null ? (long?)null : result.Benefits }).ToListAsync();
+            let actualSales = from actual in performance.Components
+                              join component in db.Set<ComponentEntity>()
+                              on new { actual.VersionId, actual.ComponentId } equals new { component.VersionId, component.ComponentId }
+                              where component.Type == ComponentType.PeriodCommission
+                              select (long?)actual.Sales
+            select new { Period = period, performance.Name, performance.Code,
+                Sales = performance.Version.Dynamic ? (actualSales.Count() == 1 ? actualSales.FirstOrDefault() : null) : performance.Sales,
+                Benefits = result == null ? (long?)null : result.Benefits + result.Product }).ToListAsync();
         return entries.Select(x => new HistorySummary(ToPeriod(x.Period), x.Name, x.Code, x.Sales, x.Benefits)).ToArray();
     });
 
@@ -95,18 +115,44 @@ public sealed partial class CommissionStore
 
     private async Task<IReadOnlyList<SellerReport>> Calculate(CommissionDb db, PeriodDetails period)
     {
-        var participants = await db.SellerPerformances.AsNoTracking().Include(x => x.Version)
+        var participants = await db.SellerPerformances.AsNoTracking().Include(x => x.Version).Include(x => x.Components)
             .Where(x => x.PeriodId == period.Id).OrderBy(x => x.Name).ToListAsync();
         var versionIds = participants.Select(x => x.MethodVersionId).Distinct().ToArray();
         var versions = await VersionWithRules(db).AsNoTracking().Where(x => versionIds.Contains(x.Id)).ToListAsync();
-        var rules = versions.ToDictionary(x => x.Id, Rules);
+        var assignedVersions = versions.ToDictionary(x => x.Id);
+        var aliases = await Names(db, period.Id);
         return participants.Select(x =>
         {
             Participant seller = ToParticipant(x);
-            MethodRules method = rules[seller.MethodVersionId];
+            var version = assignedVersions[seller.MethodVersionId];
+            MethodRules method = Rules(version);
+            if (version.Dynamic || version.Components.Any(c => aliases.ContainsKey(c.ComponentId)))
+            {
+                var results = engine.CalculateComponents(Assigned(x, version, aliases));
+                decimal? Sum(IEnumerable<ComponentResult> components, Func<ComponentResult, decimal?> selector)
+                {
+                    var amounts = components.Select(selector).ToArray();
+                    return amounts.All(x => x.HasValue) ? amounts.Sum() : null;
+                }
+                var sales = results.Where(c => c.Type == ComponentType.PeriodCommission).ToArray();
+                var retail = results.Where(c => c.Type == ComponentType.RetailRecruitmentReward).Sum(c => c.Amount ?? 0);
+                var wholesale = results.Where(c => c.Type == ComponentType.WholesaleRecruitmentReward).Sum(c => c.Amount ?? 0);
+                var totals = new Calculation([], null, null, Sum(sales, c => c.Amount), new(0, [], retail),
+                    new(0, [], wholesale), Sum(results, c => c.Amount), Sum(sales, c => c.SupervisorAmount));
+                return new SellerReport(period, seller, method, totals, engine.Policy, CommissionEngine.ComponentVersion)
+                { SchemaVersion = 2, Components = results };
+            }
             return new SellerReport(period, seller, method, engine.Calculate(method, seller.Standard, seller.Input), engine.Policy,
                 CommissionEngine.Version);
         }).ToArray();
+    }
+
+    private static SellerReport ReadSnapshot(string? json)
+    {
+        if (json is null) throw new InvalidDataException("تصویر محاسبات دوره کامل نیست.");
+        var report = JsonSerializer.Deserialize<SellerReport>(json);
+        return report is { SchemaVersion: 1 } or { SchemaVersion: 2, Components: not null }
+            ? report : throw new InvalidDataException("نسخه تصویر محاسبات دوره معتبر نیست.");
     }
 
     private static long Whole(decimal? amount)

@@ -1,5 +1,15 @@
 # Commission Manager changelog
 
+## 1.2.0
+
+- Added a versioned commission method builder. Add, remove, duplicate, rename, and reorder any combination of independent sales, recruitment, and Product Sales components. Authorized users can set display names for a draft period.
+- Added fixed Rial Product Sales rewards based on the highest achieved quantity tier. Product rewards contribute to seller benefits.
+- Generated seller defaults, draft performance forms, seller reports, and Excel sections from the assigned components. Saved calculation settings remain read-only.
+- Added supervisor Excel export for current and historical revisions, including per-component rates and payouts and per-seller totals.
+- Split dashboard Product Sales rewards from sales and supervisor liabilities. Suppress an aggregate sales figure when multiple component amounts may overlap.
+- Added a forward SQLite migration that maps legacy method versions to their three original components. Existing finalized result rows and snapshot JSON retain their original values.
+- Verified the Release build and all 93 automated tests. The Windows x64 installer is unsigned.
+
 ## 1.1.2
 
 - Made the assigned method version, standard sales target, standard rate and standard retail and wholesale rewards read-only and copyable in period performance.
