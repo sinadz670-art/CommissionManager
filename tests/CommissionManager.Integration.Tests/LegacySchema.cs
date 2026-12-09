@@ -4,6 +4,13 @@ internal static class LegacySchema
 {
     // Make a pre-1.2 database from a fixture containing only legacy rows. Never use on a live profile.
     internal const string RemoveComponents = """
+        DROP TRIGGER LockPeriodCurrency;
+        DROP TRIGGER LockMethodCurrency;
+        DROP TRIGGER MatchParticipationCurrency;
+        DROP TRIGGER LockParticipationPeriod;
+        ALTER TABLE SalesPeriods DROP COLUMN CurrencyJson;
+        ALTER TABLE CommissionMethods DROP COLUMN CurrencyJson;
+        DELETE FROM __EFMigrationsHistory WHERE MigrationId LIKE '%_InternationalCurrencySnapshots';
         DROP TABLE ComponentPayables;
         DROP TABLE PerformanceComponents;
         DROP TABLE ComponentLevels;

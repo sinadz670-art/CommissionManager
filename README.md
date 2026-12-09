@@ -1,32 +1,43 @@
-# Commission Manager | مدیریت پورسانت
+# Commission Manager
 
-Commission Manager is an offline Windows desktop app for sales commissions, recruitment rewards, and Product Sales rewards. Both editions export seller and supervisor reports to Excel and keep historical periods in a local database.
+Commission Manager is an offline Windows desktop application for sales commissions, recruitment and product rewards, and Excel reporting. Both editions use the same source tree and calculation engine.
 
-| Edition | Language, currency, and dates | Download |
+| Edition | Interface and accounting | Installer and portable download |
 | --- | --- | --- |
-| **Persian Edition** | Persian RTL, whole Iranian Rial, Persian calendar | **[Download Persian v1.2.0](https://github.com/sinadz670-art/CommissionManager/releases/tag/v1.2.0)** |
-| **International Edition** | English LTR, configurable currencies, Gregorian calendar | **[Download International v1.2.0-en](https://github.com/sinadz670-art/CommissionManager/releases/tag/v1.2.0-en)** |
+| **Persian · فارسی** | Persian RTL interface, Persian calendar, Iranian Rial | [Installer](https://github.com/sinadz670-art/CommissionManager/releases/download/v1.2.0/CommissionManager-Persian-Setup-win-x64.exe) · [Portable ZIP](https://github.com/sinadz670-art/CommissionManager/releases/download/v1.2.0/CommissionManager-Persian-win-x64.zip) |
+| **International** | English LTR interface, Gregorian calendar, 165 bundled currency codes and custom currencies | [Installer](https://github.com/sinadz670-art/CommissionManager/releases/download/v1.2.0/CommissionManager-English-Setup-win-x64.exe) · [Portable ZIP](https://github.com/sinadz670-art/CommissionManager/releases/download/v1.2.0/CommissionManager-English-win-x64.zip) |
 
-## International Edition
+Both editions are available from the [v1.2.0 release](https://github.com/sinadz670-art/CommissionManager/releases/tag/v1.2.0). Verify either download with the [shared SHA-256 manifest](https://github.com/sinadz670-art/CommissionManager/releases/download/v1.2.0/SHA256SUMS.txt).
 
-- Complete English left-to-right interface with Gregorian dates.
-- 165 bundled ISO 4217 currencies, custom currency definitions, and currency-aware decimal precision. Finalized periods retain their original currency and amounts.
-- Dynamic commission methods, quantity-based Product Sales rewards, and English seller and supervisor Excel exports.
-- Independent local database and settings. The app runs fully offline.
-- **112 automated tests passed.** [International Edition source and build instructions](https://github.com/sinadz670-art/CommissionManager/tree/english-edition)
+The editions can coexist under the same Windows user. Each has its own installer identity, settings, security configuration, backups, and database. Use Windows 10 version 2004 or newer, or Windows 11, on x64. The installers are unsigned. For portable use, extract the entire ZIP and run the application executable.
 
-| Dashboard | Seller performance report |
-| --- | --- |
-| ![English dashboard showing synthetic EUR results](https://raw.githubusercontent.com/sinadz670-art/CommissionManager/v1.2.0-en/docs/images/english-dashboard.png) | ![English seller performance report with synthetic data](https://raw.githubusercontent.com/sinadz670-art/CommissionManager/v1.2.0-en/docs/images/english-seller-report.png) |
+## Features
 
-Screenshots show synthetic data.
+- Versioned commission methods with configurable sales, retail recruitment, wholesale recruitment, and fixed quantity-based Product Sales rewards.
+- Seller-level assignments, period locking, audited revisions, and immutable financial snapshots.
+- Seller and supervisor Excel exports, with independent supervisor payments and no requirement for Excel.
+- Local SQLite storage and verified backups. The application works offline.
 
-## Installation
+The Persian Edition uses [%LocalAppData% storage and the approved Rial rules](docs/BUSINESS_RULES-PERSIAN.md). It has a fixed monetary unit. The International Edition asks for a currency and password on first launch. It stores the currency definition with the method and period, preserving historical currency and precision when the default changes. [International currency catalog](docs/CURRENCIES.md)
 
-Both editions support 64-bit Windows 10 version 2004 or later and Windows 11. Each release includes a Windows installer, a portable ZIP, and SHA-256 checksums. The installers are unsigned. The editions use separate installation and data locations.
+![Persian method builder using synthetic data](docs/images/v1.2.0-method-builder-light.png)
 
-## نسخهٔ فارسی
+![International dashboard using synthetic data](docs/images/english-dashboard.png)
 
-نسخهٔ فارسی رابط راست‌به‌چپ، محاسبات به ریال و تقویم شمسی دارد. نسخهٔ بین‌المللی از رابط انگلیسی، ارزهای قابل تنظیم، تقویم میلادی و پایگاه دادهٔ مستقل استفاده می‌کند. [دریافت نسخهٔ فارسی](https://github.com/sinadz670-art/CommissionManager/releases/tag/v1.2.0) · [دریافت نسخهٔ بین‌المللی](https://github.com/sinadz670-art/CommissionManager/releases/tag/v1.2.0-en)
+## Build, test, and package
 
-[Persian Edition build and usage](https://github.com/sinadz670-art/CommissionManager/blob/v1.2.0/README.md) · [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+Check out main and install the .NET 10 SDK, PowerShell 7, and Inno Setup 6 on Windows. Restore may need access to NuGet. The published desktop application is self-contained.
+
+~~~powershell
+foreach ($edition in 'Persian', 'International') {
+    dotnet restore CommissionManager.slnx --locked-mode "-p:Edition=$edition"
+    dotnet build CommissionManager.slnx -c Release --no-restore "-p:Edition=$edition"
+    dotnet test CommissionManager.slnx -c Release --no-build "-p:Edition=$edition"
+}
+pwsh -File scripts/Publish-Editions.ps1 -InnoCompiler ISCC
+~~~
+
+The Release suites passed 98 Persian tests and 117 International tests, with zero failures or skips. The default build is Persian. Outputs and intermediates are separated by edition. The distribution script creates four packages and one checksum manifest in a new directory under `artifacts/distribution/`. It uses an empty staging tree for each edition and creates distribution packages without running or installing an edition.
+
+[Architecture](docs/ARCHITECTURE.md) · [International financial rules](docs/BUSINESS_RULES.md) · [Distribution](docs/DISTRIBUTION.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+

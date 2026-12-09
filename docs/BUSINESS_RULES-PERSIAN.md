@@ -1,0 +1,35 @@
+# Business rules
+
+This document describes the application's calculation rules. Methods, thresholds and rewards are configurable. The numerical examples are illustrative, and all monetary amounts use Rial.
+
+## Sales commission
+
+A level begins at the seller's standard sales target multiplied by its configured sales percentage divided by 100. For example, 75% of 1,000,000,000 is 750,000,000. Compare sales against exact decimal thresholds. The lower boundary is inclusive and the next level's lower boundary is the exclusive upper boundary. The largest level has no upper boundary.
+
+The highest reached level determines the rate on the entire sales amount. The effective rate is the standard commission rate multiplied by the reached level's seller multiplier divided by 100. Below the lowest threshold, both the seller and supervisor receive zero sales commission.
+
+## Recruitment and activation
+
+Retail and wholesale have separate thresholds and separate standard reward amounts. The highest qualifying count threshold determines the reward for each group. Counts between thresholds keep the amount of the previous level. For example, given 2 at 100% and 4 at 250%, 2 and 3 pay 100% and 4 pays 250%. Counts below the first qualifying reward threshold earn zero for that group. Sales eligibility has no effect on either reward.
+
+## Supervisor
+
+For each assigned Period Commission component, multiply its captured seller standard commission rate by that component's achieved level supervisor multiplier and divide by 100. Apply the rate to that component's entire actual sales amount. Round each component contribution independently. The supervisor total for a seller is the sum of their rounded contributions, and the period total is the sum across sellers. Seller commission, the seller commission multiplier, recruitment rewards and Product Sales have no effect on the supervisor result.
+
+## Product Sales
+
+Each Product Sales component uses its own nonnegative whole quantity. Its levels use distinct nonnegative integer minimum quantities and fixed nonnegative Rial amounts. The highest minimum at or below the actual quantity determines the single payout. Below the lowest threshold, the payout is zero. The report displays an inclusive integer maximum of the next threshold minus one and labels the last band «بدون سقف».
+
+For levels at 5 units paying 50,000,000 Rial and 10 units paying 120,000,000 Rial, 4 units pay zero, 5 and 9 units pay 50,000,000 Rial, and 10 or more units pay 120,000,000 Rial. A zero threshold explicitly qualifies zero units. Every Product Sales instance is independent. The seller receives its fixed payout even if sales commission is zero. The total seller benefits sum all assigned seller payouts, including Product Sales.
+
+## Amounts
+
+Values are entered and reported in Rial. Keep thresholds, rates and intermediate values in decimal. Round seller commission, each recruitment reward and each supervisor contribution independently with `Math.Round(value, 0, MidpointRounding.AwayFromZero)`. Sum the rounded components. Persist monetary amounts as SQLite integers in whole Rial. Save the approved financial policy and engine version in every finalized snapshot.
+
+The finalization workflow requires a known approved policy with the matching versioned supervisor formula.
+
+## Assigned period settings
+
+When a seller joins a period, the system copies their assigned method version and the standard values needed by each assigned component. Product Sales uses the method's fixed levels and has no seller-specific standard amount. Performance editing accepts period customers, invoices and each component's actual sales or count. A revision inherits the original assignments, standards and performance. A user who authenticates with the Base Settings password may set a display name for a component in a draft period. The alias affects display only and is kept in the finalized snapshot.
+
+Dashboard financial totals are for the selected period revision. The recent list excludes a finalized revision after its replacement is finalized. Reports still expose earlier revisions through period selection and history. Where multiple Period Commission inputs might represent the same sales, the dashboard omits the aggregate sales amount. Approved commission and supervisor amounts are still calculated independently for each configured component.

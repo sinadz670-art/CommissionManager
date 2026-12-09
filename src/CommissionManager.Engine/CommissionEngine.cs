@@ -53,7 +53,7 @@ public sealed partial class CommissionEngine
         decimal? commission = rate.HasValue ? Policy.Payable(input.Sales * rate.Value / 100) : null;
         decimal? supervisorAmount = CanFinalize ? Policy.Payable(supervisor!.Calculate(standard, input, achieved)) : null;
         if (supervisorAmount < 0)
-            throw new BusinessException("مبلغ پورسانت مسئول فروش معتبر نیست.");
+            throw new BusinessException(EditionText.Get("TheSupervisorCommissionAmountIsInvalid"));
 
         decimal? supervisorRate = Policy.SupervisorRuleId == StandardRateSupervisorRule.Version
             ? StandardRateSupervisorRule.EffectiveRate(standard.Rate, achieved) : null;

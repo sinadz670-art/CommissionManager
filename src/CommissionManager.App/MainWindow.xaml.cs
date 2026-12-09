@@ -38,10 +38,10 @@ public partial class MainWindow : FluentWindow
     private enum Screen { Dashboard, Methods, Sellers, Periods, SellerReport, Supervisor, History, Settings }
     private static readonly (Screen Screen, string Label, string Icon)[] Pages =
     [
-        (Screen.Dashboard, "داشبورد", "\uE80F"), (Screen.Methods, "تنظیمات پایه", "\uE713"),
-        (Screen.Sellers, "تنظیمات فردی", "\uE716"), (Screen.Periods, "دوره‌های فروش", "\uE787"),
-        (Screen.SellerReport, "گزارش عملکرد فروشندگان", "\uE9F9"), (Screen.Supervisor, "پورسانت مسئول فروش", "\uE8A7"),
-        (Screen.History, "تاریخچه", "\uE81C"), (Screen.Settings, "تنظیمات نرم‌افزار", "\uE115")
+        (Screen.Dashboard, EditionText.Get("Dashboard"), "\uE80F"), (Screen.Methods, EditionText.Get("BaseSettings"), "\uE713"),
+        (Screen.Sellers, EditionText.Get("SellerSettings"), "\uE716"), (Screen.Periods, EditionText.Get("SalesPeriods"), "\uE787"),
+        (Screen.SellerReport, EditionText.Get("SellerPerformance"), "\uE9F9"), (Screen.Supervisor, EditionText.Get("SupervisorCommission"), "\uE8A7"),
+        (Screen.History, EditionText.Get("History"), "\uE81C"), (Screen.Settings, EditionText.Get("ApplicationSettings"), "\uE115")
     ];
 
     public MainWindow(WorkspaceViewModel vm, BaseSettingsAccess baseSettingsAccess)
@@ -68,7 +68,7 @@ public partial class MainWindow : FluentWindow
             Nav.Children.Add(button);
         }
         try { vm.Preferences.Load(); }
-        catch (Exception e) { Serilog.Log.Warning(e, "Could not read preferences"); vm.Notice = "خواندن فایل تنظیمات انجام نشد."; }
+        catch (Exception e) { Serilog.Log.Warning(e, "Could not read preferences"); vm.Notice = EditionText.Get("TheApplicationSettingsCouldNotBeRead"); }
         Loaded += async (_, _) =>
         {
             ApplyTheme();
@@ -149,20 +149,28 @@ public partial class MainWindow : FluentWindow
         {
             string? path = await vm.Storage.DailyBackup(settings.BackupFolder, settings.Retention, today);
             backedUp = today;
-            if (path is not null && !vm.Dirty && !vm.Busy) vm.Notice = "پشتیبان روزانه ایجاد شد.";
+            if (path is not null && !vm.Dirty && !vm.Busy) vm.Notice = EditionText.Get("DailyBackupCreated");
         }
         catch (Exception e)
         {
             Serilog.Log.Error(e, "Automatic backup failed");
-            if (!vm.Dirty) vm.Notice = "پشتیبان روزانه ایجاد نشد. مسیر پشتیبان را بررسی کنید.";
+            if (!vm.Dirty) vm.Notice = EditionText.Get("DailyBackupFailedCheckTheBackupFolder");
         }
     }
 
-    private bool Discard() => Confirm("تغییرات ذخیره‌نشده کنار گذاشته شوند؟");
-    private bool Confirm(string text) => System.Windows.MessageBox.Show(this, text, "مدیریت پورسانت", MessageBoxButton.YesNo,
+    private bool Discard() => Confirm(EditionText.Get("DiscardUnsavedChanges"));
+    private bool Confirm(string text) => System.Windows.MessageBox.Show(this, text, EditionText.Get("CommissionManagerInternationalEdition"), MessageBoxButton.YesNo,
+#if INTERNATIONAL_EDITION
+        MessageBoxImage.Question, MessageBoxResult.No, MessageBoxOptions.None) == MessageBoxResult.Yes;
+#else
         MessageBoxImage.Question, MessageBoxResult.No, MessageBoxOptions.RtlReading | MessageBoxOptions.RightAlign) == MessageBoxResult.Yes;
-    private void Alert(string text) => System.Windows.MessageBox.Show(this, text, "مدیریت پورسانت", MessageBoxButton.OK,
+#endif
+    private void Alert(string text) => System.Windows.MessageBox.Show(this, text, EditionText.Get("CommissionManagerInternationalEdition"), MessageBoxButton.OK,
+#if INTERNATIONAL_EDITION
+        MessageBoxImage.Information, MessageBoxResult.OK, MessageBoxOptions.None);
+#else
         MessageBoxImage.Information, MessageBoxResult.OK, MessageBoxOptions.RtlReading | MessageBoxOptions.RightAlign);
+#endif
 
     private static void NavigationLabel(DependencyObject control, string label) => AutomationProperties.SetName(control, label);
     private Button Action(object content, Func<Task> work, bool primary = false) => new()
@@ -244,22 +252,44 @@ public partial class MainWindow : FluentWindow
         return choice;
     }
     private sealed record Option<T>(T Value, string Label);
+#if INTERNATIONAL_EDITION
+    private static T Selected<T>(ComboBox box, string message = "Select an option.") =>
+#else
     private static T Selected<T>(ComboBox box, string message = "یک گزینه انتخاب کنید.") =>
+#endif
         box.SelectedValue is T item ? item : throw new BusinessException(message);
-    private static string YearLabel(int year) => PersianDates.Digits(year.ToString(CultureInfo.InvariantCulture));
-    private static string Num(decimal? n) => n is decimal value ? PersianDates.Number(value) : "—";
+    private static string YearLabel(int year) => EditionDates.Digits(year.ToString(CultureInfo.InvariantCulture));
+#if INTERNATIONAL_EDITION
+    private static string Money(CurrencyDefinition currency, decimal? value, bool explicitCode = false) =>
+        value is decimal amount ? currency.Format(amount, explicitCode) : "—";
+
+    private static long Minor(CurrencyDefinition currency, string text)
+    {
+        if (currency.TryMinor(text, out long amount)) return amount;
+        throw new BusinessException($"Enter a nonnegative {currency.Code} amount with up to {currency.Decimals} decimal places, within the allowed range.");
+    }
+
+    private TextBox MoneyEntry(string label, CurrencyDefinition currency, long? amount) =>
+        NumberEntry(label, amount is long value ? currency.Number(value) : "", fraction: currency.Decimals > 0);
+
+#endif
+    private static string Num(decimal? n) => n is decimal value ? EditionDates.Number(value) : "—";
     private static decimal ReadNumber(TextBox input) => ReadNumber(input.Text, AutomationProperties.GetName(input));
 
     private static decimal ReadNumber(string input, string label)
     {
         if (NumericInput.TryParse(input, out decimal result)) return result;
-        throw new BusinessException($"عدد واردشده برای «{label}» معتبر نیست.");
+        throw new BusinessException($"{EditionText.Get("EnterAValidNumberFor")}{label}{EditionText.Get("LocalizedText")}");
     }
     private static long Whole(TextBox input, long max = FinancialLimits.MaxInput)
     {
         decimal value = ReadNumber(input);
         if (value < 0 || value > max || decimal.Truncate(value) != value)
+#if INTERNATIONAL_EDITION
+            throw new BusinessException($"{AutomationProperties.GetName(input)} must be a whole number within the allowed range.");
+#else
             throw new BusinessException($"«{AutomationProperties.GetName(input)}» باید یک عدد صحیح در محدوده مجاز باشد.");
+#endif
         return (long)value;
     }
     private static DataGrid Table(IEnumerable rows, params (string Label, string Property)[] cols)
@@ -285,10 +315,10 @@ public partial class MainWindow : FluentWindow
         panel.Children.Add(fill);
         return panel;
     }
-    private static string State(PeriodDetails p) => p.Status == PeriodStatus.Finalized ? "نهایی" : "پیش‌نویس";
+    private static string State(PeriodDetails p) => p.Status == PeriodStatus.Finalized ? EditionText.Get("Finalized") : EditionText.Get("Draft");
     private static string State(SellerStatus status) => status switch
     {
-        SellerStatus.Active => "فعال", SellerStatus.Inactive => "غیرفعال", _ => "بایگانی"
+        SellerStatus.Active => EditionText.Get("Active"), SellerStatus.Inactive => EditionText.Get("Inactive"), _ => EditionText.Get("Archived")
     };
 }
 

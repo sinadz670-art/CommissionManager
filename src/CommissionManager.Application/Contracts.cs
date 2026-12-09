@@ -40,7 +40,11 @@ public interface ICommissionStore
 {
     Task<IReadOnlyList<MethodOption>> Methods();
     Task<MethodDetails> Method(long id);
+#if INTERNATIONAL_EDITION
+    Task<long> SaveMethod(long id, string name, MethodRules rules, long expectedVersion = 0, CurrencyDefinition? currency = null);
+#else
     Task<long> SaveMethod(long id, string name, MethodRules rules, long expectedVersion = 0);
+#endif
     Task ArchiveMethod(long id);
     Task DeleteMethod(long id);
     Task<IReadOnlyList<SellerDetails>> Sellers();

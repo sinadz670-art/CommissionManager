@@ -1,3 +1,4 @@
+using CommissionManager.Domain;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 
@@ -9,7 +10,12 @@ internal sealed class InitialSchema : Migration
 {
     internal const string Id = "20261206000100_InitialSchema";
 
-    protected override void Up(MigrationBuilder migrationBuilder) => migrationBuilder.Sql("""
+    protected override void Up(MigrationBuilder migrationBuilder)
+    {
+#if INTERNATIONAL_EDITION
+        migrationBuilder.Sql(FormattableString.Invariant($"PRAGMA application_id = {EditionProfile.DatabaseApplicationId};"));
+#endif
+        migrationBuilder.Sql("""
         CREATE TABLE CommissionMethods (
          Id INTEGER PRIMARY KEY AUTOINCREMENT, Name TEXT NOT NULL, NameKey TEXT NOT NULL UNIQUE,
          Archived INTEGER NOT NULL CHECK (Archived IN (0,1))
@@ -124,6 +130,8 @@ internal sealed class InitialSchema : Migration
         CREATE TRIGGER LockRewardLevelsUpdate BEFORE UPDATE ON RewardLevels
         BEGIN SELECT RAISE(ABORT, 'immutable method version'); END;
         """);
+
+    }
 
     protected override void Down(MigrationBuilder migrationBuilder) =>
         throw new NotSupportedException("Commission Manager migrations are forward-only. Restore a verified pre-upgrade backup.");

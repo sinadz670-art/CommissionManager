@@ -89,7 +89,7 @@ public sealed partial class CommissionStore
             if (version.Dynamic)
             {
                 if (!assigned.TryGetValue(rule.Id, out var input))
-                    throw new BusinessException("مقادیر ثبت‌شده یکی از مؤلفه‌های دوره ناقص است.");
+                    throw new BusinessException(EditionText.Get("AStoredPeriodComponentIsIncomplete"));
                 var standard = rule.Type == ComponentType.ProductSales ? null : new ComponentStandard(rule.Id,
                     input.Target, input.Rate is long rate ? FinancialLimits.DecodeRate(rate) : null, input.Reward);
                 return new AssignedComponent(rule, standard, new ComponentInput(rule.Id, input.Sales, input.Quantity));
@@ -120,7 +120,7 @@ public sealed partial class CommissionStore
 
     private static async Task<PerformanceEntity> ComponentPerformance(CommissionDb db, long periodId, long participantId) =>
         await db.SellerPerformances.Include(x => x.Components).SingleOrDefaultAsync(x => x.PeriodId == periodId && x.Id == participantId)
-            ?? throw new BusinessException("عملکرد فروشنده پیدا نشد.");
+            ?? throw new BusinessException(EditionText.Get("TheSellerPerformanceRecordWasNotFound"));
 
     public Task SaveComponentPerformance(long periodId, long participantId, int customers, int invoices, IReadOnlyList<ComponentInput> components) =>
         Write(async db =>
@@ -131,12 +131,12 @@ public sealed partial class CommissionStore
             var rules = Components(version);
             Validation.Require(new PerformanceValidator(), new PerformanceInput(0, customers, invoices, 0, 0));
             if (components.Count != rules.Count || components.Select(x => x.ComponentId).Distinct(StringComparer.Ordinal).Count() != rules.Count)
-                throw new BusinessException("فهرست مؤلفه‌های عملکرد با روش دوره مطابقت ندارد.");
+                throw new BusinessException(EditionText.Get("PerformanceComponentsDoNotMatchTheAssignedMethod"));
             var inputs = components.ToDictionary(x => x.ComponentId, StringComparer.Ordinal);
             foreach (var rule in rules)
             {
                 if (!inputs.TryGetValue(rule.Id, out var input))
-                    throw new BusinessException("مؤلفه عملکرد در روش دوره ثبت نشده است.");
+                    throw new BusinessException(EditionText.Get("ThePerformanceComponentIsNotPartOfTheAssignedMethod"));
                 ComponentValidation.Input(rule, input);
                 if (version.Dynamic)
                 {
@@ -150,7 +150,7 @@ public sealed partial class CommissionStore
             }
             row.PeriodCustomers = customers;
             row.Invoices = invoices;
-            Audit(db, "ثبت عملکرد مؤلفه‌ها", $"دوره {periodId}", row.Code);
+            Audit(db, EditionText.Get("SavedComponentPerformance"), $"{EditionText.Get("Period_522fc87c")}{periodId}", row.Code);
         });
 
     public Task RenamePeriodComponent(long periodId, string componentId, string displayName) => Write(async db =>
@@ -158,15 +158,15 @@ public sealed partial class CommissionStore
         await Draft(db, periodId);
         displayName = displayName.Trim();
         if (displayName.Length is < 1 or > 120)
-            throw new BusinessException("نام مؤلفه باید بین ۱ و ۱۲۰ نویسه باشد.");
+            throw new BusinessException(EditionText.Get("ComponentNamesMustBeBetween1And120Characters"));
         if (!await db.Set<ComponentEntity>().AnyAsync(c => c.ComponentId == componentId
             && db.SellerPerformances.Any(p => p.PeriodId == periodId && p.MethodVersionId == c.VersionId)))
-            throw new BusinessException("مؤلفه در روش انتساب‌یافته این دوره وجود ندارد.");
+            throw new BusinessException(EditionText.Get("TheComponentIsNotPartOfTheAssignedMethod"));
         var names = db.Set<PeriodComponentNameEntity>();
         var entry = await names.FindAsync(periodId, componentId);
         if (entry is null)
             names.Add(new PeriodComponentNameEntity { PeriodId = periodId, ComponentId = componentId, DisplayName = displayName });
         else entry.DisplayName = displayName;
-        Audit(db, "نام نمایشی مؤلفه دوره", $"دوره {periodId}", displayName);
+        Audit(db, EditionText.Get("PeriodComponentDisplayName"), $"{EditionText.Get("Period_522fc87c")}{periodId}", displayName);
     });
 }

@@ -1,0 +1,10 @@
+<Project>
+  <ItemGroup Condition="'$(Edition)' == 'Persian'">
+    <Compile Remove="**/CurrencySettingsPanel.cs;**/CurrencyPreferencesStore.cs;**/20261209054953_InternationalCurrencySnapshots*.cs" />
+    <Compile Remove="*.cs" Condition="$(MSBuildProjectName.EndsWith('.Tests'))" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Edition)' == 'International' and $(MSBuildProjectName.EndsWith('.Tests'))">
+    <Compile Remove="Persian/**/*.cs" />
+  </ItemGroup>
+</Project>
+

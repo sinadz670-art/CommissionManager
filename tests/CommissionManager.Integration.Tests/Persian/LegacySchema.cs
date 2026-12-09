@@ -1,0 +1,19 @@
+namespace CommissionManager.Integration.Tests;
+
+internal static class LegacySchema
+{
+    // Make a pre-1.2 database from a fixture containing only legacy rows. Never use on a live profile.
+    internal const string RemoveComponents = """
+        DROP TABLE ComponentPayables;
+        DROP TABLE PerformanceComponents;
+        DROP TABLE ComponentLevels;
+        DROP TABLE PeriodComponentNames;
+        DROP TABLE SellerComponentDefaults;
+        DROP TABLE MethodComponents;
+        DROP TRIGGER ValidateProductResult;
+        DROP TRIGGER EnforceDynamicPeriodFinalization;
+        ALTER TABLE CommissionResults DROP COLUMN Product;
+        ALTER TABLE CommissionMethodVersions DROP COLUMN Dynamic;
+        DELETE FROM __EFMigrationsHistory WHERE MigrationId LIKE '%_DynamicCommissionComponents';
+        """;
+}

@@ -8,9 +8,9 @@ public sealed class MethodRulesValidator : AbstractValidator<MethodRules>
     public MethodRulesValidator()
     {
         RuleFor(x => x.Commission).Must(ValidCommission).WithMessage(
-            "سطوح پورسانت باید نام و آستانه یکتا داشته باشند. ضرایب مبلغ و پورسانت سطح استاندارد باید ۱۰۰٪ باشند.");
-        RuleFor(x => x.Retail).Must(ValidRewards).WithMessage("سطوح پاداش خرده‌فروش باید نام و تعداد یکتا و یک سطح استاندارد ۱۰۰٪ داشته باشند.");
-        RuleFor(x => x.Wholesale).Must(ValidRewards).WithMessage("سطوح پاداش عمده‌فروش باید نام و تعداد یکتا و یک سطح استاندارد ۱۰۰٪ داشته باشند.");
+            EditionText.Get("CommissionTiersNeedUniqueNamesAndThresholdsTheStandardTierRequire"));
+        RuleFor(x => x.Retail).Must(ValidRewards).WithMessage(EditionText.Get("RetailRewardTiersNeedUniqueNamesAndCountsAndAStandardTierWithA100"));
+        RuleFor(x => x.Wholesale).Must(ValidRewards).WithMessage(EditionText.Get("WholesaleRewardTiersNeedUniqueNamesAndCountsAndAStandardTierWithA"));
     }
 
     public static bool Rate(decimal n) => n >= 0 && n <= FinancialLimits.MaxPercentage && decimal.Truncate(n * FinancialLimits.RateScale) == n * FinancialLimits.RateScale;
@@ -37,10 +37,10 @@ public sealed class StandardValuesValidator : AbstractValidator<StandardValues>
 {
     public StandardValuesValidator()
     {
-        RuleFor(x => x.SalesTarget).InclusiveBetween(1, FinancialLimits.MaxInput).WithMessage("مبلغ استاندارد فروش باید مثبت و در محدوده مجاز باشد.");
-        RuleFor(x => x.Rate).Must(x => x <= 100 && MethodRulesValidator.Rate(x)).WithMessage("درصد استاندارد باید بین صفر و ۱۰۰ باشد.");
-        RuleFor(x => x.RetailReward).InclusiveBetween(0, FinancialLimits.MaxInput).WithMessage("مبلغ استاندارد خرده‌فروش معتبر نیست.");
-        RuleFor(x => x.WholesaleReward).InclusiveBetween(0, FinancialLimits.MaxInput).WithMessage("مبلغ استاندارد عمده‌فروش معتبر نیست.");
+        RuleFor(x => x.SalesTarget).InclusiveBetween(1, FinancialLimits.MaxInput).WithMessage(EditionText.Get("EnterAPositiveSalesTargetWithinTheAllowedRange"));
+        RuleFor(x => x.Rate).Must(x => x <= 100 && MethodRulesValidator.Rate(x)).WithMessage(EditionText.Get("EnterAStandardRateBetween0And100"));
+        RuleFor(x => x.RetailReward).InclusiveBetween(0, FinancialLimits.MaxInput).WithMessage(EditionText.Get("EnterAValidStandardRetailReward"));
+        RuleFor(x => x.WholesaleReward).InclusiveBetween(0, FinancialLimits.MaxInput).WithMessage(EditionText.Get("EnterAValidStandardWholesaleReward"));
     }
 }
 
@@ -48,11 +48,11 @@ public sealed class PerformanceValidator : AbstractValidator<PerformanceInput>
 {
     public PerformanceValidator()
     {
-        RuleFor(x => x.Sales).InclusiveBetween(0, FinancialLimits.MaxInput).WithMessage("مبلغ فروش خارج از محدوده مجاز است.");
-        RuleFor(x => x.Customers).GreaterThanOrEqualTo(0).WithMessage("تعداد مشتریان دوره معتبر نیست.");
-        RuleFor(x => x.Invoices).GreaterThanOrEqualTo(0).WithMessage("تعداد فاکتور معتبر نیست.");
-        RuleFor(x => x.RetailCount).GreaterThanOrEqualTo(0).WithMessage("تعداد خرده‌فروشان معتبر نیست.");
-        RuleFor(x => x.WholesaleCount).GreaterThanOrEqualTo(0).WithMessage("تعداد عمده‌فروشان معتبر نیست.");
+        RuleFor(x => x.Sales).InclusiveBetween(0, FinancialLimits.MaxInput).WithMessage(EditionText.Get("TheSalesAmountIsOutsideTheAllowedRange"));
+        RuleFor(x => x.Customers).GreaterThanOrEqualTo(0).WithMessage(EditionText.Get("EnterAValidPeriodCustomerCount"));
+        RuleFor(x => x.Invoices).GreaterThanOrEqualTo(0).WithMessage(EditionText.Get("EnterAValidInvoiceCount"));
+        RuleFor(x => x.RetailCount).GreaterThanOrEqualTo(0).WithMessage(EditionText.Get("EnterAValidRetailerCount"));
+        RuleFor(x => x.WholesaleCount).GreaterThanOrEqualTo(0).WithMessage(EditionText.Get("EnterAValidWholesalerCount"));
     }
 }
 

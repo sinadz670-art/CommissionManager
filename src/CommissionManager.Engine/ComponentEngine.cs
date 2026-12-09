@@ -18,7 +18,7 @@ public static class ComponentValidation
     public static void Rules(IReadOnlyList<MethodComponent> rules)
     {
         if (rules.Select(x => x.Id).Distinct(StringComparer.Ordinal).Count() != rules.Count)
-            throw new BusinessException("شناسه مؤلفه‌ها باید یکتا باشد.");
+            throw new BusinessException(EditionText.Get("ComponentIdentifiersMustBeUnique"));
         foreach (var component in rules)
         {
             bool valid = component.Type switch
@@ -36,7 +36,7 @@ public static class ComponentValidation
             };
             if (!valid || string.IsNullOrWhiteSpace(component.Id) || component.Id.Length > 64
                 || component.DisplayName.Trim().Length is < 1 or > 120)
-                throw new BusinessException($"تنظیمات مؤلفه «{component.DisplayName}» معتبر نیست. نام و سطوح یکتا و مقادیر کامل را بررسی کنید.");
+                throw new BusinessException($"{EditionText.Get("Check")}{component.DisplayName}{EditionText.Get("ForAValidNameUniqueTiersAndCompleteValues")}");
         }
     }
 
@@ -53,14 +53,14 @@ public static class ComponentValidation
             _ => false
         };
         if (!valid || (standard is not null && standard.ComponentId != rule.Id))
-            throw new BusinessException($"مقادیر استاندارد مؤلفه «{rule.DisplayName}» کامل یا معتبر نیست.");
+            throw new BusinessException($"{EditionText.Get("TheStandardValuesFor")}{rule.DisplayName}{EditionText.Get("AreIncompleteOrInvalid")}");
     }
 
     public static void Input(MethodComponent rule, ComponentInput input)
     {
         if (input.ComponentId != rule.Id || input.Sales is < 0 or > FinancialLimits.MaxInput || input.Quantity < 0
             || (rule.Type == ComponentType.PeriodCommission ? input.Quantity != 0 : input.Sales != 0))
-            throw new BusinessException($"عملکرد مؤلفه «{rule.DisplayName}» معتبر نیست.");
+            throw new BusinessException($"{EditionText.Get("EnterValidPerformanceFor")}{rule.DisplayName}{EditionText.Get("LocalizedText")}");
     }
 }
 

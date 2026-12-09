@@ -1,6 +1,7 @@
 <Application x:Class="CommissionManager.App.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:CommissionManager.App"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
   <Application.Resources>
     <ResourceDictionary>
@@ -8,7 +9,7 @@
         <ui:ThemesDictionary Theme="Light" />
         <ui:ControlsDictionary />
       </ResourceDictionary.MergedDictionaries>
-      <FontFamily x:Key="AppFont">pack://application:,,,/Assets/#Vazirmatn</FontFamily>
+      <x:Static x:Key="AppFont" Member="local:EditionPresentation.Font" />
     </ResourceDictionary>
   </Application.Resources>
 </Application>

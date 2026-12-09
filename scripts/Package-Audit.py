@@ -12,6 +12,10 @@ from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
+if sys.argv[1:] == ["--international"]:
+    runpy.run_path(str(Path(__file__).with_name("Package-English-Audit.py")), run_name="__main__")
+    raise SystemExit(0)
+
 if sys.argv[1:] == ["--components-1.2.0"]:
     runpy.run_path(str(Path(__file__).with_name("Package-Components-Audit.py")), run_name="__main__")
     raise SystemExit(0)

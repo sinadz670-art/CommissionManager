@@ -95,3 +95,7 @@ secrets.*
 *.tar
 *.gz
 *.cab
+/**/currency.json
+!/docs/images/english-dashboard.png
+!/docs/images/english-seller-report.png
+!/docs/images/english-setup.png

@@ -46,9 +46,9 @@ public sealed class ComponentEngineTests
     public void IndependentRepeatedSalesComponentsCalculateAndRoundTheirOwnSupervisor()
     {
         var first = MethodComponent.Create(ComponentType.PeriodCommission, "First") with
-        { Commission = [new("استاندارد", 100, 100, 30), new("High", 150, 120, 40)] };
+        { Commission = [new("Standard Tier", 100, 100, 30), new("High", 150, 120, 40)] };
         var second = MethodComponent.Create(ComponentType.PeriodCommission, "Second") with
-        { Commission = [new("استاندارد", 100, 100, 100)] };
+        { Commission = [new("Standard Tier", 100, 100, 100)] };
         var output = Engine.CalculateComponents([
             new(first, new(first.Id, 101, 1), new(first.Id, Sales: 151)),
             new(second, new(second.Id, 100, 1), new(second.Id, Sales: 150))
@@ -56,7 +56,7 @@ public sealed class ComponentEngineTests
         Assert.Equal(new decimal?[] { 2, 2 }, output.Select(x => x.Amount));
         Assert.Equal(new decimal?[] { 0, 2 }, output.Select(x => x.SupervisorAmount));
         Assert.Equal(151.5m, output[0].CommissionBands![0].UpperExclusive);
-        Assert.Equal("استاندارد", output[0].AchievedLevel);
+        Assert.Equal("Standard Tier", output[0].AchievedLevel);
         Assert.Equal(.3m, output[0].SupervisorRate);
         Assert.Equal(1m, output[1].SupervisorRate);
     }

@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -174,11 +174,20 @@ namespace CommissionManager.Infrastructure.Migrations
                 table: "PerformanceComponents",
                 columns: new[] { "VersionId", "ComponentId" });
 
-            migrationBuilder.Sql("""
+#if INTERNATIONAL_EDITION
+            const string sales = "Sales Commission";
+            const string retail = "Retail Recruitment Reward";
+            const string wholesale = "Wholesale Recruitment Reward";
+#else
+            const string sales = "پورسانت دوره";
+            const string retail = "پاداش جذب و فعال‌سازی خرده‌فروش";
+            const string wholesale = "پاداش جذب و فعال‌سازی عمده‌فروش";
+#endif
+            migrationBuilder.Sql($$"""
                 INSERT INTO MethodComponents(VersionId, ComponentId, Type, DisplayName, Position)
-                SELECT Id, MethodId || ':0', 0, 'پورسانت دوره', 0 FROM CommissionMethodVersions UNION ALL
-                SELECT Id, MethodId || ':1', 1, 'پاداش جذب و فعال‌سازی خرده‌فروش', 1 FROM CommissionMethodVersions UNION ALL
-                SELECT Id, MethodId || ':2', 2, 'پاداش جذب و فعال‌سازی عمده‌فروش', 2 FROM CommissionMethodVersions;
+                SELECT Id, MethodId || ':0', 0, '{{sales}}', 0 FROM CommissionMethodVersions UNION ALL
+                SELECT Id, MethodId || ':1', 1, '{{retail}}', 1 FROM CommissionMethodVersions UNION ALL
+                SELECT Id, MethodId || ':2', 2, '{{wholesale}}', 2 FROM CommissionMethodVersions;
 
                 INSERT INTO ComponentLevels(VersionId, ComponentId, Position, Name, Threshold, Value, Supervisor)
                 SELECT l.VersionId, v.MethodId || ':0', l.Position, l.Name, l.SalesMultiplier, l.CommissionMultiplier, l.SupervisorMultiplier

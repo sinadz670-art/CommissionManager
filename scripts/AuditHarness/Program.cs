@@ -129,7 +129,7 @@ internal static partial class Program
             }
             async Task<long> AddPeriod(DateOnly date, string cycle)
             {
-                var (year, month) = PersianDates.YearMonth(date);
+                var (year, month) = EditionDates.YearMonth(date);
                 long id = await store.SavePeriod(new(0, year, month, $"طرح آزمایشی {year}/{month} {cycle}", date, date.AddDays(7), ""));
                 await store.AddParticipants(id);
                 return id;

@@ -15,6 +15,7 @@ using Button = Wpf.Ui.Controls.Button;
 
 internal static partial class Program
 {
+    private static string SyntheticPassword => Environment.GetEnvironmentVariable("CMEN_SYNTHETIC_PASSWORD") ?? "synthetic-components-audit";
     private const string SyntheticMethod = "روش مؤلفه‌ای آزمایشی";
     private const string SyntheticSeller = "فروشنده مؤلفه‌ای";
     private const string SyntheticPeriod = "دوره مؤلفه‌ای آزمایشی";
@@ -48,7 +49,7 @@ internal static partial class Program
             field.Password = "incorrect-synthetic";
             Click(password, "ورود");
             Assert(Labels(password).Contains("رمز عبور نادرست است."), "Incorrect password not rejected.");
-            field.Password = "synthetic-components-audit";
+            field.Password = SyntheticPassword;
             Click(password, "ورود");
         });
         Assert(vm.Title == "تنظیمات پایه", "Base Settings did not unlock.");
@@ -200,7 +201,7 @@ internal static partial class Program
         {
             dialogs.Add("دسترسی به تنظیمات پایه", dlg =>
             {
-                Visuals(dlg).OfType<PasswordBox>().Single().Password = "synthetic-components-audit";
+                Visuals(dlg).OfType<PasswordBox>().Single().Password = SyntheticPassword;
                 Click(dlg, "ورود");
             });
             dialogs.Add("نام نمایشی مؤلفه در این دوره", dlg =>
@@ -220,7 +221,7 @@ internal static partial class Program
         await WithNativeDialog(() => Press(window, "خروجی اکسل"), destination: Path.Combine(output, "synthetic-seller.xlsx"));
         await navigate(Key.D6);
         await layout();
-        Assert(Labels(window).Any(x => x.Contains(PersianDates.Number(3_000))), "Supervisor total is absent from actual window.");
+        Assert(Labels(window).Any(x => x.Contains(EditionDates.Number(3_000))), "Supervisor total is absent from actual window.");
         Snapshot("supervisor-report-dark");
         await WithNativeDialog(() => Press(window, "خروجی اکسل"), destination: Path.Combine(output, "synthetic-supervisor.xlsx"));
         notes.Add("Dynamic seller defaults, period creation, separate product counts, protected values and tab exclusion, grouped input, wheel scrolling, password-protected draft alias, benefits, and both native XLSX save dialogs.");
@@ -231,7 +232,7 @@ internal static partial class Program
         Assert((await vm.Store.Periods()).Single().Status == PeriodStatus.Finalized, "Period did not finalize.");
         await ShowDialog(() => navigate(Key.D2), "دسترسی به تنظیمات پایه", dlg =>
         {
-            Visuals(dlg).OfType<PasswordBox>().Single().Password = "synthetic-components-audit";
+            Visuals(dlg).OfType<PasswordBox>().Single().Password = SyntheticPassword;
             Click(dlg, "ورود");
         });
         await layout();
@@ -404,3 +405,5 @@ internal static partial class Program
         if (!condition) throw new InvalidOperationException(message);
     }
 }
+
+

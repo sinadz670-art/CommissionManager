@@ -43,13 +43,13 @@ public sealed class StabilizationTests : IAsyncLifetime
     public async Task RestoreRejectsMissingSnapshotEvenWhenSchemaMatches()
     {
         var store = new CommissionStore(location, ApprovedRules.CreateEngine());
-        var rules = new MethodRules([new("استاندارد", 100, 100, 25)],
-            [new("استاندارد", 2, 100)], [new("استاندارد", 1, 100)]);
+        var rules = new MethodRules([new("Standard Tier", 100, 100, 25)],
+            [new("Standard Tier", 2, 100)], [new("Standard Tier", 1, 100)]);
         var method = await store.SaveMethod(0, "Audit", rules);
         await store.SaveSeller(new(0, "Synthetic seller", "", "SIM-1", 1, SellerStatus.Active, method,
             new(1000, 1, 10, 10)));
         var start = new DateOnly(2026, 12, 6);
-        var (year, month) = PersianDates.YearMonth(start);
+        var (year, month) = EditionDates.YearMonth(start);
         long id = await store.SavePeriod(new(0, year, month, "Audit", start, start, ""));
         await store.AddParticipants(id);
         await store.FinalizePeriod(id);
@@ -75,8 +75,8 @@ public sealed class StabilizationTests : IAsyncLifetime
     public async Task AuditReadsOnlyNewestRequestedEvents()
     {
         var store = new CommissionStore(location, ApprovedRules.CreateEngine());
-        var rules = new MethodRules([new("استاندارد", 100, 100, 25)],
-            [new("استاندارد", 2, 100)], [new("استاندارد", 1, 100)]);
+        var rules = new MethodRules([new("Standard Tier", 100, 100, 25)],
+            [new("Standard Tier", 2, 100)], [new("Standard Tier", 1, 100)]);
         for (int i = 0; i < 4; i++)
             await store.SaveMethod(0, $"Audit {i}", rules);
         var rows = await store.AuditTrail(2);

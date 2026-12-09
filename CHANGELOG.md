@@ -1,4 +1,19 @@
+# Changelog
+
+## Unreleased · unified source
+
+- Build Persian and International editions from one source tree with profile-specific localization, calendars, installer identities, and data roots.
+- Preserve the existing Persian and International schemas and financial calculations.
+- Reject backups from the other edition before modifying the active database.
+- Produce both Windows x64 installers, both portable ZIPs, and one SHA-256 manifest from one distribution command.
 # Commission Manager changelog
+
+## 1.2.0 — International Edition
+
+- Added English LTR presentation, Gregorian dates, configurable international currencies, and English seller and supervisor Excel exports.
+- Store exact integer minor units and capture currency definitions by method and period. Use the existing commission formulas and round each payable to its currency precision.
+- Added separate Windows x64 installer and portable distribution. Independent application storage and SQLite identity protect the Persian edition.
+- Added isolated Windows desktop verification and currency regression tests.
 
 ## 1.2.0
 
@@ -69,3 +84,4 @@
 - Installer is unsigned and SQLite data uses Windows filesystem access controls.
 - Mixed-direction codes can display in a reordered visual sequence.
 - Native DPI and full dialog-workflow verification remain incomplete.
+

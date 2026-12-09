@@ -9,7 +9,7 @@ $previous = Join-Path $artifacts "app-previous-$token"
 $exe = Join-Path $stable 'CommissionManager.App.exe'
 $project = Join-Path $root 'src/CommissionManager.App/CommissionManager.App.csproj'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
-& $Dotnet publish $project -c Release -r win-x64 --self-contained true -p:RestoreLockedMode=true -p:DebugType=none -p:DebugSymbols=false -o $stage
+& $Dotnet publish $project -c Release -r win-x64 --self-contained true -p:Edition=Persian -p:RestoreLockedMode=true -p:DebugType=none -p:DebugSymbols=false -o $stage
 if ($LASTEXITCODE -or !(Test-Path -LiteralPath (Join-Path $stage 'CommissionManager.App.exe'))) {
     throw 'Publish failed. The current local release is available.'
 }
@@ -42,20 +42,5 @@ $link.Description = 'Commission Manager'
 $link.Save()
 
 if (!$PublishOnly) {
-    & $InnoCompiler /Q (Join-Path $root 'installer/CommissionManager.iss')
-    if ($LASTEXITCODE) { throw 'Installer compilation failed.' }
-    $zip = Join-Path $artifacts 'CommissionManager-win-x64.zip'
-    $stagedZip = Join-Path $artifacts "portable-$token.zip"
-    tar.exe -a -cf $stagedZip --exclude './security.json' -C $stable .
-    if ($LASTEXITCODE) { throw 'Portable archive compilation failed.' }
-    $archive = [IO.Compression.ZipFile]::Open($stagedZip, [IO.Compression.ZipArchiveMode]::Update)
-    try {
-        if ($archive.Entries | Where-Object { $_.Name -eq 'security.json' }) { throw 'Unexpected security configuration in portable staging.' }
-        [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $template, 'security.example.json')
-    }
-    finally { $archive.Dispose() }
-    [IO.File]::Move($stagedZip, $zip, $true)
-    Get-FileHash -Algorithm SHA256 -LiteralPath $zip,(Join-Path $artifacts 'installer/CommissionManager-Setup-win-x64.exe') |
-        ForEach-Object { "$($_.Hash.ToLowerInvariant())  $([IO.Path]::GetFileName($_.Path))" } |
-        Set-Content -LiteralPath (Join-Path $artifacts 'SHA256SUMS.txt')
+    & (Join-Path $PSScriptRoot 'Publish-Editions.ps1') -Dotnet $Dotnet -InnoCompiler $InnoCompiler
 }

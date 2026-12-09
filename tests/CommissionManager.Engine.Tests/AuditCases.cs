@@ -35,8 +35,8 @@ public sealed class AuditCases
             StandardRateSupervisorRule.Version, "Approved threshold formula");
         var engine = new CommissionEngine(policy, new StandardRateSupervisorRule());
         var rule = new MethodRules(
-            [new("پایه", 75, 50, 20), new("استاندارد", 100, 100, 30), new("برتر", 120, 150, 40)],
-            [new("استاندارد", 2, 100), new("برتر", 4, 250)], [new("استاندارد", 3, 100), new("برتر", 5, 149.5m)]);
+            [new("پایه", 75, 50, 20), new("Standard Tier", 100, 100, 30), new("برتر", 120, 150, 40)],
+            [new("Standard Tier", 2, 100), new("برتر", 4, 250)], [new("Standard Tier", 3, 100), new("برتر", 5, 149.5m)]);
         var result = engine.Calculate(rule, new(1000, 1, 101, 102), new(sales, 0, 0, retail, wholesale));
         Assert.Equal((decimal)commission, result.Commission);
         Assert.Equal((decimal)retailPay, result.Retail.Amount);

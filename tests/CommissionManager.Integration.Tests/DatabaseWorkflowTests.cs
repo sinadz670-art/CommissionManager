@@ -12,8 +12,8 @@ namespace CommissionManager.Integration.Tests;
 public sealed class DatabaseWorkflowTests : IAsyncLifetime
 {
     private readonly string root = Path.Combine(Path.GetTempPath(), "CommissionManager.Tests", Guid.NewGuid().ToString("N"));
-    private static readonly MethodRules Rules = new([new("استاندارد", 100, 100, 30), new("برتر", 120, 120, 50)],
-        [new("استاندارد", 2, 100), new("طلایی", 4, 250)], [new("استاندارد", 1, 100)]);
+    private static readonly MethodRules Rules = new([new("Standard Tier", 100, 100, 30), new("برتر", 120, 120, 50)],
+        [new("Standard Tier", 2, 100), new("طلایی", 4, 250)], [new("Standard Tier", 1, 100)]);
     private DatabaseLocation location = null!;
     private LocalStorage storage = null!;
     private CommissionStore store = null!;
@@ -42,7 +42,7 @@ public sealed class DatabaseWorkflowTests : IAsyncLifetime
         Assert.Equal(16_900_000m, original.Calculation.Benefits);
 
         var version = await store.Method(data.Method);
-        await store.SaveMethod(data.Method, "روش جدید", Rules with { Commission = [new("استاندارد", 100, 100, 10)] }, version.Method.VersionId);
+        await store.SaveMethod(data.Method, "Add Method", Rules with { Commission = [new("Standard Tier", 100, 100, 10)] }, version.Method.VersionId);
         var permanent = (await store.Sellers()).Single();
         await store.SaveSeller(permanent with { Name = "نام جدید", Status = SellerStatus.Archived });
         await Assert.ThrowsAsync<BusinessException>(() => store.SavePerformance(data.Period, data.Performance.Id, data.Performance.Input with { Sales = 0 }));
@@ -55,13 +55,13 @@ public sealed class DatabaseWorkflowTests : IAsyncLifetime
         Assert.Equal(original.Calculation.Benefits, stored.Calculation.Benefits);
         Assert.Equal(original.Calculation.Supervisor, stored.Calculation.Supervisor);
         Assert.Equal("آرمان", stored.Seller.Name);
-        Assert.Equal("روش اصلی", stored.Seller.Method);
+        Assert.Equal("Method اصلی", stored.Seller.Method);
         Assert.Equal(2, stored.Rules.Commission.Count);
         Assert.Equal(PeriodStatus.Finalized, stored.Period.Status);
         Assert.NotNull(stored.Period.FinalizedAt);
         Assert.Equal(CurrencyUnit.Rial, stored.Policy.Currency);
         Assert.Equal("1.0.0", stored.EngineVersion);
-        Assert.Contains(await store.AuditTrail(), x => x.Operation == "نهایی‌سازی دوره");
+        Assert.Contains(await store.AuditTrail(), x => x.Operation == "Finalize Period");
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public sealed class DatabaseWorkflowTests : IAsyncLifetime
     {
         var data = await Prepare();
         await store.FinalizePeriod(data.Period);
-        long correction = await store.RevisePeriod(data.Period, "اصلاح مبلغ فروش");
+        long correction = await store.RevisePeriod(data.Period, "اصلاح Sales amount");
         await Assert.ThrowsAsync<BusinessException>(() => store.RevisePeriod(data.Period, "اصلاح دیگر"));
         var copy = (await store.Participants(correction)).Single();
         Assert.Equal(data.Performance.Input, copy.Input);
@@ -90,7 +90,7 @@ public sealed class DatabaseWorkflowTests : IAsyncLifetime
     {
         var data = await Prepare();
         var current = (await store.Sellers()).Single();
-        await Assert.ThrowsAsync<BusinessException>(() => store.SaveSeller(current with { Id = 0, Code = "a۱۲" }));
+        await Assert.ThrowsAsync<BusinessException>(() => store.SaveSeller(current with { Id = 0, Code = "a1۲" }));
         var first = (await store.Periods()).Single();
         var second = await store.SavePeriod(first with { Id = 0, Campaign = "طرح دیگر" });
         Assert.NotEqual(data.Period, second);
@@ -147,15 +147,15 @@ public sealed class DatabaseWorkflowTests : IAsyncLifetime
         exporter.Save(report, path);
         using var book = new XLWorkbook(path);
         var sheet = book.Worksheet(1);
-        Assert.True(sheet.RightToLeft);
+        Assert.False(sheet.RightToLeft);
         Assert.Equal(XLPaperSize.A4Paper, sheet.PageSetup.PaperSize);
-        var total = sheet.CellsUsed().Single(c => c.GetString() == "جمع مزایای فروشنده").CellRight();
+        var total = sheet.CellsUsed().Single(c => c.GetString() == "Total seller benefits").CellRight();
         Assert.Equal(XLDataType.Number, total.DataType);
         Assert.Equal(report.Calculation.Benefits, total.GetValue<decimal>());
-        var rate = sheet.CellsUsed().Single(c => c.GetString() == "درصد پورسانت محاسبه‌شده").CellRight();
+        var rate = sheet.CellsUsed().Single(c => c.GetString() == "Effective commission rate").CellRight();
         Assert.Equal(report.Calculation.EffectiveRate / 100, rate.GetValue<decimal>());
         Assert.EndsWith("%", rate.Style.NumberFormat.Format);
-        Assert.Contains(sheet.CellsUsed(), c => c.GetString() == "بدون سقف");
+        Assert.Contains(sheet.CellsUsed(), c => c.GetString() == "No upper limit");
         Assert.DoesNotContain(sheet.CellsUsed(), c => c.HasFormula);
     }
 
@@ -164,7 +164,7 @@ public sealed class DatabaseWorkflowTests : IAsyncLifetime
     {
         var data = await Prepare();
         await store.FinalizePeriod(data.Period);
-        Assert.EndsWith("DynamicCommissionComponents", (await storage.Information()).Migration);
+        Assert.EndsWith("InternationalCurrencySnapshots", (await storage.Information()).Migration);
         await using var connection = new SqliteConnection($"Data Source={location.FilePath};Foreign Keys=True;Pooling=False");
         await connection.OpenAsync();
         await using var command = connection.CreateCommand();
@@ -185,9 +185,9 @@ public sealed class DatabaseWorkflowTests : IAsyncLifetime
     [Fact]
     public async Task ExcelPreservesAmountsBeyondItsNumericPrecision()
     {
-        long method = await store.SaveMethod(0, "روش سقف", Rules with
+        long method = await store.SaveMethod(0, "Method سقف", Rules with
         {
-            Commission = [new("استاندارد", 100, 100, 100), new("طلایی", 120, 9_999.1234m, 10_000)]
+            Commission = [new("Standard Tier", 100, 100, 100), new("طلایی", 120, 9_999.1234m, 10_000)]
         });
         var data = await Prepare(method, rate: 99.9999m);
         await store.SavePerformance(data.Period, data.Performance.Id,
@@ -199,19 +199,19 @@ public sealed class DatabaseWorkflowTests : IAsyncLifetime
         new SellerWorkbook().Save(report, path);
         using var workbook = new XLWorkbook(path);
         var sheet = workbook.Worksheet(1);
-        var amount = sheet.CellsUsed().Single(c => c.GetString() == "مبلغ پورسانت کسب‌شده").CellRight();
+        var amount = sheet.CellsUsed().Single(c => c.GetString() == "Commission earned").CellRight();
         Assert.Equal(XLDataType.Text, amount.DataType);
-        Assert.Equal(PersianDates.Number(report.Calculation.Commission!.Value), amount.GetString());
+        Assert.Equal(report.Period.Currency.Format(report.Calculation.Commission!.Value, true), amount.GetString());
     }
 
     private async Task<(long Method, long Seller, long Period, Participant Performance)> Prepare(long? assignedMethod = null, decimal rate = 1)
     {
-        long method = assignedMethod ?? await store.SaveMethod(0, "روش اصلی", Rules);
+        long method = assignedMethod ?? await store.SaveMethod(0, "Method اصلی", Rules);
         Assert.Contains(await store.Methods(), option => option.Id == method);
         var standard = new StandardValues(1_000_000_000, rate, 1_000_000, 600_000);
         long seller = await store.SaveSeller(new SellerDetails(0, "آرمان", "کارشناس", "A12", 30, SellerStatus.Active, method, standard));
-        Assert.True(PersianDates.TryDate("۱۴۰۵/۰۹/۰۱", out var start));
-        long period = await store.SavePeriod(new PeriodDetails(0, 1405, 9, "طرح آذر", start, start.AddDays(12), ""));
+        Assert.True(EditionDates.TryDate("2026-11-22", out var start));
+        long period = await store.SavePeriod(new PeriodDetails(0, start.Year, start.Month, "طرح آذر", start, start.AddDays(12), ""));
         Assert.Equal(1, await store.AddParticipants(period));
         var performance = (await store.Participants(period)).Single() with { Input = new PerformanceInput(1_200_000_000, 11, 10, 4, 0) };
         await store.SavePerformance(period, performance.Id, performance.Input);

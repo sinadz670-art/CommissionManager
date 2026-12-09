@@ -14,7 +14,7 @@ public sealed class SellerWorkbook
     }
 
     public string DefaultName(PeriodReport report) =>
-        FileName($"پورسانت مسئول فروش - {report.Period.Year:0000}-{report.Period.Month:00} - {report.Period.Campaign} - v{report.Period.Revision}");
+        FileName($"{EditionText.Get("SupervisorCommission_50b67fc3")}{report.Period.Year:0000}-{report.Period.Month:00} - {report.Period.Campaign} - v{report.Period.Revision}");
 
     private static string FileName(string raw)
     {
@@ -24,12 +24,20 @@ public sealed class SellerWorkbook
     }
 
     public void Save(SellerReport report, string output) =>
-        Write(output, "گزارش عملکرد فروشنده", "گزارش فروشنده", $"گزارش عملکرد {report.Seller.Name}", report.Period,
+        Write(output, EditionText.Get("SellerPerformanceReport"), EditionText.Get("SellerReport"), $"{EditionText.Get("PerformanceReportFor")}{report.Seller.Name}", report.Period,
+#if INTERNATIONAL_EDITION
+            report.Period.Currency.Code, ReportLayout.Seller(report));
+#else
             report.Policy.CurrencyLabel, ReportLayout.Seller(report));
+#endif
 
     public void Save(PeriodReport report, string output) =>
-        Write(output, "پورسانت مسئول فروش", "پورسانت مسئول فروش", "گزارش پورسانت مسئول فروش", report.Period,
+        Write(output, EditionText.Get("SupervisorCommission_0910ff8d"), EditionText.Get("SupervisorCommission_0910ff8d"), EditionText.Get("SupervisorCommissionReport"), report.Period,
+#if INTERNATIONAL_EDITION
+            report.Period.Currency.Code, [ReportLayout.Supervisor(report)]);
+#else
             "ریال", [ReportLayout.Supervisor(report)]);
+#endif
 
     private static void Write(string output, string title, string sheetName, string headline, PeriodDetails period,
         string currency, IReadOnlyList<ReportSection> sections)
@@ -43,10 +51,22 @@ public sealed class SellerWorkbook
             workbook.Properties.Title = title;
             workbook.Properties.Subject = period.Campaign;
             var sheet = workbook.Worksheets.Add(sheetName);
+#if INTERNATIONAL_EDITION
+            sheet.RightToLeft = false;
+#else
             sheet.RightToLeft = true;
+#endif
+#if INTERNATIONAL_EDITION
+            sheet.Style.Font.SetFontName("Segoe UI").Font.SetFontSize(11);
+#else
             sheet.Style.Font.SetFontName("Vazirmatn").Font.SetFontSize(11);
+#endif
             sheet.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+#if INTERNATIONAL_EDITION
+            sheet.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
+#else
             sheet.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+#endif
             sheet.ShowGridLines = false;
             int width = Math.Max(4, sections.SelectMany(x => x.Rows).Max(x => x.Count));
             sheet.Column(1).Width = 32;
@@ -57,9 +77,9 @@ public sealed class SellerWorkbook
             sheet.PageSetup.PagesTall = 0;
             sheet.PageSetup.SetRowsToRepeatAtTop(1, 2);
             sheet.PageSetup.SetColumnsToRepeatAtLeft(1, 1);
-            string status = period.Status == PeriodStatus.Draft ? "پیش‌نویس" : "نهایی";
+            string status = period.Status == PeriodStatus.Draft ? EditionText.Get("Draft") : EditionText.Get("Finalized");
             Banner(sheet, 1, width, $"{headline} · {status}", "#173956", 17, 35);
-            Banner(sheet, 2, width, $"{PersianDates.Period(period)}  |  {PersianDates.Date(period.Start)} تا {PersianDates.Date(period.End)}  |  نسخه {PersianDates.Number(period.Revision)}  |  واحد پرداخت {currency}", "#285472", 11, 26);
+            Banner(sheet, 2, width, $"{EditionDates.Period(period)}  |  {EditionDates.Date(period.Start)}{EditionText.Get("To")}{EditionDates.Date(period.End)}{EditionText.Get("Version_32d9b565")}{EditionDates.Number(period.Revision)}{EditionText.Get("Currency")}{currency}", "#285472", 11, 26);
 
             int row = 4;
             bool containsExactText = false;
@@ -89,7 +109,7 @@ public sealed class SellerWorkbook
                 row++;
             }
             if (containsExactText)
-                Banner(sheet, row++, width, "مقادیر خارج از دقت عددی اکسل به صورت متن دقیق ثبت شده‌اند.", "#FFF2CE", 11, 24, false);
+                Banner(sheet, row++, width, EditionText.Get("AmountsBeyondExcelSNumericPrecisionAreStoredAsExactText"), "#FFF2CE", 11, 24, false);
             sheet.PageSetup.PrintAreas.Add(1, 1, row - 1, width);
             workbook.SaveAs(temporary);
             File.Move(temporary, path, overwrite: true);
@@ -115,7 +135,14 @@ public sealed class SellerWorkbook
         }
 
         cell.Value = excel;
+#if INTERNATIONAL_EDITION
+        cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+        cell.Style.NumberFormat.Format = input.Currency is { } currency
+            ? $"\"{currency.Code} \"#,##0" + (currency.Decimals == 0 ? "" : "." + new string('0', currency.Decimals))
+            : input.Format == CellFormat.Percentage ? "0.############%" : "#,##0.############";
+#else
         cell.Style.NumberFormat.Format = input.Format == CellFormat.Percentage ? "0.############%" : "#,##0.############";
+#endif
         return false;
     }
 

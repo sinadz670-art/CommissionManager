@@ -1,3 +1,4 @@
+using CommissionManager.Domain;
 using System.IO;
 using System.Text.Json;
 using CommissionManager.Infrastructure;
@@ -17,10 +18,10 @@ public sealed class PreferencesStore(DatabaseLocation location)
     {
         if (!File.Exists(path)) return;
         var loaded = JsonSerializer.Deserialize<Preferences>(File.ReadAllText(path))
-            ?? throw new InvalidDataException("فایل تنظیمات معتبر نیست.");
+            ?? throw new InvalidDataException(EditionText.Get("TheApplicationSettingsFileIsInvalid"));
         if (!Enum.IsDefined(loaded.Theme) || loaded.Retention is < 1 or > 3650
             || string.IsNullOrWhiteSpace(loaded.BackupFolder) || !Path.IsPathFullyQualified(loaded.BackupFolder))
-            throw new InvalidDataException("فایل تنظیمات معتبر نیست.");
+            throw new InvalidDataException(EditionText.Get("TheApplicationSettingsFileIsInvalid"));
         Current = loaded;
     }
 

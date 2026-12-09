@@ -27,7 +27,7 @@ internal static partial class Program
                 [new(FinancialLimits.Standard, 3, 100)]));
             await vm.Store.SaveSeller(new(0, "فروشنده آزمایشی", "", "FIXTURE", 32, SellerStatus.Active, method, assigned));
             var start = new DateOnly(2026, 12, 7);
-            var (year, month) = PersianDates.YearMonth(start);
+            var (year, month) = EditionDates.YearMonth(start);
             period = await vm.Store.SavePeriod(new(0, year, month, "طرح آزمایشی", start, start.AddDays(2), ""));
             await vm.Store.AddParticipants(period);
         }
@@ -51,9 +51,9 @@ internal static partial class Program
         };
         Require(fields.All(f => f.IsReadOnly && !f.IsTabStop && f.Focusable), "Protected values must be copyable and skipped by Tab.");
         Require(performance.All(f => !f.IsReadOnly && f.IsTabStop), "All performance inputs must be keyboard editable.");
-        Require(fields[0].Text == "روش آزمایشی · نسخه ۱" && fields[1].Text == PersianDates.Number(assigned.SalesTarget)
-            && fields[2].Text == PersianDates.Number(assigned.Rate) && fields[3].Text == PersianDates.Number(assigned.RetailReward)
-            && fields[4].Text == PersianDates.Number(assigned.WholesaleReward), "Displayed assigned values differ from participation settings.");
+        Require(fields[0].Text == "روش آزمایشی · نسخه ۱" && fields[1].Text == EditionDates.Number(assigned.SalesTarget)
+            && fields[2].Text == EditionDates.Number(assigned.Rate) && fields[3].Text == EditionDates.Number(assigned.RetailReward)
+            && fields[4].Text == EditionDates.Number(assigned.WholesaleReward), "Displayed assigned values differ from participation settings.");
         Require(!vm.Dirty, "Opening the performance editor marked it dirty.");
         fields[0].BringIntoView();
         await layout();
@@ -96,7 +96,7 @@ internal static partial class Program
         await vm.Store.SaveSeller(seller with { Standard = new(4_000_000_000, 2, 4_000_000, 5_000_000) });
         long[] values = [edited.Sales, edited.Customers, edited.Invoices, edited.RetailCount, edited.WholesaleCount];
         for (int i = 0; i < performance.Length; i++)
-            performance[i].SetCurrentValue(TextBox.TextProperty, PersianDates.Number(values[i]));
+            performance[i].SetCurrentValue(TextBox.TextProperty, EditionDates.Number(values[i]));
         timer.Restart();
         await invoke("ذخیره عملکرد");
         await layout();

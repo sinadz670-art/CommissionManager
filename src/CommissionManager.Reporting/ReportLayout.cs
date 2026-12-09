@@ -5,9 +5,18 @@ using CommissionManager.Engine;
 namespace CommissionManager.Reporting;
 
 public enum CellFormat { Text, Integer, Amount, Percentage }
+#if INTERNATIONAL_EDITION
+public sealed record ReportCell(string Text, decimal? Value = null, CellFormat Format = CellFormat.Text, bool Achieved = false, CurrencyDefinition? Currency = null)
+#else
 public sealed record ReportCell(string Text, decimal? Value = null, CellFormat Format = CellFormat.Text, bool Achieved = false)
+#endif
 {
-    public string Display => Value is decimal amount ? PersianDates.Number(amount) + (Format == CellFormat.Percentage ? "٪" : "") : Text;
+#if INTERNATIONAL_EDITION
+    public string Display => Value is decimal amount ? (Currency is { } currency ? currency.Code + " " + amount.ToString($"N{currency.Decimals}", System.Globalization.CultureInfo.InvariantCulture)
+        : EditionDates.Number(amount) + (Format == CellFormat.Percentage ? "%" : "")) : Text;
+#else
+    public string Display => Value is decimal amount ? EditionDates.Number(amount) + (Format == CellFormat.Percentage ? "٪" : "") : Text;
+#endif
 }
 public sealed record ReportSection(string Title, IReadOnlyList<IReadOnlyList<ReportCell>> Rows, bool HasHeaders = false);
 
@@ -19,53 +28,70 @@ public static class ReportLayout
         var seller = report.Seller;
         var result = report.Calculation;
         var standard = seller.Standard;
+#if INTERNATIONAL_EDITION
+        string currency = report.Period.Currency.Code;
+        ReportCell A(decimal? amount) => Amount(report.Period.Currency, amount);
+#else
         string currency = report.Policy.CurrencyLabel;
+#endif
         if (report.Components is { } components) return DynamicSeller(report, components);
         var levels = result.Bands;
         var rules = report.Rules.Commission.ToDictionary(x => x.Name, StringComparer.Ordinal);
         return
         [
-            new("اطلاعات فروشنده و دوره", [
-                [T("نام فروشنده"), T(seller.Name), T("نام شغلی"), T(seller.Alias)],
-                [T("کد فروشنده"), T(seller.Code), T("نوع پورسانت"), T(seller.Method)],
-                [T("تعداد مشتریان"), I(seller.Customers), T("مشتریان دوره"), I(seller.Input.Customers)],
-                [T("فاکتور نهایی"), I(seller.Input.Invoices), T("نسخه روش"), I(seller.MethodVersion)],
-                [T("طرح فروش"), T(p.Campaign), T("نسخه دوره"), I(p.Revision)],
-                [T("تاریخ شروع"), T(PersianDates.Date(p.Start)), T("تاریخ پایان"), T(PersianDates.Date(p.End))],
-                [T("وضعیت"), T(p.Status == PeriodStatus.Finalized ? "نهایی" : "پیش‌نویس"), T("نسخه موتور"), T(report.EngineVersion)],
-                [T("مبلغ استاندارد فروش"), A(standard.SalesTarget), T("درصد پورسانت استاندارد"), P(standard.Rate)],
-                [T("پاداش استاندارد خرده‌فروش"), A(standard.RetailReward), T("پاداش استاندارد عمده‌فروش"), A(standard.WholesaleReward)]
+            new(EditionText.Get("SellerAndPeriodDetails"), [
+                [T(EditionText.Get("SellerName")), T(seller.Name), T(EditionText.Get("DisplayNameOrAlias")), T(seller.Alias)],
+                [T(EditionText.Get("SellerCode")), T(seller.Code), T(EditionText.Get("CommissionMethod_4819a29c")), T(seller.Method)],
+                [T(EditionText.Get("CustomerCount")), I(seller.Customers), T(EditionText.Get("PeriodCustomers")), I(seller.Input.Customers)],
+                [T(EditionText.Get("FinalInvoices")), I(seller.Input.Invoices), T(EditionText.Get("MethodVersion")), I(seller.MethodVersion)],
+                [T(EditionText.Get("Campaign_303d5d91")), T(p.Campaign), T(EditionText.Get("PeriodRevision")), I(p.Revision)],
+                [T(EditionText.Get("StartDate")), T(EditionDates.Date(p.Start)), T(EditionText.Get("EndDate")), T(EditionDates.Date(p.End))],
+                [T(EditionText.Get("Status")), T(p.Status == PeriodStatus.Finalized ? EditionText.Get("Finalized") : EditionText.Get("Draft")), T(EditionText.Get("EngineVersion_192722e6")), T(report.EngineVersion)],
+                [T(EditionText.Get("StandardSalesTarget")), A(standard.SalesTarget), T(EditionText.Get("StandardCommissionRate")), P(standard.Rate)],
+                [T(EditionText.Get("StandardRetailRecruitmentReward")), A(standard.RetailReward), T(EditionText.Get("StandardWholesaleRecruitmentReward")), A(standard.WholesaleReward)]
             ]),
-            new($"پورسانت دوره ({currency})", [
-                BandRow("نام سطح", levels, b => T(b.Name)),
-                BandRow("ضریب مبلغ سطح", levels, b => P(rules[b.Name].SalesMultiplier)),
-                BandRow("ضریب پورسانت سطح", levels, b => P(rules[b.Name].CommissionMultiplier)),
+            new($"{EditionText.Get("SalesCommission_3b051448")}{currency})", [
+                BandRow(EditionText.Get("TierName"), levels, b => T(b.Name)),
+                BandRow(EditionText.Get("SalesTargetMultiplier_fee106f8"), levels, b => P(rules[b.Name].SalesMultiplier)),
+                BandRow(EditionText.Get("CommissionMultiplier_e0c92118"), levels, b => P(rules[b.Name].CommissionMultiplier)),
+#if INTERNATIONAL_EDITION
+                BandRow("Minimum amount (inclusive)", levels, b => A(decimal.Ceiling(b.Minimum))),
+#else
                 BandRow("حداقل مبلغ (شامل)", levels, b => A(b.Minimum)),
-                BandRow("سقف مبلغ (شامل)", levels, b => b.UpperExclusive is decimal max ? A(decimal.Ceiling(max) - 1) : T("بدون سقف")),
-                BandRow("درصد پورسانت سطح", levels, b => P(b.Rate)),
-                BandRow("مبلغ فروش دوره", levels, b => b.Achieved ? A(seller.Input.Sales) : T("")),
-                BandRow("مبلغ پورسانت", levels, b => b.Achieved ? A(result.Commission) : T(""))
+#endif
+                BandRow(EditionText.Get("MaximumAmountInclusive"), levels, b => b.UpperExclusive is decimal max ? A(decimal.Ceiling(max) - 1) : T(EditionText.Get("NoUpperLimit"))),
+                BandRow(EditionText.Get("TierCommissionRate"), levels, b => P(b.Rate)),
+                BandRow(EditionText.Get("PeriodSales"), levels, b => b.Achieved ? A(seller.Input.Sales) : T("")),
+                BandRow(EditionText.Get("CommissionAmount"), levels, b => b.Achieved ? A(result.Commission) : T(""))
             ], true),
+#if INTERNATIONAL_EDITION
+            Rewards($"Retail Recruitment Reward ({currency})", result.Retail, report.Period.Currency),
+            Rewards($"Wholesale Recruitment Reward ({currency})", result.Wholesale, report.Period.Currency),
+#else
             Rewards($"پاداش جذب و فعال‌سازی خرده‌فروش ({currency})", result.Retail),
             Rewards($"پاداش جذب و فعال‌سازی عمده‌فروش ({currency})", result.Wholesale),
-            new($"جمع مزایا ({currency})", [
-                [T("مبلغ فروش"), A(seller.Input.Sales)],
-                [T("سطح فروش کسب‌شده"), T(result.Level ?? "زیر حداقل سطح")],
-                [T("درصد پورسانت محاسبه‌شده"), P(result.EffectiveRate)],
-                [T("مبلغ پورسانت کسب‌شده"), A(result.Commission)],
-                [T("پاداش خرده‌فروش"), A(result.Retail.Amount)],
-                [T("پاداش عمده‌فروش"), A(result.Wholesale.Amount)],
-                [T("جمع مزایای فروشنده"), A(result.Benefits)]
+#endif
+            new($"{EditionText.Get("TotalBenefits_d1af6a81")}{currency})", [
+                [T(EditionText.Get("SalesAmount")), A(seller.Input.Sales)],
+                [T(EditionText.Get("SalesTierReached")), T(result.Level ?? EditionText.Get("BelowMinimumTier"))],
+                [T(EditionText.Get("EffectiveCommissionRate")), P(result.EffectiveRate)],
+                [T(EditionText.Get("CommissionEarned")), A(result.Commission)],
+                [T(EditionText.Get("RetailRecruitmentReward_af493236")), A(result.Retail.Amount)],
+                [T(EditionText.Get("WholesaleRecruitmentReward_26f251d0")), A(result.Wholesale.Amount)],
+                [T(EditionText.Get("TotalSellerBenefits")), A(result.Benefits)]
             ])
         ];
     }
 
     public static ReportSection Supervisor(PeriodReport report)
     {
+#if INTERNATIONAL_EDITION
+        ReportCell A(decimal? value) => Amount(report.Period.Currency, value);
+#endif
         var rows = new List<IReadOnlyList<ReportCell>>
         {
-            new[] { T("نام فروشنده"), T("کد فروشنده"), T("مؤلفه پورسانت دوره"), T("سطح کسب‌شده"), T("درصد پورسانت فروشنده"),
-                T("ضریب مسئول فروش"), T("درصد نهایی مسئول فروش"), T("مبلغ فروش دوره (ریال)"), T("پورسانت مسئول فروش (ریال)") }
+            new[] { T(EditionText.Get("SellerName")), T(EditionText.Get("SellerCode")), T(EditionText.Get("SalesCommissionComponent")), T(EditionText.Get("TierReached")), T(EditionText.Get("SellerCommissionRate")),
+                T(EditionText.Get("SupervisorMultiplier_6f4479b3")), T(EditionText.Get("EffectiveSupervisorRate")), T(EditionText.Get("PeriodSales_4f204975")), T(EditionText.Get("SupervisorCommission_2ba169fb")) }
         };
         foreach (var seller in report.Sellers)
         {
@@ -84,33 +110,46 @@ public static class ReportLayout
                 Add(MethodComponent.Label(ComponentType.PeriodCommission), result.Level, result.EffectiveRate,
                     achieved, supervisorRate, seller.Seller.Input.Sales, result.Supervisor);
             }
-            rows.Add(Total($"جمع {seller.Seller.Name} · {seller.Seller.Code}", seller.Calculation.Supervisor));
+            rows.Add(Total($"{EditionText.Get("TotalFor")}{seller.Seller.Name} · {seller.Seller.Code}", seller.Calculation.Supervisor));
 
             void Add(string name, string? level, decimal? rate, CommissionBand? achieved, decimal? supervisorRate, long sales, decimal? amount) =>
-                rows.Add([T(seller.Seller.Name), T(seller.Seller.Code), T(name), T(level ?? "زیر حداقل سطح"), P(rate),
+                rows.Add([T(seller.Seller.Name), T(seller.Seller.Code), T(name), T(level ?? EditionText.Get("BelowMinimumTier")), P(rate),
                     achieved is null ? T("—") : P(achieved.SupervisorMultiplier), P(supervisorRate), A(sales), A(amount)]);
         }
-        rows.Add(Total("جمع پورسانت مسئول فروش", report.Supervisor));
+        rows.Add(Total(EditionText.Get("TotalSupervisorCommission"), report.Supervisor));
+#if INTERNATIONAL_EDITION
+        return new ReportSection($"Supervisor commission ({report.Period.Currency.Code})", rows, true);
+#else
         return new ReportSection("پورسانت مسئول فروش (ریال)", rows, true);
+#endif
 
+#if INTERNATIONAL_EDITION
+        ReportCell[] Total(string name, decimal? value) => [T(name), T(""), T(""), T(""), T(""), T(""), T(""), T(""), A(value)];
+#else
         static ReportCell[] Total(string name, decimal? value) => [T(name), T(""), T(""), T(""), T(""), T(""), T(""), T(""), A(value)];
+#endif
     }
 
     private static IReadOnlyList<ReportSection> DynamicSeller(SellerReport report, IReadOnlyList<ComponentResult> components)
     {
         var seller = report.Seller;
         var period = report.Period;
+#if INTERNATIONAL_EDITION
+        string currency = report.Period.Currency.Code;
+        ReportCell A(decimal? amount) => Amount(report.Period.Currency, amount);
+#else
         string currency = report.Policy.CurrencyLabel;
+#endif
         var sections = new List<ReportSection>
         {
-            new("اطلاعات فروشنده و دوره", [
-                [T("نام فروشنده"), T(seller.Name), T("نام شغلی"), T(seller.Alias)],
-                [T("کد فروشنده"), T(seller.Code), T("روش پورسانت"), T(seller.Method)],
-                [T("تعداد مشتریان"), I(seller.Customers), T("مشتریان دوره"), I(seller.Input.Customers)],
-                [T("فاکتور نهایی"), I(seller.Input.Invoices), T("نسخه روش"), I(seller.MethodVersion)],
-                [T("طرح فروش"), T(period.Campaign), T("نسخه دوره"), I(period.Revision)],
-                [T("تاریخ شروع"), T(PersianDates.Date(period.Start)), T("تاریخ پایان"), T(PersianDates.Date(period.End))],
-                [T("وضعیت"), T(period.Status == PeriodStatus.Finalized ? "نهایی" : "پیش‌نویس"), T("نسخه موتور"), T(report.EngineVersion)]
+            new(EditionText.Get("SellerAndPeriodDetails"), [
+                [T(EditionText.Get("SellerName")), T(seller.Name), T(EditionText.Get("DisplayNameOrAlias")), T(seller.Alias)],
+                [T(EditionText.Get("SellerCode")), T(seller.Code), T(EditionText.Get("CommissionMethod")), T(seller.Method)],
+                [T(EditionText.Get("CustomerCount")), I(seller.Customers), T(EditionText.Get("PeriodCustomers")), I(seller.Input.Customers)],
+                [T(EditionText.Get("FinalInvoices")), I(seller.Input.Invoices), T(EditionText.Get("MethodVersion")), I(seller.MethodVersion)],
+                [T(EditionText.Get("Campaign_303d5d91")), T(period.Campaign), T(EditionText.Get("PeriodRevision")), I(period.Revision)],
+                [T(EditionText.Get("StartDate")), T(EditionDates.Date(period.Start)), T(EditionText.Get("EndDate")), T(EditionDates.Date(period.End))],
+                [T(EditionText.Get("Status")), T(period.Status == PeriodStatus.Finalized ? EditionText.Get("Finalized") : EditionText.Get("Draft")), T(EditionText.Get("EngineVersion_192722e6")), T(report.EngineVersion)]
             ])
         };
         foreach (var component in components)
@@ -123,50 +162,70 @@ public static class ReportLayout
                     var bands = component.CommissionBands!;
                     var rules = assigned.Rule.Commission.ToDictionary(x => x.Name, StringComparer.Ordinal);
                     sections.Add(new(title, [
-                        BandRow("نام سطح", bands, x => T(x.Name)),
-                        BandRow("ضریب مبلغ سطح", bands, x => P(rules[x.Name].SalesMultiplier)),
-                        BandRow("ضریب پورسانت سطح", bands, x => P(rules[x.Name].CommissionMultiplier)),
+                        BandRow(EditionText.Get("TierName"), bands, x => T(x.Name)),
+                        BandRow(EditionText.Get("SalesTargetMultiplier_fee106f8"), bands, x => P(rules[x.Name].SalesMultiplier)),
+                        BandRow(EditionText.Get("CommissionMultiplier_e0c92118"), bands, x => P(rules[x.Name].CommissionMultiplier)),
+#if INTERNATIONAL_EDITION
+                        BandRow("Minimum amount (inclusive)", bands, x => A(decimal.Ceiling(x.Minimum))),
+#else
                         BandRow("حداقل مبلغ (شامل)", bands, x => A(x.Minimum)),
-                        BandRow("سقف مبلغ (شامل)", bands, x => x.UpperExclusive is decimal max ? A(decimal.Ceiling(max) - 1) : T("بدون سقف")),
-                        BandRow("درصد پورسانت سطح", bands, x => P(x.Rate)),
-                        [T("فروش استاندارد"), A(assigned.Standard?.SalesTarget), T("درصد استاندارد"), P(assigned.Standard?.Rate)],
-                        [T("مبلغ فروش دوره"), A(assigned.Actual.Sales), T("سطح کسب‌شده"), T(component.AchievedLevel ?? "زیر حداقل سطح")],
-                        [T("مبلغ پورسانت"), A(component.Amount), T("درصد محاسبه‌شده"), P(component.EffectiveRate)]
+#endif
+                        BandRow(EditionText.Get("MaximumAmountInclusive"), bands, x => x.UpperExclusive is decimal max ? A(decimal.Ceiling(max) - 1) : T(EditionText.Get("NoUpperLimit"))),
+                        BandRow(EditionText.Get("TierCommissionRate"), bands, x => P(x.Rate)),
+                        [T(EditionText.Get("StandardSalesTarget_4b1e183b")), A(assigned.Standard?.SalesTarget), T(EditionText.Get("StandardRate")), P(assigned.Standard?.Rate)],
+                        [T(EditionText.Get("PeriodSales")), A(assigned.Actual.Sales), T(EditionText.Get("TierReached")), T(component.AchievedLevel ?? EditionText.Get("BelowMinimumTier"))],
+                        [T(EditionText.Get("CommissionAmount")), A(component.Amount), T(EditionText.Get("EffectiveRate")), P(component.EffectiveRate)]
                     ], true));
                     break;
                 case ComponentType.ProductSales:
                     var products = component.ProductBands!;
                     sections.Add(new(title, [
-                        ProductRow("نام سطح", x => T(x.Name)),
-                        ProductRow("حداقل تعداد فروش", x => I(x.Minimum)),
-                        ProductRow("حداکثر تعداد فروش (شامل)", x => x.MaximumInclusive is int maximum ? I(maximum) : T("بدون سقف")),
-                        ProductRow("مبلغ پاداش هر سطح", x => A(x.Reward)),
-                        [T("تعداد کالای فروخته‌شده"), I(assigned.Actual.Quantity), T("سطح کسب‌شده"), T(component.AchievedLevel ?? "زیر حداقل سطح")],
-                        [T("مبلغ پاداش کسب‌شده"), A(component.Amount)]
+                        ProductRow(EditionText.Get("TierName"), x => T(x.Name)),
+                        ProductRow(EditionText.Get("MinimumUnitsSold_8d689b94"), x => I(x.Minimum)),
+                        ProductRow(EditionText.Get("MaximumUnitsSoldInclusive"), x => x.MaximumInclusive is int maximum ? I(maximum) : T(EditionText.Get("NoUpperLimit"))),
+                        ProductRow(EditionText.Get("TierReward_25afd64e"), x => A(x.Reward)),
+                        [T(EditionText.Get("UnitsSold")), I(assigned.Actual.Quantity), T(EditionText.Get("TierReached")), T(component.AchievedLevel ?? EditionText.Get("BelowMinimumTier"))],
+                        [T(EditionText.Get("RewardEarned")), A(component.Amount)]
                     ], true));
                     ReportCell[] ProductRow(string label, Func<ProductBand, ReportCell> selector) =>
                         products.Select(x => selector(x) with { Achieved = x.Achieved }).Prepend(T(label)).ToArray();
                     break;
                 default:
+#if INTERNATIONAL_EDITION
+                    var section = Rewards(title, component.Recruitment!, report.Period.Currency);
+#else
                     var section = Rewards(title, component.Recruitment!);
-                    sections.Add(section with { Rows = [.. section.Rows, [T("پاداش استاندارد"), A(assigned.Standard?.Reward)]] });
+#endif
+                    sections.Add(section with { Rows = [.. section.Rows, [T(EditionText.Get("StandardReward")), A(assigned.Standard?.Reward)]] });
                     break;
             }
         }
         var summary = components.Select<ComponentResult, IReadOnlyList<ReportCell>>(x => [T(x.Name), A(x.Amount)]).ToList();
-        summary.Add([T("جمع مزایای فروشنده"), A(report.Calculation.Benefits)]);
-        sections.Add(new($"جمع مزایا ({currency})", summary));
+        summary.Add([T(EditionText.Get("TotalSellerBenefits")), A(report.Calculation.Benefits)]);
+        sections.Add(new($"{EditionText.Get("TotalBenefits_d1af6a81")}{currency})", summary));
         return sections;
     }
 
+#if INTERNATIONAL_EDITION
+    private static ReportSection Rewards(string title, RewardBreakdown reward, CurrencyDefinition currency)
+    {
+        ReportCell A(decimal? amount) => Amount(currency, amount);
+        return new(title, [
+#else
     private static ReportSection Rewards(string title, RewardBreakdown reward) => new(title, [
-        RewardRow("نام سطح", reward.Levels, x => T(x.Name)),
-        RewardRow("حداقل تعداد", reward.Levels, x => I(x.Minimum)),
-        RewardRow("ضریب پاداش", reward.Levels, x => P(x.Multiplier)),
-        RewardRow("مبلغ پاداش سطح", reward.Levels, x => A(x.Amount)),
-        [T("تعداد واقعی"), I(reward.Count), T("سطح کسب‌شده"), T(reward.Levels.SingleOrDefault(x => x.Achieved)?.Name ?? "زیر حداقل سطح")],
-        [T("پاداش نهایی"), A(reward.Amount)]
+#endif
+        RewardRow(EditionText.Get("TierName"), reward.Levels, x => T(x.Name)),
+        RewardRow(EditionText.Get("MinimumCount"), reward.Levels, x => I(x.Minimum)),
+        RewardRow(EditionText.Get("RewardMultiplier_695ee5d7"), reward.Levels, x => P(x.Multiplier)),
+        RewardRow(EditionText.Get("TierReward_3cdf43a8"), reward.Levels, x => A(x.Amount)),
+        [T(EditionText.Get("ActualCount")), I(reward.Count), T(EditionText.Get("TierReached")), T(reward.Levels.SingleOrDefault(x => x.Achieved)?.Name ?? EditionText.Get("BelowMinimumTier"))],
+        [T(EditionText.Get("FinalReward")), A(reward.Amount)]
+#if INTERNATIONAL_EDITION
+        ], true);
+    }
+#else
     ], true);
+#endif
 
     private static ReportCell[] BandRow(string label, IReadOnlyList<CommissionBand> levels, Func<CommissionBand, ReportCell> selector) =>
         levels.Select(x => selector(x) with { Achieved = x.Achieved }).Prepend(T(label)).ToArray();
@@ -175,6 +234,11 @@ public static class ReportLayout
 
     public static ReportCell T(string text) => new(text);
     public static ReportCell I(decimal value) => new("", value, CellFormat.Integer);
+#if INTERNATIONAL_EDITION
+    private static ReportCell Amount(CurrencyDefinition currency, decimal? minor) =>
+        new("Pending approval", minor is decimal value ? currency.Major(value) : null, CellFormat.Amount, Currency: currency);
+#else
     public static ReportCell A(decimal? value) => new("در انتظار تأیید", value, CellFormat.Amount);
-    public static ReportCell P(decimal? value) => new("در انتظار تأیید", value, CellFormat.Percentage);
+#endif
+    public static ReportCell P(decimal? value) => new(EditionText.Get("PendingApproval"), value, CellFormat.Percentage);
 }

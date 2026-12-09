@@ -1,0 +1,1175 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data xml:space="preserve" name="0">
+    <value>۰</value>
+  </data>
+  <data xml:space="preserve" name="1">
+    <value>۱</value>
+  </data>
+  <data xml:space="preserve" name="100">
+    <value>۱۰۰</value>
+  </data>
+  <data xml:space="preserve" name="ACommissionMethodAlreadyHasThisName">
+    <value>این نام روش پورسانت قبلاً ثبت شده است.</value>
+  </data>
+  <data xml:space="preserve" name="AComponentIdentifierCannotChangeMethodOrCalculationType">
+    <value>شناسه و نوع مؤلفه را نمی‌توان به روش یا نوع دیگری منتقل کرد.</value>
+  </data>
+  <data xml:space="preserve" name="ASellerSCommissionMethodIsArchivedChooseAnActiveMethodInSellerSet">
+    <value>روش پورسانت یکی از فروشندگان بایگانی شده است. ابتدا روش جایگزین را در تنظیمات فردی ثبت کنید.</value>
+  </data>
+  <data xml:space="preserve" name="AStoredPeriodComponentIsIncomplete">
+    <value>مقادیر ثبت‌شده یکی از مؤلفه‌های دوره ناقص است.</value>
+  </data>
+  <data xml:space="preserve" name="AValidFinancialPolicyIsRequiredToFinalizeThePeriod">
+    <value>قواعد مالی لازم برای نهایی‌سازی تأیید نشده‌اند.</value>
+  </data>
+  <data xml:space="preserve" name="AboutCommissionManager">
+    <value>درباره مدیریت پورسانت</value>
+  </data>
+  <data xml:space="preserve" name="Action">
+    <value>عملیات</value>
+  </data>
+  <data xml:space="preserve" name="Active">
+    <value>فعال</value>
+  </data>
+  <data xml:space="preserve" name="ActiveSeller">
+    <value>فروشنده فعال</value>
+  </data>
+  <data xml:space="preserve" name="ActiveSellers">
+    <value>فروشندگان فعال · </value>
+  </data>
+  <data xml:space="preserve" name="ActualCount">
+    <value>تعداد واقعی</value>
+  </data>
+  <data xml:space="preserve" name="AddACommissionMethodToGetStarted">
+    <value>ابتدا یک روش پورسانت ایجاد کنید.</value>
+  </data>
+  <data xml:space="preserve" name="AddAllCompatibleActiveSellers">
+    <value>کپی تنظیمات همه فروشندگان فعال</value>
+  </data>
+  <data xml:space="preserve" name="AddAtLeastOneSellerToThePeriod">
+    <value>حداقل یک فروشنده را به دوره اضافه کنید.</value>
+  </data>
+  <data xml:space="preserve" name="AddComponent">
+    <value>افزودن مؤلفه</value>
+  </data>
+  <data xml:space="preserve" name="AddMethod">
+    <value>روش جدید</value>
+  </data>
+  <data xml:space="preserve" name="AddSeller">
+    <value>افزودن فروشنده</value>
+  </data>
+  <data xml:space="preserve" name="AddSellerPerformanceToAPeriodToGenerateAReport">
+    <value>با ثبت دوره و عملکرد فروشنده، گزارش اینجا نمایش داده می‌شود.</value>
+  </data>
+  <data xml:space="preserve" name="AddSeller_f0d1e2f1">
+    <value>ثبت فروشنده</value>
+  </data>
+  <data xml:space="preserve" name="AddTier">
+    <value>افزودن سطح</value>
+  </data>
+  <data xml:space="preserve" name="AddedSellersToPeriod">
+    <value>افزودن فروشندگان دوره</value>
+  </data>
+  <data xml:space="preserve" name="AllMonths">
+    <value>همه ماه‌ها</value>
+  </data>
+  <data xml:space="preserve" name="AllSellers">
+    <value>همه فروشندگان</value>
+  </data>
+  <data xml:space="preserve" name="AllStatuses">
+    <value>همه وضعیت‌ها</value>
+  </data>
+  <data xml:space="preserve" name="AllYears">
+    <value>همه سال‌ها</value>
+  </data>
+  <data xml:space="preserve" name="AmountsBeyondExcelSNumericPrecisionAreStoredAsExactText">
+    <value>مقادیر خارج از دقت عددی اکسل به صورت متن دقیق ثبت شده‌اند.</value>
+  </data>
+  <data xml:space="preserve" name="AnArchivedMethodCannotBeEdited">
+    <value>روش بایگانی‌شده قابل ویرایش نیست.</value>
+  </data>
+  <data xml:space="preserve" name="AppVersion">
+    <value>نسخه برنامه   </value>
+  </data>
+  <data xml:space="preserve" name="AppearanceAndAutomaticBackups">
+    <value>ظاهر و پشتیبان‌گیری خودکار</value>
+  </data>
+  <data xml:space="preserve" name="ApplicationSettings">
+    <value>تنظیمات نرم‌افزار</value>
+  </data>
+  <data xml:space="preserve" name="ApplicationSettingsSaved">
+    <value>تنظیمات برنامه ذخیره شد.</value>
+  </data>
+  <data xml:space="preserve" name="ApplySellerFilter">
+    <value>اعمال فیلتر فروشنده</value>
+  </data>
+  <data xml:space="preserve" name="ArchiveMethod">
+    <value>بایگانی روش</value>
+  </data>
+  <data xml:space="preserve" name="ArchiveTheSelectedMethod">
+    <value>روش انتخابی بایگانی شود؟</value>
+  </data>
+  <data xml:space="preserve" name="Archived">
+    <value>بایگانی</value>
+  </data>
+  <data xml:space="preserve" name="ArchivedMethodsCannotBeAssignedToANewSeller">
+    <value>روش بایگانی‌شده برای انتساب جدید قابل استفاده نیست.</value>
+  </data>
+  <data xml:space="preserve" name="AreIncompleteOrInvalid">
+    <value>» کامل یا معتبر نیست.</value>
+  </data>
+  <data xml:space="preserve" name="AssignedCommissionRate">
+    <value>درصد استاندارد دوره</value>
+  </data>
+  <data xml:space="preserve" name="AssignedMethodVersion">
+    <value>نسخه روش دوره</value>
+  </data>
+  <data xml:space="preserve" name="AssignedRewardTiers">
+    <value>سطوح پاداش تخصیص‌یافته</value>
+  </data>
+  <data xml:space="preserve" name="BackupCreated">
+    <value>پشتیبان ایجاد شد · </value>
+  </data>
+  <data xml:space="preserve" name="BackupFolder">
+    <value>مسیر پشتیبان‌گیری</value>
+  </data>
+  <data xml:space="preserve" name="BackupFolder_37ca2975">
+    <value>پوشه پشتیبان</value>
+  </data>
+  <data xml:space="preserve" name="BaseSettings">
+    <value>تنظیمات پایه</value>
+  </data>
+  <data xml:space="preserve" name="BaseSettingsPassword">
+    <value>رمز عبور تنظیمات پایه</value>
+  </data>
+  <data xml:space="preserve" name="BelowMinimumTier">
+    <value>زیر حداقل سطح</value>
+  </data>
+  <data xml:space="preserve" name="Bytes">
+    <value> بایت</value>
+  </data>
+  <data xml:space="preserve" name="Campaign">
+    <value>نام طرح</value>
+  </data>
+  <data xml:space="preserve" name="Campaign_303d5d91">
+    <value>طرح فروش</value>
+  </data>
+  <data xml:space="preserve" name="Cancel">
+    <value>انصراف</value>
+  </data>
+  <data xml:space="preserve" name="ChangePeriodDisplayName">
+    <value>تغییر نام نمایشی دوره</value>
+  </data>
+  <data xml:space="preserve" name="Check">
+    <value>تنظیمات مؤلفه «</value>
+  </data>
+  <data xml:space="preserve" name="CheckTheMethodNameAndComponentCounts">
+    <value>نام روش و تعداد مؤلفه‌ها را بررسی کنید.</value>
+  </data>
+  <data xml:space="preserve" name="ChooseABackupDestination">
+    <value>مقصد پشتیبان دستی</value>
+  </data>
+  <data xml:space="preserve" name="ChooseABackupFileOutsideTheActiveDatabase">
+    <value>پایگاه داده در حال استفاده را به‌عنوان پشتیبان انتخاب نکنید.</value>
+  </data>
+  <data xml:space="preserve" name="ChooseFileToRestore">
+    <value>انتخاب فایل برای بازیابی</value>
+  </data>
+  <data xml:space="preserve" name="Commission">
+    <value>پورسانت</value>
+  </data>
+  <data xml:space="preserve" name="CommissionAmount">
+    <value>مبلغ پورسانت</value>
+  </data>
+  <data xml:space="preserve" name="CommissionEarned">
+    <value>مبلغ پورسانت کسب‌شده</value>
+  </data>
+  <data xml:space="preserve" name="CommissionManager">
+    <value>مدیریت پورسانت</value>
+  </data>
+  <data xml:space="preserve" name="CommissionManagerInternationalEdition">
+    <value>مدیریت پورسانت</value>
+  </data>
+  <data xml:space="preserve" name="CommissionManagerInternationalIsAlreadyRunning">
+    <value>مدیریت پورسانت از قبل باز است.</value>
+  </data>
+  <data xml:space="preserve" name="CommissionMethod">
+    <value>روش پورسانت</value>
+  </data>
+  <data xml:space="preserve" name="CommissionMethodVersionSaved">
+    <value>نسخه روش پورسانت ذخیره شد.</value>
+  </data>
+  <data xml:space="preserve" name="CommissionMethod_4819a29c">
+    <value>نوع پورسانت</value>
+  </data>
+  <data xml:space="preserve" name="CommissionMethods">
+    <value>روش‌های پورسانت</value>
+  </data>
+  <data xml:space="preserve" name="CommissionMultiplier">
+    <value>ضریب پورسانت سطح ٪</value>
+  </data>
+  <data xml:space="preserve" name="CommissionMultiplier_cd14d6ce">
+    <value>ضریب پورسانت</value>
+  </data>
+  <data xml:space="preserve" name="CommissionMultiplier_e0c92118">
+    <value>ضریب پورسانت سطح</value>
+  </data>
+  <data xml:space="preserve" name="CommissionTiersNeedUniqueNamesAndThresholdsTheStandardTierRequire">
+    <value>سطوح پورسانت باید نام و آستانه یکتا داشته باشند. ضرایب مبلغ و پورسانت سطح استاندارد باید ۱۰۰٪ باشند.</value>
+  </data>
+  <data xml:space="preserve" name="Commission_9f81ba54">
+    <value>پورسانت (ریال)</value>
+  </data>
+  <data xml:space="preserve" name="CompleteTheStandardValuesForTheCurrentMethod">
+    <value>مقادیر استاندارد روش فعلی را کامل کنید.</value>
+  </data>
+  <data xml:space="preserve" name="ComponentDisplayName">
+    <value>نام نمایشی مؤلفه</value>
+  </data>
+  <data xml:space="preserve" name="ComponentDisplayNameForThisPeriod">
+    <value>نام نمایشی مؤلفه در این دوره</value>
+  </data>
+  <data xml:space="preserve" name="ComponentDisplayNameSavedForThisPeriod">
+    <value>نام نمایشی مؤلفه در این دوره ثبت شد.</value>
+  </data>
+  <data xml:space="preserve" name="ComponentIdentifiersMustBeUnique">
+    <value>شناسه مؤلفه‌ها باید یکتا باشد.</value>
+  </data>
+  <data xml:space="preserve" name="ComponentNamesMustBeBetween1And120Characters">
+    <value>نام مؤلفه باید بین ۱ و ۱۲۰ نویسه باشد.</value>
+  </data>
+  <data xml:space="preserve" name="ComponentType">
+    <value>نوع مؤلفه</value>
+  </data>
+  <data xml:space="preserve" name="Components">
+    <value> مؤلفه
+</value>
+  </data>
+  <data xml:space="preserve" name="Copy">
+    <value> (کپی)</value>
+  </data>
+  <data xml:space="preserve" name="CreateACommissionMethod">
+    <value>ایجاد روش پورسانت</value>
+  </data>
+  <data xml:space="preserve" name="CreateACommissionMethodInBaseSettingsFirst">
+    <value>ابتدا یک روش پورسانت در تنظیمات پایه ایجاد کنید.</value>
+  </data>
+  <data xml:space="preserve" name="CreateADraftRevisionOfThisPeriod">
+    <value>پیش‌نویس اصلاحی از این دوره ایجاد شود؟</value>
+  </data>
+  <data xml:space="preserve" name="CreateAPeriodAndEnterPerformanceToSeeSalesAndPayouts">
+    <value>پس از ثبت دوره و عملکرد، جمع فروش و مزایای دوره در اینجا نمایش داده می‌شود.</value>
+  </data>
+  <data xml:space="preserve" name="CreateAPeriodToViewSupervisorCommissions">
+    <value>برای مشاهده پورسانت مسئول فروش یک دوره ثبت کنید.</value>
+  </data>
+  <data xml:space="preserve" name="CreateBackup">
+    <value>پشتیبان دستی</value>
+  </data>
+  <data xml:space="preserve" name="CreateMethod">
+    <value>ایجاد روش</value>
+  </data>
+  <data xml:space="preserve" name="CreateOrSelectASalesPeriodFirst">
+    <value>ابتدا یک دوره فروش ایجاد یا انتخاب کنید.</value>
+  </data>
+  <data xml:space="preserve" name="CreateRevision">
+    <value>ایجاد نسخه اصلاحی</value>
+  </data>
+  <data xml:space="preserve" name="Currency">
+    <value>  |  واحد پرداخت </value>
+  </data>
+  <data xml:space="preserve" name="CustomerCount">
+    <value>تعداد مشتریان</value>
+  </data>
+  <data xml:space="preserve" name="Customers">
+    <value>مشتریان</value>
+  </data>
+  <data xml:space="preserve" name="DailyBackupCreated">
+    <value>پشتیبان روزانه ایجاد شد.</value>
+  </data>
+  <data xml:space="preserve" name="DailyBackupFailedCheckTheBackupFolder">
+    <value>پشتیبان روزانه ایجاد نشد. مسیر پشتیبان را بررسی کنید.</value>
+  </data>
+  <data xml:space="preserve" name="DailyBackups">
+    <value>پشتیبان‌گیری روزانه</value>
+  </data>
+  <data xml:space="preserve" name="DailyBackupsToKeep">
+    <value>نگهداری نسخه‌های روزانه</value>
+  </data>
+  <data xml:space="preserve" name="Dark">
+    <value>تیره</value>
+  </data>
+  <data xml:space="preserve" name="Dashboard">
+    <value>داشبورد</value>
+  </data>
+  <data xml:space="preserve" name="DatabaseRestored">
+    <value>بازیابی پایگاه داده انجام شد.</value>
+  </data>
+  <data xml:space="preserve" name="DatabaseSize">
+    <value>حجم پایگاه داده   </value>
+  </data>
+  <data xml:space="preserve" name="Date">
+    <value>تاریخ</value>
+  </data>
+  <data xml:space="preserve" name="DeleteComponent">
+    <value>حذف مؤلفه</value>
+  </data>
+  <data xml:space="preserve" name="DeleteTier">
+    <value>حذف سطح</value>
+  </data>
+  <data xml:space="preserve" name="DeleteUnusedMethod">
+    <value>حذف روش استفاده‌نشده</value>
+  </data>
+  <data xml:space="preserve" name="Details">
+    <value>جزئیات</value>
+  </data>
+  <data xml:space="preserve" name="DiscardUnsavedChanges">
+    <value>تغییرات ذخیره‌نشده کنار گذاشته شوند؟</value>
+  </data>
+  <data xml:space="preserve" name="DisplayNameOrAlias">
+    <value>نام شغلی</value>
+  </data>
+  <data xml:space="preserve" name="Draft">
+    <value>پیش‌نویس</value>
+  </data>
+  <data xml:space="preserve" name="DraftRevisionCreated">
+    <value>پیش‌نویس اصلاحی ایجاد شد.</value>
+  </data>
+  <data xml:space="preserve" name="DuplicateComponent">
+    <value>تکثیر مؤلفه</value>
+  </data>
+  <data xml:space="preserve" name="DuplicateMethod">
+    <value>تکثیر روش</value>
+  </data>
+  <data xml:space="preserve" name="EditPerformance">
+    <value>ویرایش عملکرد</value>
+  </data>
+  <data xml:space="preserve" name="EditPeriodDetails">
+    <value>ویرایش مشخصات دوره</value>
+  </data>
+  <data xml:space="preserve" name="EffectiveCommissionRate">
+    <value>درصد پورسانت محاسبه‌شده</value>
+  </data>
+  <data xml:space="preserve" name="EffectiveRate">
+    <value>درصد محاسبه‌شده</value>
+  </data>
+  <data xml:space="preserve" name="EffectiveSupervisorRate">
+    <value>درصد نهایی مسئول فروش</value>
+  </data>
+  <data xml:space="preserve" name="EndDate">
+    <value>تاریخ پایان</value>
+  </data>
+  <data xml:space="preserve" name="EndYYYYMMDD">
+    <value>پایان (سال/ماه/روز)</value>
+  </data>
+  <data xml:space="preserve" name="EngineVersion">
+    <value>نسخه موتور </value>
+  </data>
+  <data xml:space="preserve" name="EngineVersion_192722e6">
+    <value>نسخه موتور</value>
+  </data>
+  <data xml:space="preserve" name="EnterACampaignName">
+    <value>نام طرح را وارد کنید.</value>
+  </data>
+  <data xml:space="preserve" name="EnterACommissionMethodName">
+    <value>نام روش پورسانت را وارد کنید.</value>
+  </data>
+  <data xml:space="preserve" name="EnterADisplayName">
+    <value>نام نمایشی را وارد کنید.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAPositiveSalesTargetWithinTheAllowedRange">
+    <value>مبلغ استاندارد فروش باید مثبت و در محدوده مجاز باشد.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAReasonForTheRevision">
+    <value>دلیل اصلاح را وارد کنید.</value>
+  </data>
+  <data xml:space="preserve" name="EnterASellerCode">
+    <value>کد فروشنده را وارد کنید.</value>
+  </data>
+  <data xml:space="preserve" name="EnterASellerName">
+    <value>نام فروشنده را وارد کنید.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAStandardRateBetween0And100">
+    <value>درصد استاندارد باید بین صفر و ۱۰۰ باشد.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAValidCustomerCount">
+    <value>تعداد مشتریان معتبر نیست.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAValidGregorianDateInYYYYMMDDFormat">
+    <value>تاریخ شمسی را به شکل ۱۴۰۵/۰۹/۱۵ وارد کنید.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAValidInvoiceCount">
+    <value>تعداد فاکتور معتبر نیست.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAValidNumberFor">
+    <value>عدد واردشده برای «</value>
+  </data>
+  <data xml:space="preserve" name="EnterAValidPeriodCustomerCount">
+    <value>تعداد مشتریان دوره معتبر نیست.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAValidPeriodMonth">
+    <value>ماه دوره معتبر نیست.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAValidPeriodYear">
+    <value>سال دوره معتبر نیست.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAValidRetailerCount">
+    <value>تعداد خرده‌فروشان معتبر نیست.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAValidStandardRetailReward">
+    <value>مبلغ استاندارد خرده‌فروش معتبر نیست.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAValidStandardWholesaleReward">
+    <value>مبلغ استاندارد عمده‌فروش معتبر نیست.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAValidStartDate">
+    <value>تاریخ شروع معتبر نیست.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAValidWholesalerCount">
+    <value>تعداد عمده‌فروشان معتبر نیست.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAnAbsolutePathToTheBackupFolder">
+    <value>مسیر پوشه پشتیبان باید کامل باشد.</value>
+  </data>
+  <data xml:space="preserve" name="EnterNonnegativeWholeNumbers">
+    <value>تعداد صحیح و نامنفی وارد کنید.</value>
+  </data>
+  <data xml:space="preserve" name="EnterTheStandardValuesForTheCurrentMethodSComponents">
+    <value>مقادیر استاندارد مؤلفه‌های روش فعلی را وارد کنید.</value>
+  </data>
+  <data xml:space="preserve" name="EnterValidPerformanceFor">
+    <value>عملکرد مؤلفه «</value>
+  </data>
+  <data xml:space="preserve" name="ExcelWorkbookSaved">
+    <value>گزارش اکسل ذخیره شد.</value>
+  </data>
+  <data xml:space="preserve" name="ExcelWorkbookXlsxXlsx">
+    <value>گزارش اکسل (*.xlsx)|*.xlsx</value>
+  </data>
+  <data xml:space="preserve" name="ExportToExcel">
+    <value>خروجی اکسل</value>
+  </data>
+  <data xml:space="preserve" name="File">
+    <value>فایل</value>
+  </data>
+  <data xml:space="preserve" name="FinalBenefits">
+    <value>مزایای نهایی (ریال)</value>
+  </data>
+  <data xml:space="preserve" name="FinalInvoices">
+    <value>فاکتور نهایی</value>
+  </data>
+  <data xml:space="preserve" name="FinalReward">
+    <value>پاداش نهایی</value>
+  </data>
+  <data xml:space="preserve" name="FinalizeAndLockThisPeriodLaterChangesRequireASeparateRevision">
+    <value>دوره نهایی و قفل شود؟ برای اصلاح بعدی یک نسخه جداگانه ایجاد می‌شود.</value>
+  </data>
+  <data xml:space="preserve" name="FinalizePeriod">
+    <value>نهایی‌سازی دوره</value>
+  </data>
+  <data xml:space="preserve" name="Finalized">
+    <value>نهایی</value>
+  </data>
+  <data xml:space="preserve" name="FinalizedFinancialRecordsInTheBackupAreIncomplete">
+    <value>سوابق مالی نهایی در فایل پایگاه داده کامل نیست.</value>
+  </data>
+  <data xml:space="preserve" name="Finalized_5b23cc46">
+    <value>   ·   نهایی</value>
+  </data>
+  <data xml:space="preserve" name="FinishEditingTheTableOrPressEscapeToCancelTheEdit">
+    <value>ویرایش جدول را کامل کنید یا برای لغو ویرایش Escape را بزنید.</value>
+  </data>
+  <data xml:space="preserve" name="ForAValidNameUniqueTiersAndCompleteValues">
+    <value>» معتبر نیست. نام و سطوح یکتا و مقادیر کامل را بررسی کنید.</value>
+  </data>
+  <data xml:space="preserve" name="FromThisVersion">
+    <value>» از این نسخه حذف شود؟</value>
+  </data>
+  <data xml:space="preserve" name="History">
+    <value>تاریخچه</value>
+  </data>
+  <data xml:space="preserve" name="Inactive">
+    <value>غیرفعال</value>
+  </data>
+  <data xml:space="preserve" name="InternationalEdition">
+    <value>فروش و مزایای دوره‌ای</value>
+  </data>
+  <data xml:space="preserve" name="Invoices">
+    <value>فاکتور</value>
+  </data>
+  <data xml:space="preserve" name="KeepAtLeastOneDailyBackup">
+    <value>حداقل یک پشتیبان روزانه باید نگهداری شود.</value>
+  </data>
+  <data xml:space="preserve" name="KeepBetween1And3650DailyBackups">
+    <value>تعداد نسخه‌های روزانه باید بین ۱ و ۳۶۵۰ باشد.</value>
+  </data>
+  <data xml:space="preserve" name="Light">
+    <value>روشن</value>
+  </data>
+  <data xml:space="preserve" name="LocalDatabase">
+    <value>پایگاه داده محلی</value>
+  </data>
+  <data xml:space="preserve" name="LocalizedText">
+    <value>» معتبر نیست.</value>
+  </data>
+  <data xml:space="preserve" name="ManageBackups">
+    <value>مدیریت پشتیبان</value>
+  </data>
+  <data xml:space="preserve" name="ManageSellers">
+    <value>مدیریت فروشندگان</value>
+  </data>
+  <data xml:space="preserve" name="MaximumAmountInclusive">
+    <value>سقف مبلغ (شامل)</value>
+  </data>
+  <data xml:space="preserve" name="MaximumUnitsSoldInclusive">
+    <value>حداکثر تعداد فروش (شامل)</value>
+  </data>
+  <data xml:space="preserve" name="Method">
+    <value>روش </value>
+  </data>
+  <data xml:space="preserve" name="MethodAndVersion">
+    <value>روش و نسخه</value>
+  </data>
+  <data xml:space="preserve" name="MethodArchived">
+    <value>روش بایگانی شد.</value>
+  </data>
+  <data xml:space="preserve" name="MethodDeleted">
+    <value>روش حذف شد.</value>
+  </data>
+  <data xml:space="preserve" name="MethodName">
+    <value>نام روش</value>
+  </data>
+  <data xml:space="preserve" name="MethodVersion">
+    <value>نسخه روش</value>
+  </data>
+  <data xml:space="preserve" name="MinimumCount">
+    <value>حداقل تعداد</value>
+  </data>
+  <data xml:space="preserve" name="MinimumUnitsSold">
+    <value>حداقل تعداد کالا</value>
+  </data>
+  <data xml:space="preserve" name="MinimumUnitsSold_8d689b94">
+    <value>حداقل تعداد فروش</value>
+  </data>
+  <data xml:space="preserve" name="Month">
+    <value>ماه</value>
+  </data>
+  <data xml:space="preserve" name="MoveComponentDown">
+    <value>انتقال مؤلفه به پایین</value>
+  </data>
+  <data xml:space="preserve" name="MoveComponentUp">
+    <value>انتقال مؤلفه به بالا</value>
+  </data>
+  <data xml:space="preserve" name="MoveDown">
+    <value>پایین</value>
+  </data>
+  <data xml:space="preserve" name="MoveUp">
+    <value>بالا</value>
+  </data>
+  <data xml:space="preserve" name="NewPeriod">
+    <value>دوره جدید</value>
+  </data>
+  <data xml:space="preserve" name="NewSalesPeriod">
+    <value>ثبت دوره فروش</value>
+  </data>
+  <data xml:space="preserve" name="NewSeller">
+    <value>فروشنده جدید</value>
+  </data>
+  <data xml:space="preserve" name="NoBackupsWereFoundInTheSelectedFolder">
+    <value>در پوشه انتخابی نسخه پشتیبان ثبت نشده است.</value>
+  </data>
+  <data xml:space="preserve" name="NoPeriodsMatchTheseFilters">
+    <value>دوره‌ای برای نمایش در تاریخچه ثبت نشده است.</value>
+  </data>
+  <data xml:space="preserve" name="NoSalesPeriodsYet">
+    <value>دوره فروشی ثبت نشده است</value>
+  </data>
+  <data xml:space="preserve" name="NoSellerPerformanceHasBeenRecordedForThisPeriod">
+    <value>هنوز عملکرد فروشنده‌ای برای این دوره ثبت نشده است.</value>
+  </data>
+  <data xml:space="preserve" name="NoSellersHaveBeenAddedToThisPeriod">
+    <value>هنوز فروشنده‌ای در این دوره ثبت نشده است.</value>
+  </data>
+  <data xml:space="preserve" name="NoUpperLimit">
+    <value>بدون سقف</value>
+  </data>
+  <data xml:space="preserve" name="NotesAreTooLong">
+    <value>توضیحات بیش از حد طولانی است.</value>
+  </data>
+  <data xml:space="preserve" name="NotesOptional">
+    <value>توضیحات اختیاری</value>
+  </data>
+  <data xml:space="preserve" name="NumberOfDailyBackups">
+    <value>تعداد پشتیبان روزانه</value>
+  </data>
+  <data xml:space="preserve" name="NumberOfFinalInvoices">
+    <value>تعداد فاکتور نهایی</value>
+  </data>
+  <data xml:space="preserve" name="NumberOfPeriodCustomers">
+    <value>تعداد مشتریان دوره</value>
+  </data>
+  <data xml:space="preserve" name="OnlyAFinalizedPeriodCanBeRevised">
+    <value>اصلاح فقط از دوره نهایی امکان‌پذیر است.</value>
+  </data>
+  <data xml:space="preserve" name="OpenASellerRecordToEditItOrViewHistory">
+    <value>برای ویرایش یا مشاهده تاریخچه، یک فروشنده را باز کنید.</value>
+  </data>
+  <data xml:space="preserve" name="OpenPeriod">
+    <value>باز کردن دوره</value>
+  </data>
+  <data xml:space="preserve" name="OpenSeller">
+    <value>باز کردن فروشنده</value>
+  </data>
+  <data xml:space="preserve" name="PendingApproval">
+    <value>در انتظار تأیید</value>
+  </data>
+  <data xml:space="preserve" name="PerformanceComponentsDoNotMatchTheAssignedMethod">
+    <value>فهرست مؤلفه‌های عملکرد با روش دوره مطابقت ندارد.</value>
+  </data>
+  <data xml:space="preserve" name="PerformanceReportFor">
+    <value>گزارش عملکرد </value>
+  </data>
+  <data xml:space="preserve" name="Period">
+    <value>دوره</value>
+  </data>
+  <data xml:space="preserve" name="PeriodComponentDisplayName">
+    <value>نام نمایشی مؤلفه دوره</value>
+  </data>
+  <data xml:space="preserve" name="PeriodComponentRecordsInTheBackupAreIncomplete">
+    <value>سوابق مؤلفه‌های دوره در فایل پایگاه داده کامل نیست.</value>
+  </data>
+  <data xml:space="preserve" name="PeriodCustomers">
+    <value>مشتریان دوره</value>
+  </data>
+  <data xml:space="preserve" name="PeriodDetails">
+    <value>مشخصات دوره · </value>
+  </data>
+  <data xml:space="preserve" name="PeriodFinalizedAndLocked">
+    <value>دوره نهایی و قفل شد.</value>
+  </data>
+  <data xml:space="preserve" name="PeriodPerformance">
+    <value>عملکرد دوره · </value>
+  </data>
+  <data xml:space="preserve" name="PeriodPerformanceSaved">
+    <value>عملکرد دوره ذخیره شد.</value>
+  </data>
+  <data xml:space="preserve" name="PeriodRevision">
+    <value>نسخه دوره</value>
+  </data>
+  <data xml:space="preserve" name="PeriodSales">
+    <value>مبلغ فروش دوره</value>
+  </data>
+  <data xml:space="preserve" name="PeriodSalesAreUnavailableBecauseSalesComponentsMayOverlap">
+    <value>جمع فروش دوره به‌دلیل احتمال هم‌پوشانی مبالغ مؤلفه‌های پورسانت نمایش داده نمی‌شود.</value>
+  </data>
+  <data xml:space="preserve" name="PeriodSales_4f204975">
+    <value>مبلغ فروش دوره (ریال)</value>
+  </data>
+  <data xml:space="preserve" name="PeriodSellers">
+    <value>فروشندگان دوره (</value>
+  </data>
+  <data xml:space="preserve" name="Period_522fc87c">
+    <value>دوره </value>
+  </data>
+  <data xml:space="preserve" name="PermanentlyDeleteTheSelectedMethod">
+    <value>روش انتخابی برای همیشه حذف شود؟</value>
+  </data>
+  <data xml:space="preserve" name="Preview">
+    <value>پیش‌نمایش · </value>
+  </data>
+  <data xml:space="preserve" name="ProductSalesReward">
+    <value>فروش کالایی</value>
+  </data>
+  <data xml:space="preserve" name="Ready">
+    <value>آماده</value>
+  </data>
+  <data xml:space="preserve" name="ReasonForRevision">
+    <value>دلیل اصلاح</value>
+  </data>
+  <data xml:space="preserve" name="RecentAuditActivity">
+    <value>آخرین تغییرات ثبت‌شده</value>
+  </data>
+  <data xml:space="preserve" name="RecentPeriods">
+    <value>دوره‌های اخیر</value>
+  </data>
+  <data xml:space="preserve" name="Record">
+    <value>رکورد</value>
+  </data>
+  <data xml:space="preserve" name="RecordedName">
+    <value>نام ثبت‌شده</value>
+  </data>
+  <data xml:space="preserve" name="Remove">
+    <value>مؤلفه «</value>
+  </data>
+  <data xml:space="preserve" name="RemoveSellerFromPeriod">
+    <value>حذف مشارکت</value>
+  </data>
+  <data xml:space="preserve" name="RemoveThisSellerSPerformanceFromTheDraft">
+    <value>عملکرد این فروشنده از پیش‌نویس حذف شود؟</value>
+  </data>
+  <data xml:space="preserve" name="RemovedSellerFromDraft">
+    <value>حذف مشارکت پیش‌نویس</value>
+  </data>
+  <data xml:space="preserve" name="ReplaceYourCurrentDataWithThisBackupARecoveryCopyWillBeSavedFirst">
+    <value>پشتیبان انتخابی جایگزین داده‌های فعلی شود؟ قبل از جایگزینی، یک پشتیبان حفاظتی ثبت می‌شود.</value>
+  </data>
+  <data xml:space="preserve" name="RestoreSelectedBackup">
+    <value>بازیابی پشتیبان انتخاب‌شده</value>
+  </data>
+  <data xml:space="preserve" name="Retail">
+    <value>خرده‌فروش</value>
+  </data>
+  <data xml:space="preserve" name="RetailRecruitmentReward">
+    <value>پاداش جذب و فعال‌سازی خرده‌فروش</value>
+  </data>
+  <data xml:space="preserve" name="RetailRecruitmentReward_af493236">
+    <value>پاداش خرده‌فروش</value>
+  </data>
+  <data xml:space="preserve" name="RetailRewardTiersNeedUniqueNamesAndCountsAndAStandardTierWithA100">
+    <value>سطوح پاداش خرده‌فروش باید نام و تعداد یکتا و یک سطح استاندارد ۱۰۰٪ داشته باشند.</value>
+  </data>
+  <data xml:space="preserve" name="RetailersRecruitedOrReactivated">
+    <value>خرده‌فروش جذب یا فعال‌شده</value>
+  </data>
+  <data xml:space="preserve" name="RewardEarned">
+    <value>مبلغ پاداش کسب‌شده</value>
+  </data>
+  <data xml:space="preserve" name="RewardMultiplier">
+    <value>ضریب پاداش ٪</value>
+  </data>
+  <data xml:space="preserve" name="RewardMultiplier_695ee5d7">
+    <value>ضریب پاداش</value>
+  </data>
+  <data xml:space="preserve" name="SQLiteBackupDbDbAllFiles">
+    <value>پشتیبان SQLite (*.db)|*.db|همه فایل‌ها (*.*)|*.*</value>
+  </data>
+  <data xml:space="preserve" name="Sales">
+    <value>فروش (ریال)</value>
+  </data>
+  <data xml:space="preserve" name="SalesAmount">
+    <value>مبلغ فروش</value>
+  </data>
+  <data xml:space="preserve" name="SalesCommission">
+    <value>پورسانت دوره</value>
+  </data>
+  <data xml:space="preserve" name="SalesCommissionComponent">
+    <value>مؤلفه پورسانت دوره</value>
+  </data>
+  <data xml:space="preserve" name="SalesCommission_3b051448">
+    <value>پورسانت دوره (</value>
+  </data>
+  <data xml:space="preserve" name="SalesPeriods">
+    <value>دوره‌های فروش</value>
+  </data>
+  <data xml:space="preserve" name="SalesTargetMultiplier">
+    <value>ضریب مبلغ سطح ٪</value>
+  </data>
+  <data xml:space="preserve" name="SalesTargetMultiplier_4fc53571">
+    <value>ضریب مبلغ</value>
+  </data>
+  <data xml:space="preserve" name="SalesTargetMultiplier_fee106f8">
+    <value>ضریب مبلغ سطح</value>
+  </data>
+  <data xml:space="preserve" name="SalesTierReached">
+    <value>سطح فروش کسب‌شده</value>
+  </data>
+  <data xml:space="preserve" name="SaveDisplayName">
+    <value>ذخیره نام</value>
+  </data>
+  <data xml:space="preserve" name="SaveMethodVersion">
+    <value>ذخیره نسخه روش</value>
+  </data>
+  <data xml:space="preserve" name="SavePerformance">
+    <value>ذخیره عملکرد</value>
+  </data>
+  <data xml:space="preserve" name="SavePeriod">
+    <value>ذخیره دوره</value>
+  </data>
+  <data xml:space="preserve" name="SaveSeller">
+    <value>ذخیره فروشنده</value>
+  </data>
+  <data xml:space="preserve" name="SaveSellerReport">
+    <value>ذخیره گزارش فروشنده</value>
+  </data>
+  <data xml:space="preserve" name="SaveSettings">
+    <value>ذخیره تنظیمات</value>
+  </data>
+  <data xml:space="preserve" name="SaveSupervisorReport">
+    <value>ذخیره گزارش مسئول فروش</value>
+  </data>
+  <data xml:space="preserve" name="SaveThePerformanceBeforeChangingTheDisplayName">
+    <value>پیش از تغییر نام، عملکرد را ذخیره کنید.</value>
+  </data>
+  <data xml:space="preserve" name="SaveTheSettingsFirst">
+    <value>ابتدا تنظیمات را ذخیره کنید.</value>
+  </data>
+  <data xml:space="preserve" name="SaveYourFormChangesFirst">
+    <value>ابتدا تغییرات فرم‌ها را ذخیره کنید.</value>
+  </data>
+  <data xml:space="preserve" name="SavedComponentPerformance">
+    <value>ثبت عملکرد مؤلفه‌ها</value>
+  </data>
+  <data xml:space="preserve" name="SavedMethodVersion">
+    <value>ثبت نسخه روش</value>
+  </data>
+  <data xml:space="preserve" name="SavedPerformance">
+    <value>ثبت عملکرد</value>
+  </data>
+  <data xml:space="preserve" name="SavedPeriod">
+    <value>ثبت دوره</value>
+  </data>
+  <data xml:space="preserve" name="SchemaVersion">
+    <value>نسخه ساختار   </value>
+  </data>
+  <data xml:space="preserve" name="SearchCampaign">
+    <value>جستجوی نام طرح</value>
+  </data>
+  <data xml:space="preserve" name="SearchNameOrCode">
+    <value>جستجوی نام یا کد</value>
+  </data>
+  <data xml:space="preserve" name="SelectABackupFile">
+    <value>انتخاب فایل پشتیبان</value>
+  </data>
+  <data xml:space="preserve" name="SelectABackupFromTheTable">
+    <value>یک پشتیبان از جدول انتخاب کنید.</value>
+  </data>
+  <data xml:space="preserve" name="SelectACommissionMethod">
+    <value>روش پورسانت را انتخاب کنید.</value>
+  </data>
+  <data xml:space="preserve" name="SelectAPeriodInHistory">
+    <value>یک دوره را از تاریخچه انتخاب کنید.</value>
+  </data>
+  <data xml:space="preserve" name="SelectASellerFromTheTable">
+    <value>یک فروشنده از جدول انتخاب کنید.</value>
+  </data>
+  <data xml:space="preserve" name="SelectAValidSellerStatus">
+    <value>وضعیت فروشنده معتبر نیست.</value>
+  </data>
+  <data xml:space="preserve" name="SelectFolder">
+    <value>انتخاب پوشه</value>
+  </data>
+  <data xml:space="preserve" name="Seller">
+    <value>فروشنده</value>
+  </data>
+  <data xml:space="preserve" name="SellerAndPeriodDetails">
+    <value>اطلاعات فروشنده و دوره</value>
+  </data>
+  <data xml:space="preserve" name="SellerCode">
+    <value>کد فروشنده</value>
+  </data>
+  <data xml:space="preserve" name="SellerCommissionRate">
+    <value>درصد پورسانت فروشنده</value>
+  </data>
+  <data xml:space="preserve" name="SellerHistory">
+    <value>تاریخچه فروشنده</value>
+  </data>
+  <data xml:space="preserve" name="SellerName">
+    <value>نام فروشنده</value>
+  </data>
+  <data xml:space="preserve" name="SellerPerformance">
+    <value>گزارش عملکرد فروشندگان</value>
+  </data>
+  <data xml:space="preserve" name="SellerPerformanceComparison">
+    <value>مقایسه عملکرد فروشندگان</value>
+  </data>
+  <data xml:space="preserve" name="SellerPerformanceComparison_18a12707">
+    <value>مقایسه عملکرد فروشنده</value>
+  </data>
+  <data xml:space="preserve" name="SellerPerformanceReport">
+    <value>گزارش عملکرد فروشنده</value>
+  </data>
+  <data xml:space="preserve" name="SellerRemovedFromPeriod">
+    <value>مشارکت حذف شد.</value>
+  </data>
+  <data xml:space="preserve" name="SellerReport">
+    <value>گزارش فروشنده</value>
+  </data>
+  <data xml:space="preserve" name="SellerReportAndExcelExport">
+    <value>گزارش فروشنده و خروجی اکسل</value>
+  </data>
+  <data xml:space="preserve" name="SellerSettings">
+    <value>تنظیمات فردی</value>
+  </data>
+  <data xml:space="preserve" name="Seller_be15e758">
+    <value>فروشنده </value>
+  </data>
+  <data xml:space="preserve" name="ShowSeller">
+    <value>نمایش فروشنده</value>
+  </data>
+  <data xml:space="preserve" name="SizeBytes">
+    <value>حجم (بایت)</value>
+  </data>
+  <data xml:space="preserve" name="StandardCommissionRate">
+    <value>درصد پورسانت استاندارد</value>
+  </data>
+  <data xml:space="preserve" name="StandardRate">
+    <value>درصد استاندارد</value>
+  </data>
+  <data xml:space="preserve" name="StandardRetailRecruitmentReward">
+    <value>پاداش استاندارد خرده‌فروش</value>
+  </data>
+  <data xml:space="preserve" name="StandardReward">
+    <value>پاداش استاندارد</value>
+  </data>
+  <data xml:space="preserve" name="StandardSalesTarget">
+    <value>مبلغ استاندارد فروش</value>
+  </data>
+  <data xml:space="preserve" name="StandardSalesTarget_4b1e183b">
+    <value>فروش استاندارد</value>
+  </data>
+  <data xml:space="preserve" name="StandardWholesaleRecruitmentReward">
+    <value>پاداش استاندارد عمده‌فروش</value>
+  </data>
+  <data xml:space="preserve" name="StartDate">
+    <value>تاریخ شروع</value>
+  </data>
+  <data xml:space="preserve" name="StartYYYYMMDD">
+    <value>شروع (سال/ماه/روز)</value>
+  </data>
+  <data xml:space="preserve" name="Status">
+    <value>وضعیت</value>
+  </data>
+  <data xml:space="preserve" name="Supervisor">
+    <value>مسئول فروش</value>
+  </data>
+  <data xml:space="preserve" name="SupervisorCommission">
+    <value>پورسانت مسئول فروش</value>
+  </data>
+  <data xml:space="preserve" name="SupervisorCommissionReport">
+    <value>گزارش پورسانت مسئول فروش</value>
+  </data>
+  <data xml:space="preserve" name="SupervisorCommission_0910ff8d">
+    <value>پورسانت مسئول فروش</value>
+  </data>
+  <data xml:space="preserve" name="SupervisorCommission_2ba169fb">
+    <value>پورسانت مسئول فروش (ریال)</value>
+  </data>
+  <data xml:space="preserve" name="SupervisorCommission_50b67fc3">
+    <value>پورسانت مسئول فروش - </value>
+  </data>
+  <data xml:space="preserve" name="SupervisorMultiplier">
+    <value>ضریب مسئول فروش ٪</value>
+  </data>
+  <data xml:space="preserve" name="SupervisorMultiplier_6f4479b3">
+    <value>ضریب مسئول فروش</value>
+  </data>
+  <data xml:space="preserve" name="SupervisorReport">
+    <value>گزارش مسئول فروش</value>
+  </data>
+  <data xml:space="preserve" name="ThatSellerCodeIsAlreadyInUse">
+    <value>کد فروشنده تکراری است.</value>
+  </data>
+  <data xml:space="preserve" name="TheAliasIsTooLong">
+    <value>نام شغلی بیش از حد طولانی است.</value>
+  </data>
+  <data xml:space="preserve" name="TheAmountExceedsTheAllowedIntegerMinorUnitRange">
+    <value>مبلغ قابل ذخیره به ریال صحیح نیست.</value>
+  </data>
+  <data xml:space="preserve" name="TheApplicationClosedAfterAnUnexpectedErrorDetailsAreInTheLocalLog">
+    <value>برنامه پس از یک خطای پیش‌بینی‌نشده بسته شد. جزئیات در گزارش محلی ثبت شد.</value>
+  </data>
+  <data xml:space="preserve" name="TheApplicationCouldNotStart">
+    <value>راه‌اندازی برنامه انجام نشد.
+</value>
+  </data>
+  <data xml:space="preserve" name="TheApplicationSettingsCouldNotBeRead">
+    <value>خواندن فایل تنظیمات انجام نشد.</value>
+  </data>
+  <data xml:space="preserve" name="TheApplicationSettingsFileIsInvalid">
+    <value>فایل تنظیمات معتبر نیست.</value>
+  </data>
+  <data xml:space="preserve" name="TheBackupIsIncompatibleWithThisEdition">
+    <value>فایل پشتیبان با این نسخه سازگار نیست.</value>
+  </data>
+  <data xml:space="preserve" name="TheCommissionMethodWasNotFound">
+    <value>روش پورسانت پیدا نشد.</value>
+  </data>
+  <data xml:space="preserve" name="TheComponentIsNotPartOfTheAssignedMethod">
+    <value>مؤلفه در روش انتساب‌یافته این دوره وجود ندارد.</value>
+  </data>
+  <data xml:space="preserve" name="TheDatabaseContainsInvalidReferences">
+    <value>ارجاع‌های داخلی فایل پایگاه داده معتبر نیست.</value>
+  </data>
+  <data xml:space="preserve" name="TheDatabaseDidNotPassTheIntegrityCheck">
+    <value>آزمون سلامت فایل پایگاه داده ناموفق بود.</value>
+  </data>
+  <data xml:space="preserve" name="TheDatabaseFormatCouldNotBeRecognized">
+    <value>ساختار پایگاه داده شناسایی نشد.</value>
+  </data>
+  <data xml:space="preserve" name="TheDatabaseSchemaOrFinancialProtectionsAreInvalid">
+    <value>ساختار یا قفل‌های مالی فایل پایگاه داده معتبر نیست.</value>
+  </data>
+  <data xml:space="preserve" name="TheEndDateMustBeOnOrAfterTheStartDate">
+    <value>تاریخ پایان باید پس از شروع یا همان روز باشد.</value>
+  </data>
+  <data xml:space="preserve" name="TheFileCouldNotBeAccessed">
+    <value>دسترسی به فایل امکان‌پذیر نیست.</value>
+  </data>
+  <data xml:space="preserve" name="TheMethodVersionChangedReopenTheMethodAndTryAgain">
+    <value>نسخه روش تغییر کرده است. روش را دوباره باز کنید.</value>
+  </data>
+  <data xml:space="preserve" name="ThePasswordConfigurationFileIsMissingOrInvalid">
+    <value>فایل تنظیمات رمز عبور در دسترس نیست یا معتبر نیست.</value>
+  </data>
+  <data xml:space="preserve" name="ThePasswordIsIncorrect">
+    <value>رمز عبور نادرست است.</value>
+  </data>
+  <data xml:space="preserve" name="ThePercentageMustBeBetween0And10000WithUpToFourDecimalPlaces">
+    <value>درصد باید بین صفر و ۱۰٬۰۰۰ با حداکثر چهار رقم اعشار باشد.</value>
+  </data>
+  <data xml:space="preserve" name="ThePerformanceComponentIsNotPartOfTheAssignedMethod">
+    <value>مؤلفه عملکرد در روش دوره ثبت نشده است.</value>
+  </data>
+  <data xml:space="preserve" name="ThePeriodReportWillUseThisDisplayName">
+    <value>این نام برای مؤلفه در گزارش این دوره استفاده می‌شود.</value>
+  </data>
+  <data xml:space="preserve" name="ThePeriodSnapshotIsIncomplete">
+    <value>تصویر محاسبات دوره کامل نیست.</value>
+  </data>
+  <data xml:space="preserve" name="ThePeriodSnapshotVersionIsUnsupported">
+    <value>نسخه تصویر محاسبات دوره معتبر نیست.</value>
+  </data>
+  <data xml:space="preserve" name="ThePeriodWasNotFound">
+    <value>دوره پیدا نشد.</value>
+  </data>
+  <data xml:space="preserve" name="ThePeriodYearAndMonthMustMatchTheStartDate">
+    <value>سال و ماه دوره باید با تاریخ شروع یکسان باشد.</value>
+  </data>
+  <data xml:space="preserve" name="TheSalesAmountIsOutsideTheAllowedRange">
+    <value>مبلغ فروش خارج از محدوده مجاز است.</value>
+  </data>
+  <data xml:space="preserve" name="TheSellerPerformanceRecordWasNotFound">
+    <value>عملکرد فروشنده پیدا نشد.</value>
+  </data>
+  <data xml:space="preserve" name="TheSellerWasNotFound">
+    <value>فروشنده پیدا نشد.</value>
+  </data>
+  <data xml:space="preserve" name="TheStandardTierCannotBeDeleted">
+    <value>سطح استاندارد قابل حذف نیست.</value>
+  </data>
+  <data xml:space="preserve" name="TheStandardValuesFor">
+    <value>مقادیر استاندارد مؤلفه «</value>
+  </data>
+  <data xml:space="preserve" name="TheSupervisorCommissionAmountIsInvalid">
+    <value>مبلغ پورسانت مسئول فروش معتبر نیست.</value>
+  </data>
+  <data xml:space="preserve" name="TheVerificationProfilePathIsInvalid">
+    <value>مسیر محیط آزمایشی نامعتبر است.</value>
+  </data>
+  <data xml:space="preserve" name="Theme">
+    <value>پوسته</value>
+  </data>
+  <data xml:space="preserve" name="ThisDatabaseRequiresANewerVersionOfCommissionManager">
+    <value>پایگاه داده به نسخه جدیدتری از برنامه نیاز دارد.</value>
+  </data>
+  <data xml:space="preserve" name="ThisMethodHasBeenUsedArchiveItToKeepItsHistory">
+    <value>این روش سابقه استفاده دارد و فقط قابل بایگانی است.</value>
+  </data>
+  <data xml:space="preserve" name="ThisMethodHasNoComponentsThatRequirePerformanceInputs">
+    <value>این روش مؤلفه‌ای برای ثبت عملکرد مالی ندارد.</value>
+  </data>
+  <data xml:space="preserve" name="ThisMethodHasNoSellerSpecificDefaults">
+    <value>این روش مقادیر استاندارد وابسته به فروشنده ندارد.</value>
+  </data>
+  <data xml:space="preserve" name="ThisPeriodAlreadyHasARevisionChooseTheMostRecentVersion">
+    <value>این دوره قبلاً نسخه اصلاحی دارد. آخرین نسخه را انتخاب کنید.</value>
+  </data>
+  <data xml:space="preserve" name="ThisPeriodIsFinalizedAndLocked">
+    <value>این دوره نهایی و قفل شده است.</value>
+  </data>
+  <data xml:space="preserve" name="TierCommissionRate">
+    <value>درصد پورسانت سطح</value>
+  </data>
+  <data xml:space="preserve" name="TierName">
+    <value>نام سطح</value>
+  </data>
+  <data xml:space="preserve" name="TierReached">
+    <value>سطح کسب‌شده</value>
+  </data>
+  <data xml:space="preserve" name="TierReward">
+    <value>پاداش سطح (ریال)</value>
+  </data>
+  <data xml:space="preserve" name="TierReward_25afd64e">
+    <value>مبلغ پاداش هر سطح</value>
+  </data>
+  <data xml:space="preserve" name="TierReward_3cdf43a8">
+    <value>مبلغ پاداش سطح</value>
+  </data>
+  <data xml:space="preserve" name="Time">
+    <value>زمان</value>
+  </data>
+  <data xml:space="preserve" name="To">
+    <value> تا </value>
+  </data>
+  <data xml:space="preserve" name="TotalBenefits">
+    <value>جمع مزایا (ریال)</value>
+  </data>
+  <data xml:space="preserve" name="TotalBenefits_d1af6a81">
+    <value>جمع مزایا (</value>
+  </data>
+  <data xml:space="preserve" name="TotalFor">
+    <value>جمع </value>
+  </data>
+  <data xml:space="preserve" name="TotalSellerBenefits">
+    <value>جمع مزایای فروشنده</value>
+  </data>
+  <data xml:space="preserve" name="TotalSupervisorCommission">
+    <value>جمع پورسانت مسئول فروش</value>
+  </data>
+  <data xml:space="preserve" name="UnitsSold">
+    <value>تعداد کالای فروخته‌شده</value>
+  </data>
+  <data xml:space="preserve" name="Unlock">
+    <value>ورود</value>
+  </data>
+  <data xml:space="preserve" name="UnsavedChanges">
+    <value>تغییرات ذخیره‌نشده</value>
+  </data>
+  <data xml:space="preserve" name="UseTheAssignedComponentsToSavePeriodPerformance">
+    <value>عملکرد را با مؤلفه‌های روش دوره ذخیره کنید.</value>
+  </data>
+  <data xml:space="preserve" name="UseWindowsSetting">
+    <value>مطابق ویندوز</value>
+  </data>
+  <data xml:space="preserve" name="Version">
+    <value> · نسخه </value>
+  </data>
+  <data xml:space="preserve" name="Version_32d9b565">
+    <value>  |  نسخه </value>
+  </data>
+  <data xml:space="preserve" name="Wholesale">
+    <value>عمده‌فروش</value>
+  </data>
+  <data xml:space="preserve" name="WholesaleRecruitmentReward">
+    <value>پاداش جذب و فعال‌سازی عمده‌فروش</value>
+  </data>
+  <data xml:space="preserve" name="WholesaleRecruitmentReward_26f251d0">
+    <value>پاداش عمده‌فروش</value>
+  </data>
+  <data xml:space="preserve" name="WholesaleRewardTiersNeedUniqueNamesAndCountsAndAStandardTierWithA">
+    <value>سطوح پاداش عمده‌فروش باید نام و تعداد یکتا و یک سطح استاندارد ۱۰۰٪ داشته باشند.</value>
+  </data>
+  <data xml:space="preserve" name="WholesalersRecruitedOrReactivated">
+    <value>عمده‌فروش جذب یا فعال‌شده</value>
+  </data>
+  <data xml:space="preserve" name="Year">
+    <value>سال</value>
+  </data>
+  <data name="DatabaseEditionMismatch" xml:space="preserve">
+    <value>این پایگاه داده متعلق به نسخه دیگری از مدیریت پورسانت است.</value>
+  </data>
+</root>

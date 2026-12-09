@@ -1,10 +1,18 @@
 <Project>
   <PropertyGroup>
+    <Edition Condition="'$(Edition)' == ''">Persian</Edition>
     <TargetFramework>net10.0</TargetFramework>
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <Version>1.2.0</Version>
+    <BaseIntermediateOutputPath>obj/$(Edition)/</BaseIntermediateOutputPath>
+    <BaseOutputPath>bin/$(Edition)/</BaseOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin/**;obj/**</DefaultItemExcludes>
+    <DefineConstants Condition="'$(Edition)' == 'International'">$(DefineConstants);INTERNATIONAL_EDITION</DefineConstants>
   </PropertyGroup>
+  <Target Name="ValidateEdition" BeforeTargets="PrepareForBuild;CollectPackageReferences">
+    <Error Condition="'$(Edition)' != 'Persian' and '$(Edition)' != 'International'" Text="Edition must be Persian or International." />
+  </Target>
 </Project>

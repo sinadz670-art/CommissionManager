@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  
-  <ItemGroup>
-
-
+  <ItemGroup Condition="'$(Edition)' == 'International'">
+    <EmbeddedResource Include="Currencies.json" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Edition)' == 'Persian'">
+    <Compile Remove="Currency.cs" />
   </ItemGroup>
 </Project>

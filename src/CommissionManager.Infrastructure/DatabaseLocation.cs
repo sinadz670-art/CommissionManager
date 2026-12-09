@@ -1,3 +1,4 @@
+using CommissionManager.Domain;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
@@ -31,5 +32,5 @@ public sealed class DatabaseLocation(string root)
 internal sealed class DesignFactory : IDesignTimeDbContextFactory<CommissionDb>
 {
     public CommissionDb CreateDbContext(string[] args) => new DatabaseLocation(
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CommissionManager")).Open();
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), EditionProfile.LocalDataDirectory)).Open();
 }

@@ -33,7 +33,11 @@ internal static partial class Program
         app.Resources["AppFont"] = new FontFamily("pack://application:,,,/CommissionManager.App;component/Assets/#Vazirmatn");
         var preferences = new PreferencesStore(location);
         preferences.Save(new(DisplayTheme.Light, false, location.Backups, 30));
-        var vm = new WorkspaceViewModel(new CommissionStore(location, ApprovedRules.CreateEngine()), storage, new SellerWorkbook(), preferences);
+        var vm = new WorkspaceViewModel(new CommissionStore(location, ApprovedRules.CreateEngine()), storage, new SellerWorkbook(), preferences
+#if INTERNATIONAL_EDITION
+            , new CurrencyPreferencesStore(location)
+#endif
+        );
         string securityFile = Path.Combine(location.Root, "security.json");
         if (!File.Exists(securityFile)) throw new FileNotFoundException("Fixture security configuration is required.");
         var window = new MainWindow(vm, new BaseSettingsAccess(securityFile)) { Title = "Commission Manager Audit", Width = 1240, Height = 690 };
@@ -296,3 +300,4 @@ internal static partial class Program
         encoder.Save(stream);
     }
 }
+

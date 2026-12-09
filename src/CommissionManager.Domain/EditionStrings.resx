@@ -1,0 +1,1175 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data xml:space="preserve" name="0">
+    <value>0</value>
+  </data>
+  <data xml:space="preserve" name="1">
+    <value>1</value>
+  </data>
+  <data xml:space="preserve" name="100">
+    <value>100</value>
+  </data>
+  <data xml:space="preserve" name="ACommissionMethodAlreadyHasThisName">
+    <value>A commission method already has this name.</value>
+  </data>
+  <data xml:space="preserve" name="AComponentIdentifierCannotChangeMethodOrCalculationType">
+    <value>A component identifier cannot change method or calculation type.</value>
+  </data>
+  <data xml:space="preserve" name="ASellerSCommissionMethodIsArchivedChooseAnActiveMethodInSellerSet">
+    <value>A seller's commission method is archived. Choose an active method in Seller Settings.</value>
+  </data>
+  <data xml:space="preserve" name="AStoredPeriodComponentIsIncomplete">
+    <value>A stored period component is incomplete.</value>
+  </data>
+  <data xml:space="preserve" name="AValidFinancialPolicyIsRequiredToFinalizeThePeriod">
+    <value>A valid financial policy is required to finalize the period.</value>
+  </data>
+  <data xml:space="preserve" name="AboutCommissionManager">
+    <value>About Commission Manager</value>
+  </data>
+  <data xml:space="preserve" name="Action">
+    <value>Action</value>
+  </data>
+  <data xml:space="preserve" name="Active">
+    <value>Active</value>
+  </data>
+  <data xml:space="preserve" name="ActiveSeller">
+    <value>Active seller</value>
+  </data>
+  <data xml:space="preserve" name="ActiveSellers">
+    <value>Active sellers · </value>
+  </data>
+  <data xml:space="preserve" name="ActualCount">
+    <value>Actual count</value>
+  </data>
+  <data xml:space="preserve" name="AddACommissionMethodToGetStarted">
+    <value>Add a commission method to get started.</value>
+  </data>
+  <data xml:space="preserve" name="AddAllCompatibleActiveSellers">
+    <value>Add all compatible active sellers</value>
+  </data>
+  <data xml:space="preserve" name="AddAtLeastOneSellerToThePeriod">
+    <value>Add at least one seller to the period.</value>
+  </data>
+  <data xml:space="preserve" name="AddComponent">
+    <value>Add component</value>
+  </data>
+  <data xml:space="preserve" name="AddMethod">
+    <value>Add Method</value>
+  </data>
+  <data xml:space="preserve" name="AddSeller">
+    <value>Add seller</value>
+  </data>
+  <data xml:space="preserve" name="AddSellerPerformanceToAPeriodToGenerateAReport">
+    <value>Add seller performance to a period to generate a report.</value>
+  </data>
+  <data xml:space="preserve" name="AddSeller_f0d1e2f1">
+    <value>Add seller</value>
+  </data>
+  <data xml:space="preserve" name="AddTier">
+    <value>Add Tier</value>
+  </data>
+  <data xml:space="preserve" name="AddedSellersToPeriod">
+    <value>Added sellers to period</value>
+  </data>
+  <data xml:space="preserve" name="AllMonths">
+    <value>All months</value>
+  </data>
+  <data xml:space="preserve" name="AllSellers">
+    <value>All sellers</value>
+  </data>
+  <data xml:space="preserve" name="AllStatuses">
+    <value>All statuses</value>
+  </data>
+  <data xml:space="preserve" name="AllYears">
+    <value>All years</value>
+  </data>
+  <data xml:space="preserve" name="AmountsBeyondExcelSNumericPrecisionAreStoredAsExactText">
+    <value>Amounts beyond Excel's numeric precision are stored as exact text.</value>
+  </data>
+  <data xml:space="preserve" name="AnArchivedMethodCannotBeEdited">
+    <value>An archived method cannot be edited.</value>
+  </data>
+  <data xml:space="preserve" name="AppVersion">
+    <value>App version   </value>
+  </data>
+  <data xml:space="preserve" name="AppearanceAndAutomaticBackups">
+    <value>Appearance and automatic backups</value>
+  </data>
+  <data xml:space="preserve" name="ApplicationSettings">
+    <value>Application Settings</value>
+  </data>
+  <data xml:space="preserve" name="ApplicationSettingsSaved">
+    <value>Application settings saved.</value>
+  </data>
+  <data xml:space="preserve" name="ApplySellerFilter">
+    <value>Apply seller filter</value>
+  </data>
+  <data xml:space="preserve" name="ArchiveMethod">
+    <value>Archive method</value>
+  </data>
+  <data xml:space="preserve" name="ArchiveTheSelectedMethod">
+    <value>Archive the selected method?</value>
+  </data>
+  <data xml:space="preserve" name="Archived">
+    <value>Archived</value>
+  </data>
+  <data xml:space="preserve" name="ArchivedMethodsCannotBeAssignedToANewSeller">
+    <value>Archived methods cannot be assigned to a new seller.</value>
+  </data>
+  <data xml:space="preserve" name="AreIncompleteOrInvalid">
+    <value> are incomplete or invalid.</value>
+  </data>
+  <data xml:space="preserve" name="AssignedCommissionRate">
+    <value>Assigned commission rate</value>
+  </data>
+  <data xml:space="preserve" name="AssignedMethodVersion">
+    <value>Assigned method version</value>
+  </data>
+  <data xml:space="preserve" name="AssignedRewardTiers">
+    <value>Assigned reward tiers</value>
+  </data>
+  <data xml:space="preserve" name="BackupCreated">
+    <value>Backup created · </value>
+  </data>
+  <data xml:space="preserve" name="BackupFolder">
+    <value>Backup folder</value>
+  </data>
+  <data xml:space="preserve" name="BackupFolder_37ca2975">
+    <value>Backup folder</value>
+  </data>
+  <data xml:space="preserve" name="BaseSettings">
+    <value>Base Settings</value>
+  </data>
+  <data xml:space="preserve" name="BaseSettingsPassword">
+    <value>Base Settings password</value>
+  </data>
+  <data xml:space="preserve" name="BelowMinimumTier">
+    <value>Below minimum tier</value>
+  </data>
+  <data xml:space="preserve" name="Bytes">
+    <value> bytes</value>
+  </data>
+  <data xml:space="preserve" name="Campaign">
+    <value>Campaign</value>
+  </data>
+  <data xml:space="preserve" name="Campaign_303d5d91">
+    <value>Campaign</value>
+  </data>
+  <data xml:space="preserve" name="Cancel">
+    <value>Cancel</value>
+  </data>
+  <data xml:space="preserve" name="ChangePeriodDisplayName">
+    <value>Change period display name</value>
+  </data>
+  <data xml:space="preserve" name="Check">
+    <value>Check </value>
+  </data>
+  <data xml:space="preserve" name="CheckTheMethodNameAndComponentCounts">
+    <value>Check the method name and component counts.</value>
+  </data>
+  <data xml:space="preserve" name="ChooseABackupDestination">
+    <value>Choose a backup destination</value>
+  </data>
+  <data xml:space="preserve" name="ChooseABackupFileOutsideTheActiveDatabase">
+    <value>Choose a backup file outside the active database.</value>
+  </data>
+  <data xml:space="preserve" name="ChooseFileToRestore">
+    <value>Choose file to restore</value>
+  </data>
+  <data xml:space="preserve" name="Commission">
+    <value>Commission</value>
+  </data>
+  <data xml:space="preserve" name="CommissionAmount">
+    <value>Commission amount</value>
+  </data>
+  <data xml:space="preserve" name="CommissionEarned">
+    <value>Commission earned</value>
+  </data>
+  <data xml:space="preserve" name="CommissionManager">
+    <value>Commission Manager</value>
+  </data>
+  <data xml:space="preserve" name="CommissionManagerInternationalEdition">
+    <value>Commission Manager — International Edition</value>
+  </data>
+  <data xml:space="preserve" name="CommissionManagerInternationalIsAlreadyRunning">
+    <value>Commission Manager International is already running.</value>
+  </data>
+  <data xml:space="preserve" name="CommissionMethod">
+    <value>Commission method</value>
+  </data>
+  <data xml:space="preserve" name="CommissionMethodVersionSaved">
+    <value>Commission method version saved.</value>
+  </data>
+  <data xml:space="preserve" name="CommissionMethod_4819a29c">
+    <value>Commission method</value>
+  </data>
+  <data xml:space="preserve" name="CommissionMethods">
+    <value>Commission methods</value>
+  </data>
+  <data xml:space="preserve" name="CommissionMultiplier">
+    <value>Commission multiplier (%)</value>
+  </data>
+  <data xml:space="preserve" name="CommissionMultiplier_cd14d6ce">
+    <value>Commission multiplier</value>
+  </data>
+  <data xml:space="preserve" name="CommissionMultiplier_e0c92118">
+    <value>Commission multiplier</value>
+  </data>
+  <data xml:space="preserve" name="CommissionTiersNeedUniqueNamesAndThresholdsTheStandardTierRequire">
+    <value>Commission tiers need unique names and thresholds. The Standard Tier requires 100% target and commission multipliers.</value>
+  </data>
+  <data xml:space="preserve" name="Commission_9f81ba54">
+    <value>Commission</value>
+  </data>
+  <data xml:space="preserve" name="CompleteTheStandardValuesForTheCurrentMethod">
+    <value>Complete the standard values for the current method.</value>
+  </data>
+  <data xml:space="preserve" name="ComponentDisplayName">
+    <value>Component display name</value>
+  </data>
+  <data xml:space="preserve" name="ComponentDisplayNameForThisPeriod">
+    <value>Component display name for this period</value>
+  </data>
+  <data xml:space="preserve" name="ComponentDisplayNameSavedForThisPeriod">
+    <value>Component display name saved for this period.</value>
+  </data>
+  <data xml:space="preserve" name="ComponentIdentifiersMustBeUnique">
+    <value>Component identifiers must be unique.</value>
+  </data>
+  <data xml:space="preserve" name="ComponentNamesMustBeBetween1And120Characters">
+    <value>Component names must be between 1 and 120 characters.</value>
+  </data>
+  <data xml:space="preserve" name="ComponentType">
+    <value>Component type</value>
+  </data>
+  <data xml:space="preserve" name="Components">
+    <value> components
+</value>
+  </data>
+  <data xml:space="preserve" name="Copy">
+    <value> (Copy)</value>
+  </data>
+  <data xml:space="preserve" name="CreateACommissionMethod">
+    <value>Create a commission method</value>
+  </data>
+  <data xml:space="preserve" name="CreateACommissionMethodInBaseSettingsFirst">
+    <value>Create a commission method in Base Settings first.</value>
+  </data>
+  <data xml:space="preserve" name="CreateADraftRevisionOfThisPeriod">
+    <value>Create a draft revision of this period?</value>
+  </data>
+  <data xml:space="preserve" name="CreateAPeriodAndEnterPerformanceToSeeSalesAndPayouts">
+    <value>Create a period and enter performance to see sales and payouts.</value>
+  </data>
+  <data xml:space="preserve" name="CreateAPeriodToViewSupervisorCommissions">
+    <value>Create a period to view supervisor commissions.</value>
+  </data>
+  <data xml:space="preserve" name="CreateBackup">
+    <value>Create backup</value>
+  </data>
+  <data xml:space="preserve" name="CreateMethod">
+    <value>Create method</value>
+  </data>
+  <data xml:space="preserve" name="CreateOrSelectASalesPeriodFirst">
+    <value>Create or select a sales period first.</value>
+  </data>
+  <data xml:space="preserve" name="CreateRevision">
+    <value>Create revision</value>
+  </data>
+  <data xml:space="preserve" name="Currency">
+    <value>  |  Currency </value>
+  </data>
+  <data xml:space="preserve" name="CustomerCount">
+    <value>Customer count</value>
+  </data>
+  <data xml:space="preserve" name="Customers">
+    <value>Customers</value>
+  </data>
+  <data xml:space="preserve" name="DailyBackupCreated">
+    <value>Daily backup created.</value>
+  </data>
+  <data xml:space="preserve" name="DailyBackupFailedCheckTheBackupFolder">
+    <value>Daily backup failed. Check the backup folder.</value>
+  </data>
+  <data xml:space="preserve" name="DailyBackups">
+    <value>Daily backups</value>
+  </data>
+  <data xml:space="preserve" name="DailyBackupsToKeep">
+    <value>Daily backups to keep</value>
+  </data>
+  <data xml:space="preserve" name="Dark">
+    <value>Dark</value>
+  </data>
+  <data xml:space="preserve" name="Dashboard">
+    <value>Dashboard</value>
+  </data>
+  <data xml:space="preserve" name="DatabaseRestored">
+    <value>Database restored.</value>
+  </data>
+  <data xml:space="preserve" name="DatabaseSize">
+    <value>Database size   </value>
+  </data>
+  <data xml:space="preserve" name="Date">
+    <value>Date</value>
+  </data>
+  <data xml:space="preserve" name="DeleteComponent">
+    <value>Delete component</value>
+  </data>
+  <data xml:space="preserve" name="DeleteTier">
+    <value>Delete tier</value>
+  </data>
+  <data xml:space="preserve" name="DeleteUnusedMethod">
+    <value>Delete unused method</value>
+  </data>
+  <data xml:space="preserve" name="Details">
+    <value>Details</value>
+  </data>
+  <data xml:space="preserve" name="DiscardUnsavedChanges">
+    <value>Discard unsaved changes?</value>
+  </data>
+  <data xml:space="preserve" name="DisplayNameOrAlias">
+    <value>Display name or alias</value>
+  </data>
+  <data xml:space="preserve" name="Draft">
+    <value>Draft</value>
+  </data>
+  <data xml:space="preserve" name="DraftRevisionCreated">
+    <value>Draft revision created.</value>
+  </data>
+  <data xml:space="preserve" name="DuplicateComponent">
+    <value>Duplicate component</value>
+  </data>
+  <data xml:space="preserve" name="DuplicateMethod">
+    <value>Duplicate method</value>
+  </data>
+  <data xml:space="preserve" name="EditPerformance">
+    <value>Edit performance</value>
+  </data>
+  <data xml:space="preserve" name="EditPeriodDetails">
+    <value>Edit period details</value>
+  </data>
+  <data xml:space="preserve" name="EffectiveCommissionRate">
+    <value>Effective commission rate</value>
+  </data>
+  <data xml:space="preserve" name="EffectiveRate">
+    <value>Effective rate</value>
+  </data>
+  <data xml:space="preserve" name="EffectiveSupervisorRate">
+    <value>Effective supervisor rate</value>
+  </data>
+  <data xml:space="preserve" name="EndDate">
+    <value>End date</value>
+  </data>
+  <data xml:space="preserve" name="EndYYYYMMDD">
+    <value>End (YYYY-MM-DD)</value>
+  </data>
+  <data xml:space="preserve" name="EngineVersion">
+    <value>Engine version </value>
+  </data>
+  <data xml:space="preserve" name="EngineVersion_192722e6">
+    <value>Engine version</value>
+  </data>
+  <data xml:space="preserve" name="EnterACampaignName">
+    <value>Enter a campaign name.</value>
+  </data>
+  <data xml:space="preserve" name="EnterACommissionMethodName">
+    <value>Enter a commission method name.</value>
+  </data>
+  <data xml:space="preserve" name="EnterADisplayName">
+    <value>Enter a display name.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAPositiveSalesTargetWithinTheAllowedRange">
+    <value>Enter a positive sales target within the allowed range.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAReasonForTheRevision">
+    <value>Enter a reason for the revision.</value>
+  </data>
+  <data xml:space="preserve" name="EnterASellerCode">
+    <value>Enter a seller code.</value>
+  </data>
+  <data xml:space="preserve" name="EnterASellerName">
+    <value>Enter a seller name.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAStandardRateBetween0And100">
+    <value>Enter a standard rate between 0% and 100%.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAValidCustomerCount">
+    <value>Enter a valid customer count.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAValidGregorianDateInYYYYMMDDFormat">
+    <value>Enter a valid Gregorian date in YYYY-MM-DD format.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAValidInvoiceCount">
+    <value>Enter a valid invoice count.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAValidNumberFor">
+    <value>Enter a valid number for </value>
+  </data>
+  <data xml:space="preserve" name="EnterAValidPeriodCustomerCount">
+    <value>Enter a valid period customer count.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAValidPeriodMonth">
+    <value>Enter a valid period month.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAValidPeriodYear">
+    <value>Enter a valid period year.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAValidRetailerCount">
+    <value>Enter a valid retailer count.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAValidStandardRetailReward">
+    <value>Enter a valid standard retail reward.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAValidStandardWholesaleReward">
+    <value>Enter a valid standard wholesale reward.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAValidStartDate">
+    <value>Enter a valid start date.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAValidWholesalerCount">
+    <value>Enter a valid wholesaler count.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAnAbsolutePathToTheBackupFolder">
+    <value>Enter an absolute path to the backup folder.</value>
+  </data>
+  <data xml:space="preserve" name="EnterNonnegativeWholeNumbers">
+    <value>Enter nonnegative whole numbers.</value>
+  </data>
+  <data xml:space="preserve" name="EnterTheStandardValuesForTheCurrentMethodSComponents">
+    <value>Enter the standard values for the current method's components.</value>
+  </data>
+  <data xml:space="preserve" name="EnterValidPerformanceFor">
+    <value>Enter valid performance for </value>
+  </data>
+  <data xml:space="preserve" name="ExcelWorkbookSaved">
+    <value>Excel workbook saved.</value>
+  </data>
+  <data xml:space="preserve" name="ExcelWorkbookXlsxXlsx">
+    <value>Excel Workbook (*.xlsx)|*.xlsx</value>
+  </data>
+  <data xml:space="preserve" name="ExportToExcel">
+    <value>Export to Excel</value>
+  </data>
+  <data xml:space="preserve" name="File">
+    <value>File</value>
+  </data>
+  <data xml:space="preserve" name="FinalBenefits">
+    <value>Final benefits</value>
+  </data>
+  <data xml:space="preserve" name="FinalInvoices">
+    <value>Final invoices</value>
+  </data>
+  <data xml:space="preserve" name="FinalReward">
+    <value>Final reward</value>
+  </data>
+  <data xml:space="preserve" name="FinalizeAndLockThisPeriodLaterChangesRequireASeparateRevision">
+    <value>Finalize and lock this period? Later changes require a separate revision.</value>
+  </data>
+  <data xml:space="preserve" name="FinalizePeriod">
+    <value>Finalize Period</value>
+  </data>
+  <data xml:space="preserve" name="Finalized">
+    <value>Finalized</value>
+  </data>
+  <data xml:space="preserve" name="FinalizedFinancialRecordsInTheBackupAreIncomplete">
+    <value>Finalized financial records in the backup are incomplete.</value>
+  </data>
+  <data xml:space="preserve" name="Finalized_5b23cc46">
+    <value>   ·   Finalized</value>
+  </data>
+  <data xml:space="preserve" name="FinishEditingTheTableOrPressEscapeToCancelTheEdit">
+    <value>Finish editing the table or press Escape to cancel the edit.</value>
+  </data>
+  <data xml:space="preserve" name="ForAValidNameUniqueTiersAndCompleteValues">
+    <value> for a valid name, unique tiers, and complete values.</value>
+  </data>
+  <data xml:space="preserve" name="FromThisVersion">
+    <value> from this version?</value>
+  </data>
+  <data xml:space="preserve" name="History">
+    <value>History</value>
+  </data>
+  <data xml:space="preserve" name="Inactive">
+    <value>Inactive</value>
+  </data>
+  <data xml:space="preserve" name="InternationalEdition">
+    <value>International Edition</value>
+  </data>
+  <data xml:space="preserve" name="Invoices">
+    <value>Invoices</value>
+  </data>
+  <data xml:space="preserve" name="KeepAtLeastOneDailyBackup">
+    <value>Keep at least one daily backup.</value>
+  </data>
+  <data xml:space="preserve" name="KeepBetween1And3650DailyBackups">
+    <value>Keep between 1 and 3,650 daily backups.</value>
+  </data>
+  <data xml:space="preserve" name="Light">
+    <value>Light</value>
+  </data>
+  <data xml:space="preserve" name="LocalDatabase">
+    <value>Local database</value>
+  </data>
+  <data xml:space="preserve" name="LocalizedText">
+    <value>.</value>
+  </data>
+  <data xml:space="preserve" name="ManageBackups">
+    <value>Manage backups</value>
+  </data>
+  <data xml:space="preserve" name="ManageSellers">
+    <value>Manage sellers</value>
+  </data>
+  <data xml:space="preserve" name="MaximumAmountInclusive">
+    <value>Maximum amount (inclusive)</value>
+  </data>
+  <data xml:space="preserve" name="MaximumUnitsSoldInclusive">
+    <value>Maximum units sold (inclusive)</value>
+  </data>
+  <data xml:space="preserve" name="Method">
+    <value>Method </value>
+  </data>
+  <data xml:space="preserve" name="MethodAndVersion">
+    <value>Method and version</value>
+  </data>
+  <data xml:space="preserve" name="MethodArchived">
+    <value>Method archived.</value>
+  </data>
+  <data xml:space="preserve" name="MethodDeleted">
+    <value>Method deleted.</value>
+  </data>
+  <data xml:space="preserve" name="MethodName">
+    <value>Method name</value>
+  </data>
+  <data xml:space="preserve" name="MethodVersion">
+    <value>Method version</value>
+  </data>
+  <data xml:space="preserve" name="MinimumCount">
+    <value>Minimum count</value>
+  </data>
+  <data xml:space="preserve" name="MinimumUnitsSold">
+    <value>Minimum units sold</value>
+  </data>
+  <data xml:space="preserve" name="MinimumUnitsSold_8d689b94">
+    <value>Minimum units sold</value>
+  </data>
+  <data xml:space="preserve" name="Month">
+    <value>Month</value>
+  </data>
+  <data xml:space="preserve" name="MoveComponentDown">
+    <value>Move component down</value>
+  </data>
+  <data xml:space="preserve" name="MoveComponentUp">
+    <value>Move component up</value>
+  </data>
+  <data xml:space="preserve" name="MoveDown">
+    <value>Move down</value>
+  </data>
+  <data xml:space="preserve" name="MoveUp">
+    <value>Move up</value>
+  </data>
+  <data xml:space="preserve" name="NewPeriod">
+    <value>New period</value>
+  </data>
+  <data xml:space="preserve" name="NewSalesPeriod">
+    <value>New sales period</value>
+  </data>
+  <data xml:space="preserve" name="NewSeller">
+    <value>New seller</value>
+  </data>
+  <data xml:space="preserve" name="NoBackupsWereFoundInTheSelectedFolder">
+    <value>No backups were found in the selected folder.</value>
+  </data>
+  <data xml:space="preserve" name="NoPeriodsMatchTheseFilters">
+    <value>No periods match these filters.</value>
+  </data>
+  <data xml:space="preserve" name="NoSalesPeriodsYet">
+    <value>No sales periods yet</value>
+  </data>
+  <data xml:space="preserve" name="NoSellerPerformanceHasBeenRecordedForThisPeriod">
+    <value>No seller performance has been recorded for this period.</value>
+  </data>
+  <data xml:space="preserve" name="NoSellersHaveBeenAddedToThisPeriod">
+    <value>No sellers have been added to this period.</value>
+  </data>
+  <data xml:space="preserve" name="NoUpperLimit">
+    <value>No upper limit</value>
+  </data>
+  <data xml:space="preserve" name="NotesAreTooLong">
+    <value>Notes are too long.</value>
+  </data>
+  <data xml:space="preserve" name="NotesOptional">
+    <value>Notes (optional)</value>
+  </data>
+  <data xml:space="preserve" name="NumberOfDailyBackups">
+    <value>Number of daily backups</value>
+  </data>
+  <data xml:space="preserve" name="NumberOfFinalInvoices">
+    <value>Number of final invoices</value>
+  </data>
+  <data xml:space="preserve" name="NumberOfPeriodCustomers">
+    <value>Number of period customers</value>
+  </data>
+  <data xml:space="preserve" name="OnlyAFinalizedPeriodCanBeRevised">
+    <value>Only a finalized period can be revised.</value>
+  </data>
+  <data xml:space="preserve" name="OpenASellerRecordToEditItOrViewHistory">
+    <value>Open a seller record to edit it or view history.</value>
+  </data>
+  <data xml:space="preserve" name="OpenPeriod">
+    <value>Open period</value>
+  </data>
+  <data xml:space="preserve" name="OpenSeller">
+    <value>Open seller</value>
+  </data>
+  <data xml:space="preserve" name="PendingApproval">
+    <value>Pending approval</value>
+  </data>
+  <data xml:space="preserve" name="PerformanceComponentsDoNotMatchTheAssignedMethod">
+    <value>Performance components do not match the assigned method.</value>
+  </data>
+  <data xml:space="preserve" name="PerformanceReportFor">
+    <value>Performance report for </value>
+  </data>
+  <data xml:space="preserve" name="Period">
+    <value>Period</value>
+  </data>
+  <data xml:space="preserve" name="PeriodComponentDisplayName">
+    <value>Period component display name</value>
+  </data>
+  <data xml:space="preserve" name="PeriodComponentRecordsInTheBackupAreIncomplete">
+    <value>Period component records in the backup are incomplete.</value>
+  </data>
+  <data xml:space="preserve" name="PeriodCustomers">
+    <value>Period customers</value>
+  </data>
+  <data xml:space="preserve" name="PeriodDetails">
+    <value>Period details · </value>
+  </data>
+  <data xml:space="preserve" name="PeriodFinalizedAndLocked">
+    <value>Period finalized and locked.</value>
+  </data>
+  <data xml:space="preserve" name="PeriodPerformance">
+    <value>Period performance · </value>
+  </data>
+  <data xml:space="preserve" name="PeriodPerformanceSaved">
+    <value>Period performance saved.</value>
+  </data>
+  <data xml:space="preserve" name="PeriodRevision">
+    <value>Period revision</value>
+  </data>
+  <data xml:space="preserve" name="PeriodSales">
+    <value>Period sales</value>
+  </data>
+  <data xml:space="preserve" name="PeriodSalesAreUnavailableBecauseSalesComponentsMayOverlap">
+    <value>Period sales are unavailable because sales components may overlap.</value>
+  </data>
+  <data xml:space="preserve" name="PeriodSales_4f204975">
+    <value>Period sales</value>
+  </data>
+  <data xml:space="preserve" name="PeriodSellers">
+    <value>Period sellers (</value>
+  </data>
+  <data xml:space="preserve" name="Period_522fc87c">
+    <value>Period </value>
+  </data>
+  <data xml:space="preserve" name="PermanentlyDeleteTheSelectedMethod">
+    <value>Permanently delete the selected method?</value>
+  </data>
+  <data xml:space="preserve" name="Preview">
+    <value>Preview · </value>
+  </data>
+  <data xml:space="preserve" name="ProductSalesReward">
+    <value>Product Sales Reward</value>
+  </data>
+  <data xml:space="preserve" name="Ready">
+    <value>Ready</value>
+  </data>
+  <data xml:space="preserve" name="ReasonForRevision">
+    <value>Reason for revision</value>
+  </data>
+  <data xml:space="preserve" name="RecentAuditActivity">
+    <value>Recent audit activity</value>
+  </data>
+  <data xml:space="preserve" name="RecentPeriods">
+    <value>Recent periods</value>
+  </data>
+  <data xml:space="preserve" name="Record">
+    <value>Record</value>
+  </data>
+  <data xml:space="preserve" name="RecordedName">
+    <value>Recorded name</value>
+  </data>
+  <data xml:space="preserve" name="Remove">
+    <value>Remove </value>
+  </data>
+  <data xml:space="preserve" name="RemoveSellerFromPeriod">
+    <value>Remove seller from period</value>
+  </data>
+  <data xml:space="preserve" name="RemoveThisSellerSPerformanceFromTheDraft">
+    <value>Remove this seller's performance from the draft?</value>
+  </data>
+  <data xml:space="preserve" name="RemovedSellerFromDraft">
+    <value>Removed seller from draft</value>
+  </data>
+  <data xml:space="preserve" name="ReplaceYourCurrentDataWithThisBackupARecoveryCopyWillBeSavedFirst">
+    <value>Replace your current data with this backup? A recovery copy will be saved first.</value>
+  </data>
+  <data xml:space="preserve" name="RestoreSelectedBackup">
+    <value>Restore selected backup</value>
+  </data>
+  <data xml:space="preserve" name="Retail">
+    <value>Retail</value>
+  </data>
+  <data xml:space="preserve" name="RetailRecruitmentReward">
+    <value>Retail Recruitment Reward</value>
+  </data>
+  <data xml:space="preserve" name="RetailRecruitmentReward_af493236">
+    <value>Retail recruitment reward</value>
+  </data>
+  <data xml:space="preserve" name="RetailRewardTiersNeedUniqueNamesAndCountsAndAStandardTierWithA100">
+    <value>Retail reward tiers need unique names and counts and a Standard Tier with a 100% multiplier.</value>
+  </data>
+  <data xml:space="preserve" name="RetailersRecruitedOrReactivated">
+    <value>Retailers recruited or reactivated</value>
+  </data>
+  <data xml:space="preserve" name="RewardEarned">
+    <value>Reward earned</value>
+  </data>
+  <data xml:space="preserve" name="RewardMultiplier">
+    <value>Reward multiplier (%)</value>
+  </data>
+  <data xml:space="preserve" name="RewardMultiplier_695ee5d7">
+    <value>Reward multiplier</value>
+  </data>
+  <data xml:space="preserve" name="SQLiteBackupDbDbAllFiles">
+    <value>SQLite backup (*.db)|*.db|All files (*.*)|*.*</value>
+  </data>
+  <data xml:space="preserve" name="Sales">
+    <value>Sales</value>
+  </data>
+  <data xml:space="preserve" name="SalesAmount">
+    <value>Sales amount</value>
+  </data>
+  <data xml:space="preserve" name="SalesCommission">
+    <value>Sales Commission</value>
+  </data>
+  <data xml:space="preserve" name="SalesCommissionComponent">
+    <value>Sales Commission component</value>
+  </data>
+  <data xml:space="preserve" name="SalesCommission_3b051448">
+    <value>Sales Commission (</value>
+  </data>
+  <data xml:space="preserve" name="SalesPeriods">
+    <value>Sales Periods</value>
+  </data>
+  <data xml:space="preserve" name="SalesTargetMultiplier">
+    <value>Sales target multiplier (%)</value>
+  </data>
+  <data xml:space="preserve" name="SalesTargetMultiplier_4fc53571">
+    <value>Sales target multiplier</value>
+  </data>
+  <data xml:space="preserve" name="SalesTargetMultiplier_fee106f8">
+    <value>Sales target multiplier</value>
+  </data>
+  <data xml:space="preserve" name="SalesTierReached">
+    <value>Sales tier reached</value>
+  </data>
+  <data xml:space="preserve" name="SaveDisplayName">
+    <value>Save display name</value>
+  </data>
+  <data xml:space="preserve" name="SaveMethodVersion">
+    <value>Save method version</value>
+  </data>
+  <data xml:space="preserve" name="SavePerformance">
+    <value>Save performance</value>
+  </data>
+  <data xml:space="preserve" name="SavePeriod">
+    <value>Save period</value>
+  </data>
+  <data xml:space="preserve" name="SaveSeller">
+    <value>Save seller</value>
+  </data>
+  <data xml:space="preserve" name="SaveSellerReport">
+    <value>Save seller report</value>
+  </data>
+  <data xml:space="preserve" name="SaveSettings">
+    <value>Save settings</value>
+  </data>
+  <data xml:space="preserve" name="SaveSupervisorReport">
+    <value>Save supervisor report</value>
+  </data>
+  <data xml:space="preserve" name="SaveThePerformanceBeforeChangingTheDisplayName">
+    <value>Save the performance before changing the display name.</value>
+  </data>
+  <data xml:space="preserve" name="SaveTheSettingsFirst">
+    <value>Save the settings first.</value>
+  </data>
+  <data xml:space="preserve" name="SaveYourFormChangesFirst">
+    <value>Save your form changes first.</value>
+  </data>
+  <data xml:space="preserve" name="SavedComponentPerformance">
+    <value>Saved component performance</value>
+  </data>
+  <data xml:space="preserve" name="SavedMethodVersion">
+    <value>Saved method version</value>
+  </data>
+  <data xml:space="preserve" name="SavedPerformance">
+    <value>Saved performance</value>
+  </data>
+  <data xml:space="preserve" name="SavedPeriod">
+    <value>Saved period</value>
+  </data>
+  <data xml:space="preserve" name="SchemaVersion">
+    <value>Schema version   </value>
+  </data>
+  <data xml:space="preserve" name="SearchCampaign">
+    <value>Search campaign</value>
+  </data>
+  <data xml:space="preserve" name="SearchNameOrCode">
+    <value>Search name or code</value>
+  </data>
+  <data xml:space="preserve" name="SelectABackupFile">
+    <value>Select a backup file</value>
+  </data>
+  <data xml:space="preserve" name="SelectABackupFromTheTable">
+    <value>Select a backup from the table.</value>
+  </data>
+  <data xml:space="preserve" name="SelectACommissionMethod">
+    <value>Select a commission method.</value>
+  </data>
+  <data xml:space="preserve" name="SelectAPeriodInHistory">
+    <value>Select a period in History.</value>
+  </data>
+  <data xml:space="preserve" name="SelectASellerFromTheTable">
+    <value>Select a seller from the table.</value>
+  </data>
+  <data xml:space="preserve" name="SelectAValidSellerStatus">
+    <value>Select a valid seller status.</value>
+  </data>
+  <data xml:space="preserve" name="SelectFolder">
+    <value>Select folder</value>
+  </data>
+  <data xml:space="preserve" name="Seller">
+    <value>Seller</value>
+  </data>
+  <data xml:space="preserve" name="SellerAndPeriodDetails">
+    <value>Seller and period details</value>
+  </data>
+  <data xml:space="preserve" name="SellerCode">
+    <value>Seller code</value>
+  </data>
+  <data xml:space="preserve" name="SellerCommissionRate">
+    <value>Seller commission rate</value>
+  </data>
+  <data xml:space="preserve" name="SellerHistory">
+    <value>Seller history</value>
+  </data>
+  <data xml:space="preserve" name="SellerName">
+    <value>Seller name</value>
+  </data>
+  <data xml:space="preserve" name="SellerPerformance">
+    <value>Seller Performance</value>
+  </data>
+  <data xml:space="preserve" name="SellerPerformanceComparison">
+    <value>Seller performance comparison</value>
+  </data>
+  <data xml:space="preserve" name="SellerPerformanceComparison_18a12707">
+    <value>Seller performance comparison</value>
+  </data>
+  <data xml:space="preserve" name="SellerPerformanceReport">
+    <value>Seller performance report</value>
+  </data>
+  <data xml:space="preserve" name="SellerRemovedFromPeriod">
+    <value>Seller removed from period.</value>
+  </data>
+  <data xml:space="preserve" name="SellerReport">
+    <value>Seller report</value>
+  </data>
+  <data xml:space="preserve" name="SellerReportAndExcelExport">
+    <value>Seller report and Excel export</value>
+  </data>
+  <data xml:space="preserve" name="SellerSettings">
+    <value>Seller Settings</value>
+  </data>
+  <data xml:space="preserve" name="Seller_be15e758">
+    <value>Seller </value>
+  </data>
+  <data xml:space="preserve" name="ShowSeller">
+    <value>Show seller</value>
+  </data>
+  <data xml:space="preserve" name="SizeBytes">
+    <value>Size (bytes)</value>
+  </data>
+  <data xml:space="preserve" name="StandardCommissionRate">
+    <value>Standard commission rate (%)</value>
+  </data>
+  <data xml:space="preserve" name="StandardRate">
+    <value>Standard rate</value>
+  </data>
+  <data xml:space="preserve" name="StandardRetailRecruitmentReward">
+    <value>Standard retail recruitment reward</value>
+  </data>
+  <data xml:space="preserve" name="StandardReward">
+    <value>Standard reward</value>
+  </data>
+  <data xml:space="preserve" name="StandardSalesTarget">
+    <value>Standard sales target</value>
+  </data>
+  <data xml:space="preserve" name="StandardSalesTarget_4b1e183b">
+    <value>Standard sales target</value>
+  </data>
+  <data xml:space="preserve" name="StandardWholesaleRecruitmentReward">
+    <value>Standard wholesale recruitment reward</value>
+  </data>
+  <data xml:space="preserve" name="StartDate">
+    <value>Start date</value>
+  </data>
+  <data xml:space="preserve" name="StartYYYYMMDD">
+    <value>Start (YYYY-MM-DD)</value>
+  </data>
+  <data xml:space="preserve" name="Status">
+    <value>Status</value>
+  </data>
+  <data xml:space="preserve" name="Supervisor">
+    <value>Supervisor</value>
+  </data>
+  <data xml:space="preserve" name="SupervisorCommission">
+    <value>Supervisor Commission</value>
+  </data>
+  <data xml:space="preserve" name="SupervisorCommissionReport">
+    <value>Supervisor commission report</value>
+  </data>
+  <data xml:space="preserve" name="SupervisorCommission_0910ff8d">
+    <value>Supervisor commission</value>
+  </data>
+  <data xml:space="preserve" name="SupervisorCommission_2ba169fb">
+    <value>Supervisor commission</value>
+  </data>
+  <data xml:space="preserve" name="SupervisorCommission_50b67fc3">
+    <value>Supervisor commission - </value>
+  </data>
+  <data xml:space="preserve" name="SupervisorMultiplier">
+    <value>Supervisor multiplier (%)</value>
+  </data>
+  <data xml:space="preserve" name="SupervisorMultiplier_6f4479b3">
+    <value>Supervisor multiplier</value>
+  </data>
+  <data xml:space="preserve" name="SupervisorReport">
+    <value>Supervisor report</value>
+  </data>
+  <data xml:space="preserve" name="ThatSellerCodeIsAlreadyInUse">
+    <value>That seller code is already in use.</value>
+  </data>
+  <data xml:space="preserve" name="TheAliasIsTooLong">
+    <value>The alias is too long.</value>
+  </data>
+  <data xml:space="preserve" name="TheAmountExceedsTheAllowedIntegerMinorUnitRange">
+    <value>The amount exceeds the allowed integer minor-unit range.</value>
+  </data>
+  <data xml:space="preserve" name="TheApplicationClosedAfterAnUnexpectedErrorDetailsAreInTheLocalLog">
+    <value>The application closed after an unexpected error. Details are in the local log.</value>
+  </data>
+  <data xml:space="preserve" name="TheApplicationCouldNotStart">
+    <value>The application could not start.
+</value>
+  </data>
+  <data xml:space="preserve" name="TheApplicationSettingsCouldNotBeRead">
+    <value>The application settings could not be read.</value>
+  </data>
+  <data xml:space="preserve" name="TheApplicationSettingsFileIsInvalid">
+    <value>The application settings file is invalid.</value>
+  </data>
+  <data xml:space="preserve" name="TheBackupIsIncompatibleWithThisEdition">
+    <value>The backup is incompatible with this edition.</value>
+  </data>
+  <data xml:space="preserve" name="TheCommissionMethodWasNotFound">
+    <value>The commission method was not found.</value>
+  </data>
+  <data xml:space="preserve" name="TheComponentIsNotPartOfTheAssignedMethod">
+    <value>The component is not part of the assigned method.</value>
+  </data>
+  <data xml:space="preserve" name="TheDatabaseContainsInvalidReferences">
+    <value>The database contains invalid references.</value>
+  </data>
+  <data xml:space="preserve" name="TheDatabaseDidNotPassTheIntegrityCheck">
+    <value>The database did not pass the integrity check.</value>
+  </data>
+  <data xml:space="preserve" name="TheDatabaseFormatCouldNotBeRecognized">
+    <value>The database format could not be recognized.</value>
+  </data>
+  <data xml:space="preserve" name="TheDatabaseSchemaOrFinancialProtectionsAreInvalid">
+    <value>The database schema or financial protections are invalid.</value>
+  </data>
+  <data xml:space="preserve" name="TheEndDateMustBeOnOrAfterTheStartDate">
+    <value>The end date must be on or after the start date.</value>
+  </data>
+  <data xml:space="preserve" name="TheFileCouldNotBeAccessed">
+    <value>The file could not be accessed.</value>
+  </data>
+  <data xml:space="preserve" name="TheMethodVersionChangedReopenTheMethodAndTryAgain">
+    <value>The method version changed. Reopen the method and try again.</value>
+  </data>
+  <data xml:space="preserve" name="ThePasswordConfigurationFileIsMissingOrInvalid">
+    <value>The password configuration file is missing or invalid.</value>
+  </data>
+  <data xml:space="preserve" name="ThePasswordIsIncorrect">
+    <value>The password is incorrect.</value>
+  </data>
+  <data xml:space="preserve" name="ThePercentageMustBeBetween0And10000WithUpToFourDecimalPlaces">
+    <value>The percentage must be between 0 and 10,000, with up to four decimal places.</value>
+  </data>
+  <data xml:space="preserve" name="ThePerformanceComponentIsNotPartOfTheAssignedMethod">
+    <value>The performance component is not part of the assigned method.</value>
+  </data>
+  <data xml:space="preserve" name="ThePeriodReportWillUseThisDisplayName">
+    <value>The period report will use this display name.</value>
+  </data>
+  <data xml:space="preserve" name="ThePeriodSnapshotIsIncomplete">
+    <value>The period snapshot is incomplete.</value>
+  </data>
+  <data xml:space="preserve" name="ThePeriodSnapshotVersionIsUnsupported">
+    <value>The period snapshot version is unsupported.</value>
+  </data>
+  <data xml:space="preserve" name="ThePeriodWasNotFound">
+    <value>The period was not found.</value>
+  </data>
+  <data xml:space="preserve" name="ThePeriodYearAndMonthMustMatchTheStartDate">
+    <value>The period year and month must match the start date.</value>
+  </data>
+  <data xml:space="preserve" name="TheSalesAmountIsOutsideTheAllowedRange">
+    <value>The sales amount is outside the allowed range.</value>
+  </data>
+  <data xml:space="preserve" name="TheSellerPerformanceRecordWasNotFound">
+    <value>The seller performance record was not found.</value>
+  </data>
+  <data xml:space="preserve" name="TheSellerWasNotFound">
+    <value>The seller was not found.</value>
+  </data>
+  <data xml:space="preserve" name="TheStandardTierCannotBeDeleted">
+    <value>The standard tier cannot be deleted.</value>
+  </data>
+  <data xml:space="preserve" name="TheStandardValuesFor">
+    <value>The standard values for </value>
+  </data>
+  <data xml:space="preserve" name="TheSupervisorCommissionAmountIsInvalid">
+    <value>The supervisor commission amount is invalid.</value>
+  </data>
+  <data xml:space="preserve" name="TheVerificationProfilePathIsInvalid">
+    <value>The verification profile path is invalid.</value>
+  </data>
+  <data xml:space="preserve" name="Theme">
+    <value>Theme</value>
+  </data>
+  <data xml:space="preserve" name="ThisDatabaseRequiresANewerVersionOfCommissionManager">
+    <value>This database requires a newer version of Commission Manager.</value>
+  </data>
+  <data xml:space="preserve" name="ThisMethodHasBeenUsedArchiveItToKeepItsHistory">
+    <value>This method has been used. Archive it to keep its history.</value>
+  </data>
+  <data xml:space="preserve" name="ThisMethodHasNoComponentsThatRequirePerformanceInputs">
+    <value>This method has no components that require performance inputs.</value>
+  </data>
+  <data xml:space="preserve" name="ThisMethodHasNoSellerSpecificDefaults">
+    <value>This method has no seller-specific defaults.</value>
+  </data>
+  <data xml:space="preserve" name="ThisPeriodAlreadyHasARevisionChooseTheMostRecentVersion">
+    <value>This period already has a revision. Choose the most recent version.</value>
+  </data>
+  <data xml:space="preserve" name="ThisPeriodIsFinalizedAndLocked">
+    <value>This period is finalized and locked.</value>
+  </data>
+  <data xml:space="preserve" name="TierCommissionRate">
+    <value>Tier commission rate</value>
+  </data>
+  <data xml:space="preserve" name="TierName">
+    <value>Tier name</value>
+  </data>
+  <data xml:space="preserve" name="TierReached">
+    <value>Tier reached</value>
+  </data>
+  <data xml:space="preserve" name="TierReward">
+    <value>Tier reward</value>
+  </data>
+  <data xml:space="preserve" name="TierReward_25afd64e">
+    <value>Tier reward</value>
+  </data>
+  <data xml:space="preserve" name="TierReward_3cdf43a8">
+    <value>Tier reward</value>
+  </data>
+  <data xml:space="preserve" name="Time">
+    <value>Time</value>
+  </data>
+  <data xml:space="preserve" name="To">
+    <value> to </value>
+  </data>
+  <data xml:space="preserve" name="TotalBenefits">
+    <value>Total benefits</value>
+  </data>
+  <data xml:space="preserve" name="TotalBenefits_d1af6a81">
+    <value>Total Benefits (</value>
+  </data>
+  <data xml:space="preserve" name="TotalFor">
+    <value>Total for </value>
+  </data>
+  <data xml:space="preserve" name="TotalSellerBenefits">
+    <value>Total seller benefits</value>
+  </data>
+  <data xml:space="preserve" name="TotalSupervisorCommission">
+    <value>Total supervisor commission</value>
+  </data>
+  <data xml:space="preserve" name="UnitsSold">
+    <value>Units sold</value>
+  </data>
+  <data xml:space="preserve" name="Unlock">
+    <value>Unlock</value>
+  </data>
+  <data xml:space="preserve" name="UnsavedChanges">
+    <value>Unsaved changes</value>
+  </data>
+  <data xml:space="preserve" name="UseTheAssignedComponentsToSavePeriodPerformance">
+    <value>Use the assigned components to save period performance.</value>
+  </data>
+  <data xml:space="preserve" name="UseWindowsSetting">
+    <value>Use Windows setting</value>
+  </data>
+  <data xml:space="preserve" name="Version">
+    <value> · Version </value>
+  </data>
+  <data xml:space="preserve" name="Version_32d9b565">
+    <value>  |  Version </value>
+  </data>
+  <data xml:space="preserve" name="Wholesale">
+    <value>Wholesale</value>
+  </data>
+  <data xml:space="preserve" name="WholesaleRecruitmentReward">
+    <value>Wholesale Recruitment Reward</value>
+  </data>
+  <data xml:space="preserve" name="WholesaleRecruitmentReward_26f251d0">
+    <value>Wholesale recruitment reward</value>
+  </data>
+  <data xml:space="preserve" name="WholesaleRewardTiersNeedUniqueNamesAndCountsAndAStandardTierWithA">
+    <value>Wholesale reward tiers need unique names and counts and a Standard Tier with a 100% multiplier.</value>
+  </data>
+  <data xml:space="preserve" name="WholesalersRecruitedOrReactivated">
+    <value>Wholesalers recruited or reactivated</value>
+  </data>
+  <data xml:space="preserve" name="Year">
+    <value>Year</value>
+  </data>
+  <data name="DatabaseEditionMismatch" xml:space="preserve">
+    <value>This database belongs to a different edition of Commission Manager.</value>
+  </data>
+</root>
