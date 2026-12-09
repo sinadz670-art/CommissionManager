@@ -2,7 +2,7 @@ using CommissionManager.Domain;
 
 namespace CommissionManager.Engine;
 
-public enum CurrencyUnit { Unspecified, Rial, Toman }
+public enum CurrencyUnit { Unspecified, Rial, Toman, International }
 public enum BelowThreshold { Unspecified, Zero, LowestLevel }
 public enum PayableRounding { Unspecified, ToEven, AwayFromZero, Down, Up }
 
@@ -12,11 +12,11 @@ public sealed record FinancialPolicy(string ApprovalReference, CurrencyUnit Curr
     public static FinancialPolicy Pending { get; } = new("", CurrencyUnit.Unspecified, BelowThreshold.Unspecified,
         PayableRounding.Unspecified, 0, "", "");
 
-    public string CurrencyLabel => Currency switch { CurrencyUnit.Rial => "ریال", CurrencyUnit.Toman => "تومان", _ => "واحد تأییدنشده" };
+    public string CurrencyLabel => Currency switch { CurrencyUnit.Rial => "Iranian Rial", CurrencyUnit.Toman => "Iranian Toman", CurrencyUnit.International => "Assigned currency", _ => "Currency unspecified" };
 
     public bool CanFinalize(ISupervisorRule? rule) =>
         !string.IsNullOrWhiteSpace(ApprovalReference) && !string.IsNullOrWhiteSpace(ThresholdDecision)
-        && Currency is CurrencyUnit.Rial or CurrencyUnit.Toman
+        && Currency is CurrencyUnit.Rial or CurrencyUnit.Toman or CurrencyUnit.International
         && BelowThreshold is BelowThreshold.Zero or BelowThreshold.LowestLevel
         && Rounding is PayableRounding.ToEven or PayableRounding.AwayFromZero or PayableRounding.Down or PayableRounding.Up
         && RoundingIncrement is > 0 and <= FinancialLimits.MaxInput

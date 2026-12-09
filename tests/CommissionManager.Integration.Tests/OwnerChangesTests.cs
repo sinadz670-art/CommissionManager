@@ -14,8 +14,8 @@ public sealed class OwnerChangesTests : IAsyncLifetime
     private LocalStorage Storage => new(location);
     private CommissionStore Store => new(location, ApprovedRules.CreateEngine());
     private static MethodRules Rules(decimal next = 200) => new(
-        [new("پایه", 75, 50, 25), new("استاندارد", 100, 100, 30), new("بالاتر", next, 125, 72.3456m)],
-        [new("استاندارد", 2, 100)], [new("استاندارد", 3, 100)]);
+        [new("پایه", 75, 50, 25), new("Standard Tier", 100, 100, 30), new("Move upتر", next, 125, 72.3456m)],
+        [new("Standard Tier", 2, 100)], [new("Standard Tier", 3, 100)]);
 
     public Task InitializeAsync() => Storage.Initialize();
     public Task DisposeAsync()
@@ -51,22 +51,22 @@ public sealed class OwnerChangesTests : IAsyncLifetime
     [InlineData(10_000_001, 150, 15_000_001)]
     public async Task SellerWorkbookUsesInclusiveRialBoundariesWithoutDisclosingSupervisor(long target, int nextMultiplier, long expected)
     {
-        const string upper = "سقف مبلغ (شامل)";
-        const string supervisor = "ضریب مسئول فروش";
+        const string upper = "Maximum amount (inclusive)";
+        const string supervisor = "Supervisor multiplier";
         var (method, period, participant) = await Prepare(target, nextMultiplier);
         await Store.SavePerformance(period, participant.Id, participant.Input with { Sales = expected });
         var preview = (await Store.Report(period)).Sellers.Single();
-        Assert.Equal("استاندارد", preview.Calculation.Level);
+        Assert.Equal("Standard Tier", preview.Calculation.Level);
         await Store.SavePerformance(period, participant.Id, participant.Input with { Sales = expected + 1 });
         await Store.FinalizePeriod(period);
         var result = await Store.Report(period);
         var seller = result.Sellers.Single();
-        Assert.Equal("بالاتر", seller.Calculation.Level);
+        Assert.Equal("Move upتر", seller.Calculation.Level);
         var rows = ReportLayout.Seller(seller).SelectMany(section => section.Rows).ToArray();
         var ceilings = rows.Single(row => row[0].Text == upper);
         Assert.Equal(target - 1, ceilings[1].Value);
         Assert.Equal(expected, ceilings[2].Value);
-        Assert.Equal("بدون سقف", ceilings[3].Text);
+        Assert.Equal("No upper limit", ceilings[3].Text);
         Assert.DoesNotContain(rows.SelectMany(row => row), cell => cell.Text == supervisor);
         Assert.Contains(ReportLayout.Supervisor(result).Rows.SelectMany(row => row), cell => cell.Text == supervisor);
         Assert.Equal(72.3456m, (await Store.Method(method)).Rules.Commission.Last().SupervisorMultiplier);
@@ -84,7 +84,7 @@ public sealed class OwnerChangesTests : IAsyncLifetime
     public async Task PerformanceSaveKeepsAssignedMethodEvenWhenReplacementVersionIsActive()
     {
         var (method, period, participant) = await Prepare(10_000_000);
-        long second = await Store.SaveMethod(0, "روش جدید", Rules(150));
+        long second = await Store.SaveMethod(0, "Add Method", Rules(150));
         var other = (await Store.Method(second)).Method.VersionId;
         var seller = (await Store.Sellers()).Single();
         await Store.SaveSeller(seller with { MethodId = second });
@@ -128,7 +128,7 @@ public sealed class OwnerChangesTests : IAsyncLifetime
         }
 
         await Storage.Restore(old);
-        Assert.EndsWith("DynamicCommissionComponents", (await Storage.Information()).Migration);
+        Assert.EndsWith("InternationalCurrencySnapshots", (await Storage.Information()).Migration);
         var restored = (await Store.Report(period)).Sellers.Single();
         Assert.Equal(participant.MethodVersionId, restored.Seller.MethodVersionId);
         Assert.Equal(saved.Calculation.Supervisor, restored.Calculation.Supervisor);
@@ -160,7 +160,7 @@ public sealed class OwnerChangesTests : IAsyncLifetime
     {
         var (_, period, original) = await Prepare(1_000_000_000);
         var seller = (await Store.Sellers()).Single();
-        long replacement = await Store.SaveMethod(0, "روش جدید", Rules(150));
+        long replacement = await Store.SaveMethod(0, "Add Method", Rules(150));
         var newSettings = new StandardValues(2_000_000_000, 2.25m, 400, 900);
         await Store.SaveSeller(seller with { Standard = newSettings, MethodId = replacement });
         Assert.Equal(0, await Store.AddParticipants(period, [seller.Id]));
@@ -178,7 +178,7 @@ public sealed class OwnerChangesTests : IAsyncLifetime
         Assert.Equal(saved, finalized.Seller);
 
         var dates = finalized.Period;
-        long newPeriod = await reopened.SavePeriod(new(0, dates.Year, dates.Month, "دوره جدید", dates.Start, dates.End, ""));
+        long newPeriod = await reopened.SavePeriod(new(0, dates.Year, dates.Month, "New period", dates.Start, dates.End, ""));
         await reopened.AddParticipants(newPeriod, [seller.Id]);
         var next = (await reopened.Participants(newPeriod)).Single();
         Assert.Equal(newSettings, next.Standard);
@@ -188,8 +188,8 @@ public sealed class OwnerChangesTests : IAsyncLifetime
         new SellerWorkbook().Save(finalized, path);
         using var workbook = new XLWorkbook(path);
         var cells = workbook.Worksheet(1).CellsUsed();
-        Assert.Equal(12_345_979m, cells.Single(c => c.GetString() == "جمع مزایای فروشنده").CellRight().GetValue<decimal>());
-        Assert.Equal(12_345_679m, cells.Single(c => c.GetString() == "مبلغ پورسانت کسب‌شده").CellRight().GetValue<decimal>());
+        Assert.Equal(12_345_979m, cells.Single(c => c.GetString() == "Total seller benefits").CellRight().GetValue<decimal>());
+        Assert.Equal(12_345_679m, cells.Single(c => c.GetString() == "Commission earned").CellRight().GetValue<decimal>());
     }
 
     [Fact]
@@ -210,7 +210,7 @@ public sealed class OwnerChangesTests : IAsyncLifetime
         }
 
         await Storage.Initialize();
-        Assert.EndsWith("DynamicCommissionComponents", (await Storage.Information()).Migration);
+        Assert.EndsWith("InternationalCurrencySnapshots", (await Storage.Information()).Migration);
         Assert.Equal(participant with { Standard = new StandardValues(1_100_000_000, 1.25m, 150, 250) },
             (await Store.Participants(period)).Single());
         Assert.Single(await Storage.Backups(location.Backups), x => Path.GetFileName(x.Path).Contains("before-migration"));
@@ -218,10 +218,10 @@ public sealed class OwnerChangesTests : IAsyncLifetime
 
     private async Task<(long Method, long Period, Participant Participant)> Prepare(long target, decimal next = 200)
     {
-        long method = await Store.SaveMethod(0, "روش آزمایشی", Rules(next));
-        await Store.SaveSeller(new(0, "فروشنده آزمایشی", "آزمایشی", "TEST-01", 12, SellerStatus.Active, method, new(target, 1, 100, 200)));
+        long method = await Store.SaveMethod(0, "Method آزمایشی", Rules(next));
+        await Store.SaveSeller(new(0, "Seller آزمایشی", "آزمایشی", "TEST-01", 12, SellerStatus.Active, method, new(target, 1, 100, 200)));
         var day = new DateOnly(2026, 12, 6);
-        var (year, month) = PersianDates.YearMonth(day);
+        var (year, month) = EnglishDates.YearMonth(day);
         long period = await Store.SavePeriod(new(0, year, month, "آزمایش", day, day.AddDays(2), ""));
         await Store.AddParticipants(period);
         return (method, period, (await Store.Participants(period)).Single());

@@ -100,8 +100,8 @@ internal static partial class Program
             var componentStandards = new IReadOnlyList<ComponentStandard>?[4];
             for (int i = 0; i < 4; i++)
             {
-                MethodRules rules = new([new("پایه", 70 + i, 50 + i, 20), new("استاندارد", 100, 100, 30), new("برتر", 120 + i, 145 + i, 45)],
-                    [new("استاندارد", 2, 100), new("برتر", 4 + i, 250)], [new("استاندارد", 1, 100), new("برتر", 3 + i, 140)]);
+                MethodRules rules = new([new("پایه", 70 + i, 50 + i, 20), new("Standard Tier", 100, 100, 30), new("برتر", 120 + i, 145 + i, 45)],
+                    [new("Standard Tier", 2, 100), new("برتر", 4 + i, 250)], [new("Standard Tier", 1, 100), new("برتر", 3 + i, 140)]);
                 if (dynamic)
                 {
                     var sales = MethodComponent.Create(ComponentType.PeriodCommission) with { Commission = rules.Commission };
@@ -113,10 +113,10 @@ internal static partial class Program
                     componentStandards[i] = [new(sales.Id, 1_000_000_000, 1 + i / 10m), new(retail.Id, Reward: 1_000_003),
                         new(wholesale.Id, Reward: 800_006)];
                 }
-                methods[i] = await store.SaveMethod(0, $"روش آزمایشی {i + 1}", rules);
+                methods[i] = await store.SaveMethod(0, $"Method آزمایشی {i + 1}", rules);
             }
             for (int i = 0; i < count; i++)
-                await store.SaveSeller(new(0, $"فروشنده آزمایشی {i + 1:000}", "آزمایشی", $"SIM-{i + 1:000}", 50 + i,
+                await store.SaveSeller(new(0, $"Seller آزمایشی {i + 1:000}", "آزمایشی", $"SIM-{i + 1:000}", 50 + i,
                     SellerStatus.Active, methods[i % 4], new(1_000_000_000 + i * 10000L, 1 + (i % 4) / 10m, 1_000_003, 800_006))
                     { ComponentDefaults = componentStandards[i % 4] });
 
@@ -129,7 +129,7 @@ internal static partial class Program
             }
             async Task<long> AddPeriod(DateOnly date, string cycle)
             {
-                var (year, month) = PersianDates.YearMonth(date);
+                var (year, month) = EnglishDates.YearMonth(date);
                 long id = await store.SavePeriod(new(0, year, month, $"طرح آزمایشی {year}/{month} {cycle}", date, date.AddDays(7), ""));
                 await store.AddParticipants(id);
                 return id;

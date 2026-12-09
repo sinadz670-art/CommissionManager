@@ -14,7 +14,7 @@ public sealed class SellerWorkbook
     }
 
     public string DefaultName(PeriodReport report) =>
-        FileName($"پورسانت مسئول فروش - {report.Period.Year:0000}-{report.Period.Month:00} - {report.Period.Campaign} - v{report.Period.Revision}");
+        FileName($"Supervisor commission - {report.Period.Year:0000}-{report.Period.Month:00} - {report.Period.Campaign} - v{report.Period.Revision}");
 
     private static string FileName(string raw)
     {
@@ -24,12 +24,12 @@ public sealed class SellerWorkbook
     }
 
     public void Save(SellerReport report, string output) =>
-        Write(output, "گزارش عملکرد فروشنده", "گزارش فروشنده", $"گزارش عملکرد {report.Seller.Name}", report.Period,
-            report.Policy.CurrencyLabel, ReportLayout.Seller(report));
+        Write(output, "Seller performance report", "Seller report", $"Performance report for {report.Seller.Name}", report.Period,
+            report.Period.Currency.Code, ReportLayout.Seller(report));
 
     public void Save(PeriodReport report, string output) =>
-        Write(output, "پورسانت مسئول فروش", "پورسانت مسئول فروش", "گزارش پورسانت مسئول فروش", report.Period,
-            "ریال", [ReportLayout.Supervisor(report)]);
+        Write(output, "Supervisor commission", "Supervisor commission", "Supervisor commission report", report.Period,
+            report.Period.Currency.Code, [ReportLayout.Supervisor(report)]);
 
     private static void Write(string output, string title, string sheetName, string headline, PeriodDetails period,
         string currency, IReadOnlyList<ReportSection> sections)
@@ -43,10 +43,10 @@ public sealed class SellerWorkbook
             workbook.Properties.Title = title;
             workbook.Properties.Subject = period.Campaign;
             var sheet = workbook.Worksheets.Add(sheetName);
-            sheet.RightToLeft = true;
-            sheet.Style.Font.SetFontName("Vazirmatn").Font.SetFontSize(11);
+            sheet.RightToLeft = false;
+            sheet.Style.Font.SetFontName("Segoe UI").Font.SetFontSize(11);
             sheet.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
-            sheet.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+            sheet.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
             sheet.ShowGridLines = false;
             int width = Math.Max(4, sections.SelectMany(x => x.Rows).Max(x => x.Count));
             sheet.Column(1).Width = 32;
@@ -57,9 +57,9 @@ public sealed class SellerWorkbook
             sheet.PageSetup.PagesTall = 0;
             sheet.PageSetup.SetRowsToRepeatAtTop(1, 2);
             sheet.PageSetup.SetColumnsToRepeatAtLeft(1, 1);
-            string status = period.Status == PeriodStatus.Draft ? "پیش‌نویس" : "نهایی";
+            string status = period.Status == PeriodStatus.Draft ? "Draft" : "Finalized";
             Banner(sheet, 1, width, $"{headline} · {status}", "#173956", 17, 35);
-            Banner(sheet, 2, width, $"{PersianDates.Period(period)}  |  {PersianDates.Date(period.Start)} تا {PersianDates.Date(period.End)}  |  نسخه {PersianDates.Number(period.Revision)}  |  واحد پرداخت {currency}", "#285472", 11, 26);
+            Banner(sheet, 2, width, $"{EnglishDates.Period(period)}  |  {EnglishDates.Date(period.Start)} to {EnglishDates.Date(period.End)}  |  Version {EnglishDates.Number(period.Revision)}  |  Currency {currency}", "#285472", 11, 26);
 
             int row = 4;
             bool containsExactText = false;
@@ -89,7 +89,7 @@ public sealed class SellerWorkbook
                 row++;
             }
             if (containsExactText)
-                Banner(sheet, row++, width, "مقادیر خارج از دقت عددی اکسل به صورت متن دقیق ثبت شده‌اند.", "#FFF2CE", 11, 24, false);
+                Banner(sheet, row++, width, "Amounts beyond Excel's numeric precision are stored as exact text.", "#FFF2CE", 11, 24, false);
             sheet.PageSetup.PrintAreas.Add(1, 1, row - 1, width);
             workbook.SaveAs(temporary);
             File.Move(temporary, path, overwrite: true);
@@ -115,7 +115,10 @@ public sealed class SellerWorkbook
         }
 
         cell.Value = excel;
-        cell.Style.NumberFormat.Format = input.Format == CellFormat.Percentage ? "0.############%" : "#,##0.############";
+        cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+        cell.Style.NumberFormat.Format = input.Currency is { } currency
+            ? $"\"{currency.Code} \"#,##0" + (currency.Decimals == 0 ? "" : "." + new string('0', currency.Decimals))
+            : input.Format == CellFormat.Percentage ? "0.############%" : "#,##0.############";
         return false;
     }
 

@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -176,9 +176,9 @@ namespace CommissionManager.Infrastructure.Migrations
 
             migrationBuilder.Sql("""
                 INSERT INTO MethodComponents(VersionId, ComponentId, Type, DisplayName, Position)
-                SELECT Id, MethodId || ':0', 0, 'پورسانت دوره', 0 FROM CommissionMethodVersions UNION ALL
-                SELECT Id, MethodId || ':1', 1, 'پاداش جذب و فعال‌سازی خرده‌فروش', 1 FROM CommissionMethodVersions UNION ALL
-                SELECT Id, MethodId || ':2', 2, 'پاداش جذب و فعال‌سازی عمده‌فروش', 2 FROM CommissionMethodVersions;
+                SELECT Id, MethodId || ':0', 0, 'Sales Commission', 0 FROM CommissionMethodVersions UNION ALL
+                SELECT Id, MethodId || ':1', 1, 'Retail Recruitment Reward', 1 FROM CommissionMethodVersions UNION ALL
+                SELECT Id, MethodId || ':2', 2, 'Wholesale Recruitment Reward', 2 FROM CommissionMethodVersions;
 
                 INSERT INTO ComponentLevels(VersionId, ComponentId, Position, Name, Threshold, Value, Supervisor)
                 SELECT l.VersionId, v.MethodId || ':0', l.Position, l.Name, l.SalesMultiplier, l.CommissionMultiplier, l.SupervisorMultiplier

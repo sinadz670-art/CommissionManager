@@ -6,4 +6,4 @@ The application includes unmodified Windows SDK redistributable components for u
 
 Certain components of the Windows .NET runtime also use the Microsoft .NET Library License. Read `ThirdPartyNotices/Upstream/Microsoft-DotNet-Library.txt` before using those components.
 
-For portable use, extract this package to a local folder. Copy `security.example.json` to `security.json` and set your own password before opening Base Settings. The application stores business data separately in the current Windows user's local application data.
+For portable use, extract the archive and run CommissionManager.App.exe. On first launch choose a currency and create your Base Settings password. The International Edition uses %LocalAppData%\CommissionManager-English for business data and settings.

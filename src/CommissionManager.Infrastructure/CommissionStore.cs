@@ -38,22 +38,22 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
             .Select(g => new { MethodId = g.Key, Number = g.Max(v => v.Number) })
             .Join(db.CommissionMethodVersions, g => new { g.MethodId, g.Number }, v => new { v.MethodId, v.Number },
                 (g, v) => new { v.MethodId, v.Id, v.Number }).ToDictionaryAsync(x => x.MethodId);
-        return methods.Select(x => new MethodOption(x.Id, x.Name, x.Archived, latest[x.Id].Id, latest[x.Id].Number)).ToArray();
+        return methods.Select(x => new MethodOption(x.Id, x.Name, x.Archived, latest[x.Id].Id, latest[x.Id].Number) { Currency = Currency(x.CurrencyJson) }).ToArray();
     });
 
     public Task<MethodDetails> Method(long id) => Read(async db =>
     {
         var method = await FindMethod(db, id);
         var version = await VersionWithRules(db).Where(x => x.MethodId == id).OrderByDescending(x => x.Number).FirstAsync();
-        return new MethodDetails(new MethodOption(id, method.Name, method.Archived, version.Id, version.Number),
+        return new MethodDetails(new MethodOption(id, method.Name, method.Archived, version.Id, version.Number) { Currency = Currency(method.CurrencyJson) },
             Rules(version) with { Components = Components(version) });
     });
 
-    public Task<long> SaveMethod(long id, string name, MethodRules rules, long expectedVersion = 0) => Write(async db =>
+    public Task<long> SaveMethod(long id, string name, MethodRules rules, long expectedVersion = 0, CurrencyDefinition? currency = null) => Write(async db =>
     {
         name = name.Trim();
         if (name.Length is < 1 or > 120)
-            throw new BusinessException("نام روش پورسانت را وارد کنید.");
+            throw new BusinessException("Enter a commission method name.");
         bool dynamic = rules.Components is not null;
         if (dynamic)
         {
@@ -65,7 +65,7 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
                 where ids.Contains(component.ComponentId)
                 select new { component.ComponentId, component.Type, version.MethodId }).Distinct().ToArrayAsync();
             if (known.Any(x => x.MethodId != id || rules.Components!.Single(c => c.Id == x.ComponentId).Type != x.Type))
-                throw new BusinessException("شناسه و نوع مؤلفه را نمی‌توان به روش یا نوع دیگری منتقل کرد.");
+                throw new BusinessException("A component identifier cannot change method or calculation type.");
         }
         else
         {
@@ -76,22 +76,24 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
         }
         string key = SellerValidator.Key(name);
         if (await db.CommissionMethods.AnyAsync(x => x.Id != id && x.NameKey == key))
-            throw new BusinessException("این نام روش پورسانت قبلاً ثبت شده است.");
+            throw new BusinessException("A commission method already has this name.");
 
         int number = 1;
         MethodEntity method;
         if (id == 0)
         {
-            method = new MethodEntity();
+            method = new MethodEntity { CurrencyJson = EncodeCurrency(currency ?? CurrencyDefinition.Legacy) };
             db.CommissionMethods.Add(method);
         }
         else
         {
             method = await FindMethod(db, id);
-            if (method.Archived) throw new BusinessException("روش بایگانی‌شده قابل ویرایش نیست.");
+            if (currency is not null && currency != Currency(method.CurrencyJson))
+                throw new BusinessException("A saved method has a fixed currency. Create a separate method for another currency.");
+            if (method.Archived) throw new BusinessException("An archived method cannot be edited.");
             var latest = await db.CommissionMethodVersions.Where(x => x.MethodId == id).OrderByDescending(x => x.Number).FirstAsync();
             if (expectedVersion != latest.Id)
-                throw new BusinessException("نسخه روش تغییر کرده است. روش را دوباره باز کنید.");
+                throw new BusinessException("The method version changed. Reopen the method and try again.");
             number = checked(latest.Number + 1);
         }
         method.Name = name;
@@ -109,7 +111,7 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
             }).ToList(),
             Rewards = ToRewards(rules.Retail, RewardKind.Retail).Concat(ToRewards(rules.Wholesale, RewardKind.Wholesale)).ToList()
         });
-        Audit(db, "ثبت نسخه روش", $"روش {method.Id}", $"{name} | {number}");
+        Audit(db, "Saved method version", $"Method {method.Id}", $"{name} | {number}");
         return method.Id;
     });
 
@@ -118,7 +120,7 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
         var method = await FindMethod(db, id);
         if (method.Archived) return;
         method.Archived = true;
-        Audit(db, "بایگانی روش", $"روش {id}", method.Name);
+        Audit(db, "Archive method", $"Method {id}", method.Name);
     });
 
     public Task DeleteMethod(long id) => Write(async db =>
@@ -126,9 +128,9 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
         var method = await FindMethod(db, id);
         if (await db.SellerSettings.AnyAsync(x => x.MethodId == id) ||
             await db.SellerPerformances.AnyAsync(x => x.Version.MethodId == id))
-            throw new BusinessException("این روش سابقه استفاده دارد و فقط قابل بایگانی است.");
+            throw new BusinessException("This method has been used. Archive it to keep its history.");
         db.CommissionMethods.Remove(method);
-        Audit(db, "حذف روش استفاده‌نشده", $"روش {id}", method.Name);
+        Audit(db, "Delete unused method", $"Method {id}", method.Name);
     });
 
     public Task<IReadOnlyList<SellerDetails>> Sellers() => Read<IReadOnlyList<SellerDetails>>(async db =>
@@ -141,17 +143,17 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
         Validation.Require(new StandardValuesValidator(), seller.Standard);
         string key = SellerValidator.Key(seller.Code);
         if (await db.Sellers.AnyAsync(x => x.Id != seller.Id && x.CodeKey == key))
-            throw new BusinessException("کد فروشنده تکراری است.");
+            throw new BusinessException("That seller code is already in use.");
         var method = await FindMethod(db, seller.MethodId);
 
         var row = seller.Id == 0 ? new SellerEntity { Settings = new SettingsEntity() } :
             await db.Sellers.Include(x => x.Settings).ThenInclude(x => x.ComponentDefaults).SingleOrDefaultAsync(x => x.Id == seller.Id)
-            ?? throw new BusinessException("فروشنده پیدا نشد.");
+            ?? throw new BusinessException("The seller was not found.");
         if (method.Archived && row.Settings.MethodId != method.Id)
-            throw new BusinessException("روش بایگانی‌شده برای انتساب جدید قابل استفاده نیست.");
+            throw new BusinessException("Archived methods cannot be assigned to a new seller.");
         var version = await VersionWithRules(db).Where(x => x.MethodId == method.Id).OrderByDescending(x => x.Number).FirstAsync();
         if (version.Dynamic && seller.ComponentDefaults is null)
-            throw new BusinessException("مقادیر استاندارد مؤلفه‌های روش فعلی را وارد کنید.");
+            throw new BusinessException("Enter the standard values for the current method's components.");
         if (seller.Id != 0 && row.Settings.MethodId != method.Id)
         {
             var old = row.Settings;
@@ -181,7 +183,7 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
         {
             var required = Components(version).Where(x => x.Type != ComponentType.ProductSales).ToArray();
             if (defaults.Count != required.Length || defaults.Select(x => x.ComponentId).Distinct().Count() != required.Length)
-                throw new BusinessException("مقادیر استاندارد روش فعلی را کامل کنید.");
+                throw new BusinessException("Complete the standard values for the current method.");
             foreach (var rule in required)
             {
                 var standard = defaults.SingleOrDefault(x => x.ComponentId == rule.Id);
@@ -198,7 +200,7 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
             }
         }
         await db.SaveChangesAsync();
-        Audit(db, "ثبت فروشنده", $"فروشنده {row.Id}", $"{row.Code} | {row.Status}");
+        Audit(db, "Add seller", $"Seller {row.Id}", $"{row.Code} | {row.Status}");
         return row.Id;
     });
 
@@ -215,10 +217,16 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
     {
         period = period with { Campaign = period.Campaign.Trim(), Notes = period.Notes.Trim() };
         Validation.Require(new PeriodValidator(), period);
-        if (PersianDates.YearMonth(period.Start) != (period.Year, period.Month))
-            throw new BusinessException("سال و ماه دوره باید با تاریخ شروع یکسان باشد.");
+        if (EnglishDates.YearMonth(period.Start) != (period.Year, period.Month))
+            throw new BusinessException("The period year and month must match the start date.");
         var row = period.Id == 0 ? new PeriodEntity() : await Draft(db, period.Id);
-        if (row.Id == 0) db.SalesPeriods.Add(row);
+        if (row.Id == 0)
+        {
+            row.CurrencyJson = EncodeCurrency(period.Currency);
+            db.SalesPeriods.Add(row);
+        }
+        else if (Currency(row.CurrencyJson) != period.Currency)
+            throw new BusinessException("A saved period has a fixed currency. Create a new period to use another currency.");
         row.Year = period.Year;
         row.Month = period.Month;
         row.Campaign = period.Campaign;
@@ -226,7 +234,7 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
         row.End = period.End;
         row.Notes = period.Notes;
         await db.SaveChangesAsync();
-        Audit(db, "ثبت دوره", $"دوره {row.Id}", row.Campaign);
+        Audit(db, "Saved period", $"Period {row.Id}", row.Campaign);
         return row.Id;
     });
 
@@ -239,20 +247,26 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
 
     public Task<int> AddParticipants(long periodId, IReadOnlyCollection<long>? sellerIds = null) => Write(async db =>
     {
-        await Draft(db, periodId);
+        var period = await Draft(db, periodId);
+        var periodCurrency = Currency(period.CurrencyJson);
         var existing = await db.SellerPerformances.Where(x => x.PeriodId == periodId).Select(x => x.SellerId).ToListAsync();
         var query = db.Sellers.Include(x => x.Settings).ThenInclude(x => x.ComponentDefaults)
             .Where(s => s.Status == SellerStatus.Active && !existing.Contains(s.Id));
         if (sellerIds is not null)
             query = query.Where(s => sellerIds.Contains(s.Id));
         var candidates = await query.ToListAsync();
+        var assignedMethods = (await db.CommissionMethods.ToListAsync()).ToDictionary(x => x.Id);
+        bool Compatible(SellerEntity seller) => Currency(assignedMethods[seller.Settings.MethodId].CurrencyJson).CompatibleWith(periodCurrency);
+        if (sellerIds is not null && candidates.Any(seller => !Compatible(seller)))
+            throw new BusinessException($"This seller requires an assigned commission method and defaults in {periodCurrency.Code}.");
+        candidates = candidates.Where(Compatible).ToList();
         var methodIds = candidates.Select(s => s.Settings.MethodId).Distinct().ToArray();
         var latest = await db.CommissionMethodVersions.Where(v => methodIds.Contains(v.MethodId) &&
             db.CommissionMethods.Any(m => m.Id == v.MethodId && !m.Archived))
             .GroupBy(v => v.MethodId).Select(g => g.OrderByDescending(v => v.Number).First().Id).ToArrayAsync();
         var versions = await VersionWithRules(db).Where(v => latest.Contains(v.Id)).ToDictionaryAsync(v => v.MethodId);
         if (candidates.Any(s => !versions.ContainsKey(s.Settings.MethodId)))
-            throw new BusinessException("روش پورسانت یکی از فروشندگان بایگانی شده است. ابتدا روش جایگزین را در تنظیمات فردی ثبت کنید.");
+            throw new BusinessException("A seller's commission method is archived. Choose an active method in Seller Settings.");
         foreach (var seller in candidates)
         {
             var defaults = seller.Settings;
@@ -266,7 +280,7 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
             });
         }
         if (candidates.Count > 0)
-            Audit(db, "افزودن فروشندگان دوره", $"دوره {periodId}", string.Join(", ", candidates.Select(x => x.Code)));
+            Audit(db, "Added sellers to period", $"Period {periodId}", string.Join(", ", candidates.Select(x => x.Code)));
         return candidates.Count;
     });
 
@@ -275,27 +289,27 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
         await Draft(db, periodId);
         Validation.Require(new PerformanceValidator(), input);
         var row = await db.SellerPerformances.Include(x => x.Version).SingleOrDefaultAsync(x => x.Id == participantId && x.PeriodId == periodId)
-            ?? throw new BusinessException("عملکرد فروشنده پیدا نشد.");
-        if (row.Version.Dynamic) throw new BusinessException("عملکرد را با مؤلفه‌های روش دوره ذخیره کنید.");
+            ?? throw new BusinessException("The seller performance record was not found.");
+        if (row.Version.Dynamic) throw new BusinessException("Use the assigned components to save period performance.");
         row.Sales = input.Sales;
         row.PeriodCustomers = input.Customers;
         row.Invoices = input.Invoices;
         row.RetailCount = input.RetailCount;
         row.WholesaleCount = input.WholesaleCount;
-        Audit(db, "ثبت عملکرد", $"دوره {row.PeriodId}", row.Code);
+        Audit(db, "Saved performance", $"Period {row.PeriodId}", row.Code);
     });
 
     public Task RemoveParticipant(long periodId, long participantId) => Write(async db =>
     {
         await Draft(db, periodId);
         var row = await db.SellerPerformances.SingleOrDefaultAsync(x => x.PeriodId == periodId && x.Id == participantId)
-            ?? throw new BusinessException("عملکرد فروشنده پیدا نشد.");
+            ?? throw new BusinessException("The seller performance record was not found.");
         db.SellerPerformances.Remove(row);
-        Audit(db, "حذف مشارکت پیش‌نویس", $"دوره {periodId}", row.Code);
+        Audit(db, "Removed seller from draft", $"Period {periodId}", row.Code);
     });
 
-    private static Task<MethodEntity> FindMethod(CommissionDb db, long id) => Find(db.CommissionMethods, id, "روش پورسانت پیدا نشد.");
-    private static Task<PeriodEntity> FindPeriod(CommissionDb db, long id) => Find(db.SalesPeriods, id, "دوره پیدا نشد.");
+    private static Task<MethodEntity> FindMethod(CommissionDb db, long id) => Find(db.CommissionMethods, id, "The commission method was not found.");
+    private static Task<PeriodEntity> FindPeriod(CommissionDb db, long id) => Find(db.SalesPeriods, id, "The period was not found.");
 
     private static async Task<T> Find<T>(DbSet<T> set, long id, string message) where T : class =>
         await set.FindAsync(id) ?? throw new BusinessException(message);
@@ -303,7 +317,7 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
     private static async Task<PeriodEntity> Draft(CommissionDb db, long id)
     {
         var period = await FindPeriod(db, id);
-        if (period.Status != PeriodStatus.Draft) throw new BusinessException("این دوره نهایی و قفل شده است.");
+        if (period.Status != PeriodStatus.Draft) throw new BusinessException("This period is finalized and locked.");
         return period;
     }
 
@@ -332,7 +346,22 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
     };
 
     private static PeriodDetails ToPeriod(PeriodEntity x) => new(x.Id, x.Year, x.Month, x.Campaign, x.Start, x.End, x.Notes,
-        x.Status, x.Revision, x.PreviousPeriodId, x.FinalizedAt);
+        x.Status, x.Revision, x.PreviousPeriodId, x.FinalizedAt) { Currency = Currency(x.CurrencyJson) };
+
+    private static CurrencyDefinition Currency(string? json)
+    {
+        if (json is null) return CurrencyDefinition.Legacy;
+        var value = JsonSerializer.Deserialize<CurrencyDefinition>(json)
+            ?? throw new InvalidDataException("The recorded currency definition is invalid.");
+        value.Validate();
+        return value;
+    }
+
+    private static string EncodeCurrency(CurrencyDefinition currency)
+    {
+        currency.Validate();
+        return JsonSerializer.Serialize(currency);
+    }
 
     private static Participant ToParticipant(PerformanceEntity x) => new(x.Id, x.PeriodId, x.SellerId, x.Name, x.Alias, x.Code, x.Customers,
         x.MethodVersionId, x.Version.Name, x.Version.Number, new StandardValues(x.SalesTarget, FinancialLimits.DecodeRate(x.Rate),

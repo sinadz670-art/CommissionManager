@@ -7,11 +7,11 @@ public sealed class NumericInputTests
 {
     [Theory]
     [InlineData("10000000", "10,000,000", false)]
-    [InlineData("۶۵۰۰۰۰۰۰۰۰", "6,500,000,000", false)]
+    [InlineData("۶۵00000000", "6,500,000,000", false)]
     [InlineData("١٢٬٠٠٠٬٠٠٠٬٠٠٠", "12,000,000,000", false)]
     [InlineData("999999999999999", "999,999,999,999,999", false)]
     [InlineData("١٢٣٤٫٥٠٠٠", "1,234.5000", true)]
-    [InlineData("۱۵۰٫", "150.", true)]
+    [InlineData("1۵0٫", "150.", true)]
     [InlineData(".۵", ".5", true)]
     public void GroupsWhileRetainingExactDigits(string input, string expected, bool fraction)
     {

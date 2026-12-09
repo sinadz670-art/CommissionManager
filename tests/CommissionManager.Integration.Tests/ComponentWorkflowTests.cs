@@ -25,18 +25,18 @@ public sealed class ComponentWorkflowTests : IAsyncLifetime
     [Fact]
     public async Task IndependentComponentsFinalizeRoundAndExportWithoutSupervisorDisclosure()
     {
-        var first = Sale("پورسانت اصلی", 120, 30);
-        var second = Sale("پورسانت جانبی", 100, 100);
+        var first = Sale("Commission اصلی", 120, 30);
+        var second = Sale("Commission جانبی", 100, 100);
         var retail = MethodComponent.Create(ComponentType.RetailRecruitmentReward, "جذب ویژه") with
-            { Recruitment = [new("استاندارد", 2, 100), new("بالاتر", 4, 250)] };
+            { Recruitment = [new("Standard Tier", 2, 100), new("Move upتر", 4, 250)] };
         var productA = Product("محصول الف", 5_000_000);
         var productB = Product("محصول ب", 8_000_000);
         var productC = Product("محصول ج", 3_000_000);
         var rules = new[] { first, retail, productA, productB, productC, second };
-        long method = await Store.SaveMethod(0, "روش مستقل", MethodRules.Configured(rules));
+        long method = await Store.SaveMethod(0, "Method مستقل", MethodRules.Configured(rules));
         var standards = new[] { new ComponentStandard(first.Id, 100, 1), new(second.Id, 100, 1), new(retail.Id, Reward: 101) };
         long sellerId = await AddSeller(method, standards);
-        long period = await NewPeriod("دوره مستقل");
+        long period = await NewPeriod("Period مستقل");
         Assert.Equal(1, await Store.AddParticipants(period));
         var person = Assert.Single(await Store.Participants(period));
         var performance = new ComponentInput[]
@@ -48,7 +48,7 @@ public sealed class ComponentWorkflowTests : IAsyncLifetime
         await Assert.ThrowsAsync<BusinessException>(() => Store.SaveComponentPerformance(period, person.Id, 7, 3,
             [.. performance.Skip(1), new("foreign-component", 1)]));
         await Store.SaveComponentPerformance(period, person.Id, 7, 3, performance);
-        await Store.RenamePeriodComponent(period, productA.Id, "محصول الف ـ نام دوره");
+        await Store.RenamePeriodComponent(period, productA.Id, "محصول الف ـ نام Period");
         await RejectSql("UPDATE PerformanceComponents SET Target = 987 WHERE Target IS NOT NULL");
         await RejectSql("UPDATE MethodComponents SET DisplayName = 'edited'");
         await Store.FinalizePeriod(period);
@@ -69,13 +69,13 @@ public sealed class ComponentWorkflowTests : IAsyncLifetime
         Assert.Equal(6L, (long)(await Sql("SELECT count(*) FROM ComponentPayables WHERE typeof(Amount) = 'integer'"))!);
 
         var layout = ReportLayout.Seller(seller);
-        Assert.Equal("محصول الف ـ نام دوره (ریال)", layout[3].Title);
+        Assert.Equal("محصول الف ـ نام Period (IRR)", layout[3].Title);
         Assert.DoesNotContain(layout, x => x.Title.Contains("عمده", StringComparison.Ordinal));
-        var limits = layout[3].Rows.Single(x => x[0].Text == "حداکثر تعداد فروش (شامل)");
+        var limits = layout[3].Rows.Single(x => x[0].Text == "Maximum units sold (inclusive)");
         Assert.Equal(4, limits[1].Value);
         Assert.Equal(9, limits[2].Value);
         Assert.True(limits[2].Achieved);
-        Assert.Equal("بدون سقف", limits[3].Text);
+        Assert.Equal("No upper limit", limits[3].Text);
         var exporter = new SellerWorkbook();
         string sellerFile = Path.Combine(location.Root, "seller.xlsx");
         string supervisorFile = Path.Combine(location.Root, "supervisor.xlsx");
@@ -84,18 +84,18 @@ public sealed class ComponentWorkflowTests : IAsyncLifetime
         using (var workbook = new XLWorkbook(sellerFile))
         {
             var sheet = workbook.Worksheet(1);
-            Assert.True(sheet.RightToLeft);
-            Assert.Equal(seller.Calculation.Benefits, sheet.CellsUsed().Single(c => c.GetString() == "جمع مزایای فروشنده").CellRight().GetValue<decimal>());
-            Assert.DoesNotContain(sheet.CellsUsed(), c => c.GetString().Contains("مسئول فروش", StringComparison.Ordinal));
+            Assert.False(sheet.RightToLeft);
+            Assert.Equal(seller.Calculation.Benefits, sheet.CellsUsed().Single(c => c.GetString() == "Total seller benefits").CellRight().GetValue<decimal>());
+            Assert.DoesNotContain(sheet.CellsUsed(), c => c.GetString().Contains("Supervisor", StringComparison.Ordinal));
             Assert.Equal(XLPaperSize.A4Paper, sheet.PageSetup.PaperSize);
         }
         using (var workbook = new XLWorkbook(supervisorFile))
         {
             var sheet = workbook.Worksheet(1);
-            Assert.True(sheet.RightToLeft);
-            Assert.Equal("پورسانت جانبی", sheet.Cell(7, 3).GetString());
+            Assert.False(sheet.RightToLeft);
+            Assert.Equal("Commission جانبی", sheet.Cell(7, 3).GetString());
             Assert.Equal(0.01m, sheet.Cell(7, 7).GetValue<decimal>());
-            Assert.Equal(3_002m, sheet.CellsUsed().Single(c => c.GetString() == "جمع پورسانت مسئول فروش").CellRight(8).GetValue<decimal>());
+            Assert.Equal(3_002m, sheet.CellsUsed().Single(c => c.GetString() == "Total supervisor commission").CellRight(8).GetValue<decimal>());
             Assert.DoesNotContain(sheet.CellsUsed(), c => c.GetString().Contains("محصول", StringComparison.Ordinal));
         }
         string json = (string)(await Sql("SELECT ReportJson FROM CalculationSnapshots"))!;
@@ -104,14 +104,14 @@ public sealed class ComponentWorkflowTests : IAsyncLifetime
         await Assert.ThrowsAsync<BusinessException>(() => Store.SaveComponentPerformance(period, person.Id, 1, 1, performance));
         await RejectSql("UPDATE PerformanceComponents SET Quantity = 1");
         await RejectSql("DELETE FROM ComponentPayables");
-        await Store.SaveMethod(method, "روش تغییر یافته", MethodRules.Configured([second, first, productB]), person.MethodVersionId);
+        await Store.SaveMethod(method, "Method تغییر یافته", MethodRules.Configured([second, first, productB]), person.MethodVersionId);
         var originalSeller = Assert.Single(await Store.Sellers());
         await Store.SaveSeller(originalSeller with { ComponentDefaults = [new(first.Id, 1_500, 2), new(second.Id, 2_000, 3)] });
-        long revised = await Store.RevisePeriod(period, "آزمایش نسخه");
+        long revised = await Store.RevisePeriod(period, "آزمایش Version");
         var revisedPerson = Assert.Single(await Store.Participants(revised));
         var assigned = await Store.ParticipationComponents(revised, revisedPerson.Id);
         Assert.Equal(100, assigned[0].Standard!.SalesTarget);
-        Assert.Equal("محصول الف ـ نام دوره", assigned[2].Rule.DisplayName);
+        Assert.Equal("محصول الف ـ نام Period", assigned[2].Rule.DisplayName);
         Assert.Equal(5, assigned[2].Actual.Quantity);
         Assert.Equal(person.MethodVersionId, revisedPerson.MethodVersionId);
         await Store.SaveComponentPerformance(revised, revisedPerson.Id, 7, 3, performance.Select(x =>
@@ -125,17 +125,17 @@ public sealed class ComponentWorkflowTests : IAsyncLifetime
     [Fact]
     public async Task Version112UpgradePreservesExactLegacySnapshotAndTranslatesAllVersions()
     {
-        var legacy = new MethodRules([new("استاندارد", 100, 100, 30)],
-            [new("استاندارد", 2, 100)], [new("استاندارد", 3, 100)]);
-        long method = await Store.SaveMethod(0, "روش قدیمی", legacy);
+        var legacy = new MethodRules([new("Standard Tier", 100, 100, 30)],
+            [new("Standard Tier", 2, 100)], [new("Standard Tier", 3, 100)]);
+        long method = await Store.SaveMethod(0, "Method قدیمی", legacy);
         await AddSeller(method);
-        long final = await NewPeriod("نهایی قدیمی");
+        long final = await NewPeriod("Finalized قدیمی");
         await Store.AddParticipants(final);
         var old = Assert.Single(await Store.Participants(final));
         await Store.SavePerformance(final, old.Id, new(1_000_000, 1, 1, 2, 3));
         await Store.FinalizePeriod(final);
-        await Store.SaveMethod(method, "روش قدیمی", legacy with { Retail = [new("استاندارد", 4, 100)] }, old.MethodVersionId);
-        long draft = await NewPeriod("پیش‌نویس قدیمی");
+        await Store.SaveMethod(method, "Method قدیمی", legacy with { Retail = [new("Standard Tier", 4, 100)] }, old.MethodVersionId);
+        long draft = await NewPeriod("Draft قدیمی");
         await Store.AddParticipants(draft);
         var draftPerson = Assert.Single(await Store.Participants(draft));
         await Store.SavePerformance(draft, draftPerson.Id, new(1_234_567, 2, 1, 4, 3));
@@ -169,9 +169,9 @@ public sealed class ComponentWorkflowTests : IAsyncLifetime
         var product = Product("کالای بزرگ", FinancialLimits.MaxInput);
         foreach (var components in new IReadOnlyList<MethodComponent>[] { [product], [] })
         {
-            var method = await Store.SaveMethod(0, $"روش {components.Count}", MethodRules.Configured(components));
+            var method = await Store.SaveMethod(0, $"Method {components.Count}", MethodRules.Configured(components));
             var id = await AddSeller(method, [], "ONLY-" + components.Count);
-            var period = await NewPeriod($"دوره {components.Count}");
+            var period = await NewPeriod($"Period {components.Count}");
             await Store.AddParticipants(period, [id]);
             var person = Assert.Single(await Store.Participants(period));
             var assigned = await Store.ParticipationComponents(period, person.Id);
@@ -189,18 +189,18 @@ public sealed class ComponentWorkflowTests : IAsyncLifetime
 
     private static MethodComponent Sale(string name, decimal multiplier, decimal supervisor) =>
         MethodComponent.Create(ComponentType.PeriodCommission, name) with
-        { Commission = [new("استاندارد", 100, 100, supervisor), new("بالاتر", 150, multiplier, supervisor)] };
+        { Commission = [new("Standard Tier", 100, 100, supervisor), new("Move upتر", 150, multiplier, supervisor)] };
 
     private static MethodComponent Product(string name, long reward) => MethodComponent.Create(ComponentType.ProductSales, name) with
-        { Products = [new("پایه", 1, 100), new("بالاتر", 5, reward), new("برتر", 10, reward + (reward == FinancialLimits.MaxInput ? 0 : 1))] };
+        { Products = [new("پایه", 1, 100), new("Move upتر", 5, reward), new("برتر", 10, reward + (reward == FinancialLimits.MaxInput ? 0 : 1))] };
 
     private Task<long> AddSeller(long method, IReadOnlyList<ComponentStandard>? defaults = null, string code = "SYNTHETIC") =>
-        Store.SaveSeller(new(0, "فروشنده آزمایشی", "", code, 10, SellerStatus.Active, method, new(100, 1, 101, 201))
+        Store.SaveSeller(new(0, "Seller آزمایشی", "", code, 10, SellerStatus.Active, method, new(100, 1, 101, 201))
         { ComponentDefaults = defaults });
 
     private Task<long> NewPeriod(string name)
     {
-        var (year, month) = PersianDates.YearMonth(Day);
+        var (year, month) = EnglishDates.YearMonth(Day);
         return Store.SavePeriod(new(0, year, month, name, Day, Day, ""));
     }
 

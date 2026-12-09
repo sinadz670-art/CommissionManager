@@ -12,7 +12,7 @@ public partial class MainWindow
     {
         var dialog = new Window
         {
-            Owner = this, Title = "دسترسی به تنظیمات پایه", FlowDirection = FlowDirection.RightToLeft,
+            Owner = this, Title = "Unlock Base Settings", FlowDirection = FlowDirection.LeftToRight,
             WindowStartupLocation = WindowStartupLocation.CenterOwner, ResizeMode = ResizeMode.NoResize,
             SizeToContent = SizeToContent.Height, Width = 380, ShowInTaskbar = false,
             FontFamily = FontFamily
@@ -20,17 +20,17 @@ public partial class MainWindow
         dialog.SetResourceReference(BackgroundProperty, "ApplicationBackgroundBrush");
         dialog.SetResourceReference(ForegroundProperty, "TextFillColorPrimaryBrush");
         var content = new StackPanel { Margin = new Thickness(20) };
-        content.Children.Add(Text("رمز عبور تنظیمات پایه", 16, true));
+        content.Children.Add(Text("Base Settings password", 16, true));
         var password = new PasswordBox { Margin = new Thickness(0, 10, 0, 8), MinHeight = 36, Padding = new Thickness(8) };
-        AutomationProperties.SetName(password, "رمز عبور تنظیمات پایه");
+        AutomationProperties.SetName(password, "Base Settings password");
         content.Children.Add(password);
         var error = Text("", 13);
         error.SetResourceReference(TextBlock.ForegroundProperty, "SystemFillColorCriticalBrush");
         AutomationProperties.SetLiveSetting(error, AutomationLiveSetting.Assertive);
         content.Children.Add(error);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
-        var submit = new Wpf.Ui.Controls.Button { Content = "ورود", IsDefault = true, Appearance = Wpf.Ui.Controls.ControlAppearance.Primary, Margin = new Thickness(0, 0, 8, 0) };
-        var cancel = new Wpf.Ui.Controls.Button { Content = "انصراف", IsCancel = true };
+        var submit = new Wpf.Ui.Controls.Button { Content = "Unlock", IsDefault = true, Appearance = Wpf.Ui.Controls.ControlAppearance.Primary, Margin = new Thickness(0, 0, 8, 0) };
+        var cancel = new Wpf.Ui.Controls.Button { Content = "Cancel", IsCancel = true };
         void Submit()
         {
             var result = baseSettingsAccess.Check(password.Password);
@@ -39,8 +39,8 @@ public partial class MainWindow
             else
             {
                 error.Text = result == BaseSettingsAccessResult.IncorrectPassword
-                    ? "رمز عبور نادرست است."
-                    : "فایل تنظیمات رمز عبور در دسترس نیست یا معتبر نیست.";
+                    ? "The password is incorrect."
+                    : "The password configuration file is missing or invalid.";
                 password.Focus();
             }
         }

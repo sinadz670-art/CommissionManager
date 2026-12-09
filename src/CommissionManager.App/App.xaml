@@ -8,7 +8,7 @@
         <ui:ThemesDictionary Theme="Light" />
         <ui:ControlsDictionary />
       </ResourceDictionary.MergedDictionaries>
-      <FontFamily x:Key="AppFont">pack://application:,,,/Assets/#Vazirmatn</FontFamily>
+      <FontFamily x:Key="AppFont">Segoe UI</FontFamily>
     </ResourceDictionary>
   </Application.Resources>
 </Application>

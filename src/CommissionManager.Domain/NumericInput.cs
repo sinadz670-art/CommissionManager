@@ -8,7 +8,7 @@ public static partial class NumericInput
     // Parse the user's digits and separators without an intermediate floating-point value.
     public static bool TryParse(string input, out decimal value)
     {
-        string normalized = PersianDates.Latin(input).Trim();
+        string normalized = EnglishDates.Latin(input).Trim();
         value = 0;
         if (!NumberSyntax().IsMatch(normalized)) return false;
         normalized = normalized.Replace(",", "", StringComparison.Ordinal);
@@ -32,7 +32,7 @@ public static partial class NumericInput
     // Rebuild grouping without parsing, so intermediate input, trailing zeros and a decimal point survive editing.
     public static string FormatEditing(string input, bool allowFraction)
     {
-        string text = PersianDates.Latin(input).Replace(",", "", StringComparison.Ordinal);
+        string text = EnglishDates.Latin(input).Replace(",", "", StringComparison.Ordinal);
         int separator = text.IndexOf('.');
         string whole = separator < 0 ? text : text[..separator];
         string fraction = separator < 0 ? "" : text[separator..];

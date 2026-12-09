@@ -21,13 +21,13 @@ internal static partial class Program
             period = (await vm.Store.Periods()).Single().Id;
         else
         {
-            long method = await vm.Store.SaveMethod(0, "روش آزمایشی", new(
+            long method = await vm.Store.SaveMethod(0, "Method آزمایشی", new(
                 [new(FinancialLimits.Standard, 100, 100, 30)],
                 [new(FinancialLimits.Standard, 2, 100)],
                 [new(FinancialLimits.Standard, 3, 100)]));
-            await vm.Store.SaveSeller(new(0, "فروشنده آزمایشی", "", "FIXTURE", 32, SellerStatus.Active, method, assigned));
+            await vm.Store.SaveSeller(new(0, "Seller آزمایشی", "", "FIXTURE", 32, SellerStatus.Active, method, assigned));
             var start = new DateOnly(2026, 12, 7);
-            var (year, month) = PersianDates.YearMonth(start);
+            var (year, month) = EnglishDates.YearMonth(start);
             period = await vm.Store.SavePeriod(new(0, year, month, "طرح آزمایشی", start, start.AddDays(2), ""));
             await vm.Store.AddParticipants(period);
         }
@@ -36,24 +36,24 @@ internal static partial class Program
         await navigate();
         await layout();
         Descendants(window).OfType<DataGrid>().Single().SelectedIndex = 0;
-        await invoke("ویرایش عملکرد");
+        await invoke("Edit performance");
         await layout();
         double editorMs = timer.Elapsed.TotalMilliseconds;
         var fields = new[]
         {
-            Field("نسخه روش دوره"), Field("فروش استاندارد دوره (ریال)"), Field("درصد استاندارد دوره"),
-            Field("پاداش استاندارد خرده‌فروش (ریال)"), Field("پاداش استاندارد عمده‌فروش (ریال)")
+            Field("Assigned method version"), Field("Assigned sales target"), Field("Assigned commission rate"),
+            Field("Standard retail recruitment reward (Iranian Rial)"), Field("Standard wholesale recruitment reward (Iranian Rial)")
         };
         var performance = new[]
         {
-            Field("مبلغ فروش (ریال)"), Field("تعداد مشتریان دوره"), Field("تعداد فاکتور نهایی"),
-            Field("خرده‌فروش جذب یا فعال‌شده"), Field("عمده‌فروش جذب یا فعال‌شده")
+            Field("Sales amount"), Field("Number of period customers"), Field("Number of final invoices"),
+            Field("Retailers recruited or reactivated"), Field("Wholesalers recruited or reactivated")
         };
         Require(fields.All(f => f.IsReadOnly && !f.IsTabStop && f.Focusable), "Protected values must be copyable and skipped by Tab.");
         Require(performance.All(f => !f.IsReadOnly && f.IsTabStop), "All performance inputs must be keyboard editable.");
-        Require(fields[0].Text == "روش آزمایشی · نسخه ۱" && fields[1].Text == PersianDates.Number(assigned.SalesTarget)
-            && fields[2].Text == PersianDates.Number(assigned.Rate) && fields[3].Text == PersianDates.Number(assigned.RetailReward)
-            && fields[4].Text == PersianDates.Number(assigned.WholesaleReward), "Displayed assigned values differ from participation settings.");
+        Require(fields[0].Text == "Method آزمایشی · Version 1" && fields[1].Text == EnglishDates.Number(assigned.SalesTarget)
+            && fields[2].Text == EnglishDates.Number(assigned.Rate) && fields[3].Text == EnglishDates.Number(assigned.RetailReward)
+            && fields[4].Text == EnglishDates.Number(assigned.WholesaleReward), "Displayed assigned values differ from participation settings.");
         Require(!vm.Dirty, "Opening the performance editor marked it dirty.");
         fields[0].BringIntoView();
         await layout();
@@ -96,9 +96,9 @@ internal static partial class Program
         await vm.Store.SaveSeller(seller with { Standard = new(4_000_000_000, 2, 4_000_000, 5_000_000) });
         long[] values = [edited.Sales, edited.Customers, edited.Invoices, edited.RetailCount, edited.WholesaleCount];
         for (int i = 0; i < performance.Length; i++)
-            performance[i].SetCurrentValue(TextBox.TextProperty, PersianDates.Number(values[i]));
+            performance[i].SetCurrentValue(TextBox.TextProperty, EnglishDates.Number(values[i]));
         timer.Restart();
-        await invoke("ذخیره عملکرد");
+        await invoke("Save performance");
         await layout();
         double saveMs = timer.Elapsed.TotalMilliseconds;
         Require((await vm.Store.Participants(period)).Single() == original with { Input = edited }, "Saving changed the assigned settings or lost performance input.");
@@ -111,7 +111,7 @@ internal static partial class Program
         vm.Workbook.Save(report, Path.Combine(output, "assigned-period-synthetic.xlsx"));
         double exportMs = timer.Elapsed.TotalMilliseconds;
         Descendants(window).OfType<Wpf.Ui.Controls.Button>()
-            .Single(button => Equals(button.Content, "ذخیره عملکرد")).BringIntoView();
+            .Single(button => Equals(button.Content, "Save performance")).BringIntoView();
         await layout();
         string screenshots = Path.Combine(output, "screenshots");
         Directory.CreateDirectory(screenshots);

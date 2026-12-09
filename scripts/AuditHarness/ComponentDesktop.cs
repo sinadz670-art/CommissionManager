@@ -15,9 +15,9 @@ using Button = Wpf.Ui.Controls.Button;
 
 internal static partial class Program
 {
-    private const string SyntheticMethod = "روش مؤلفه‌ای آزمایشی";
-    private const string SyntheticSeller = "فروشنده مؤلفه‌ای";
-    private const string SyntheticPeriod = "دوره مؤلفه‌ای آزمایشی";
+    private const string SyntheticMethod = "Method مؤلفه‌ای آزمایشی";
+    private const string SyntheticSeller = "Seller مؤلفه‌ای";
+    private const string SyntheticPeriod = "Period مؤلفه‌ای آزمایشی";
 
     internal static async Task VerifyComponents(MainWindow window, WorkspaceViewModel vm, string output, bool reopen,
         Func<Key, Task> navigate, Func<Task> layout)
@@ -35,32 +35,32 @@ internal static partial class Program
             var period = (await vm.Store.Periods()).Single();
             var report = await vm.Store.Report(period.Id);
             Assert(report.Benefits == 16_012_253m && report.Supervisor == 3_000m, "Persisted payouts changed after restart.");
-            Assert(Labels(window).Any(x => x.Contains("عنوان دوره کالا الف")), "Persisted alias missing from the desktop report.");
+            Assert(Labels(window).Any(x => x.Contains("عنوان Period کالا الف")), "Persisted alias missing from the desktop report.");
             Snapshot("seller-report-reopened");
             File.WriteAllText(Path.Combine(output, "desktop-reopen.txt"),
                 $"Published app reopened with the same five assigned components, display override, 16,012,253 Rial seller benefits and 3,000 Rial supervisor payout. Elapsed {timer.ElapsedMilliseconds} ms.");
             return;
         }
 
-        await ShowDialog(() => navigate(Key.D2), "دسترسی به تنظیمات پایه", password =>
+        await ShowDialog(() => navigate(Key.D2), "Unlock Base Settings", password =>
         {
             var field = Visuals(password).OfType<PasswordBox>().Single();
             field.Password = "incorrect-synthetic";
-            Click(password, "ورود");
-            Assert(Labels(password).Contains("رمز عبور نادرست است."), "Incorrect password not rejected.");
+            Click(password, "Unlock");
+            Assert(Labels(password).Contains("The password is incorrect."), "Incorrect password not rejected.");
             field.Password = "synthetic-components-audit";
-            Click(password, "ورود");
+            Click(password, "Unlock");
         });
-        Assert(vm.Title == "تنظیمات پایه", "Base Settings did not unlock.");
+        Assert(vm.Title == "Base Settings", "Base Settings did not unlock.");
         await layout();
-        await ShowDialog(() => Press(window, "روش جدید"), "ایجاد روش پورسانت", dialog =>
+        await ShowDialog(() => Press(window, "Add Method"), "Create a commission method", dialog =>
         {
-            Box(dialog, "نام روش").Text = SyntheticMethod;
-            Box(dialog, "پاداش جذب و فعال‌سازی عمده‌فروش").Text = "۰";
-            Box(dialog, "فروش کالایی").Text = "۳";
+            Box(dialog, "Method name").Text = SyntheticMethod;
+            Box(dialog, "Wholesale Recruitment Reward").Text = "0";
+            Box(dialog, "Product Sales Reward").Text = "۳";
             Assert(Labels(dialog).Any(s => s.Contains("۵ مؤلفه")), "Live preview did not show five components.");
             Snapshot("new-method-dialog", dialog);
-            Click(dialog, "ایجاد روش");
+            Click(dialog, "Create method");
         });
         await layout();
         var components = Visuals(window).OfType<Expander>().Where(x => x.Content is StackPanel).ToArray();
@@ -73,21 +73,21 @@ internal static partial class Program
             var component = components[i];
             component.BringIntoView();
             await layout();
-            Box(component, "نام نمایشی مؤلفه").Text = new[] { "پورسانت اصلی", "جذب ویژه", "کالا الف", "کالا ب", "کالا ج" }[i];
+            Box(component, "Component display name").Text = new[] { "Commission اصلی", "جذب ویژه", "کالا الف", "کالا ب", "کالا ج" }[i];
             var grid = Visuals(component).OfType<DataGrid>().Single();
             if (i == 0)
             {
-                for (int n = 0; n < 20; n++) await Press(component, "افزودن سطح");
+                for (int n = 0; n < 20; n++) await Press(component, "Add Tier");
                 Assert(grid.Items.Count == 21 && grid.SelectedCells.Count == 1 && grid.SelectedIndex == -1,
                     "Repeated Add Level lost cell-only state.");
-                for (int n = 0; n < 19; n++) await Press(component, "حذف سطح");
-                await Press(window, "ذخیره نسخه روش");
+                for (int n = 0; n < 19; n++) await Press(component, "Delete tier");
+                await Press(window, "Save method version");
                 Assert(await vm.Store.Methods() is { Count: 0 } && Labels(window).Any(x => x.Contains("را کامل و اصلاح کنید.")),
                     "An incomplete row passed validation or was not explained.");
-                Edit(grid, 0, 3, "۳۰");
-                Edit(grid, 1, 0, "بالاتر");
-                Edit(grid, 1, 1, "۱۵۰");
-                Edit(grid, 1, 2, "۱۲۰٫۰");
+                Edit(grid, 0, 3, "۳0");
+                Edit(grid, 1, 0, "Move upتر");
+                Edit(grid, 1, 1, "1۵0");
+                Edit(grid, 1, 2, "1۲0٫0");
                 Edit(grid, 1, 3, "30");
                 grid.CurrentCell = new DataGridCellInfo(grid.Items[1], grid.Columns[1]);
                 window.Activate();
@@ -106,78 +106,78 @@ internal static partial class Program
             else if (i == 1)
             {
                 Edit(grid, 0, 1, "۲");
-                await Press(component, "افزودن سطح");
-                Edit(grid, 1, 0, "بالاتر");
+                await Press(component, "Add Tier");
+                Edit(grid, 1, 0, "Move upتر");
                 Edit(grid, 1, 1, "۴");
                 Edit(grid, 1, 2, "250");
             }
             else
             {
                 long payment = new[] { 5_000_000, 8_000_000, 3_000_000 }[i - 2];
-                await Press(component, "افزودن سطح");
+                await Press(component, "Add Tier");
                 Edit(grid, 0, 0, "پایه");
-                Edit(grid, 0, 1, "۱");
-                Edit(grid, 0, 2, "۱۰۰");
-                await Press(component, "افزودن سطح");
+                Edit(grid, 0, 1, "1");
+                Edit(grid, 0, 2, "100");
+                await Press(component, "Add Tier");
                 Edit(grid, 1, 0, "برتر");
                 Edit(grid, 1, 1, "۵");
                 Edit(grid, 1, 2, payment.ToString(System.Globalization.CultureInfo.InvariantCulture));
-                await Press(component, "افزودن سطح");
-                await Press(component, "حذف سطح");
+                await Press(component, "Add Tier");
+                await Press(component, "Delete tier");
             }
         }
 
-        await Press(window, "افزودن مؤلفه");
+        await Press(window, "Add component");
         await layout();
         var extra = Visuals(window).OfType<Expander>().Last(x => x.Content is StackPanel);
-        await WithNativeDialog(() => Press(extra, "حذف مؤلفه"), accept: false);
+        await WithNativeDialog(() => Press(extra, "Delete component"), accept: false);
         Assert(Visuals(window).OfType<Expander>().Count(x => x.Content is StackPanel) == 6, "Cancel removed a component.");
-        await WithNativeDialog(() => Press(extra, "حذف مؤلفه"));
-        await Press(components[4], "تکثیر مؤلفه");
+        await WithNativeDialog(() => Press(extra, "Delete component"));
+        await Press(components[4], "Duplicate component");
         await layout();
         var duplicate = Visuals(window).OfType<Expander>().Last(x => x.Content is StackPanel);
         Assert(Visuals(duplicate).OfType<DataGrid>().Single().Items.Count == 2, "Duplicate did not copy levels.");
-        await WithNativeDialog(() => Press(duplicate, "حذف مؤلفه"));
-        await Press(components[4], "انتقال مؤلفه به بالا");
-        await Press(window, "ذخیره نسخه روش");
+        await WithNativeDialog(() => Press(duplicate, "Delete component"));
+        await Press(components[4], "Move component up");
+        await Press(window, "Save method version");
         await layout();
         var method = (await vm.Store.Methods()).Single();
         var configured = (await vm.Store.Method(method.Id)).Rules.Components!;
-        Assert(configured.Select(x => x.DisplayName).SequenceEqual(new[] { "پورسانت اصلی", "جذب ویژه", "کالا الف", "کالا ج", "کالا ب" }),
+        Assert(configured.Select(x => x.DisplayName).SequenceEqual(new[] { "Commission اصلی", "جذب ویژه", "کالا الف", "کالا ج", "کالا ب" }),
             "Component rename or ordering did not persist.");
         Snapshot("base-settings-light");
         notes.Add("Password rejection/unlock; live five-component preview; 20 rapid Add Level commands; incomplete save rejection; routed WPF Tab/Shift+Tab with synthetic keyboard state; both numeric scripts; level and component delete; duplicate; reorder.");
 
         await navigate(Key.D3);
         await layout();
-        Box(window, "نام فروشنده").Text = SyntheticSeller;
-        Box(window, "کد فروشنده").Text = "COMP-DEMO-01";
-        Box(window, "مبلغ استاندارد فروش (ریال)").Text = "100";
-        Box(window, "درصد پورسانت استاندارد").Text = "۱";
-        Box(window, "پاداش استاندارد (ریال)").Text = "۱۰۱";
+        Box(window, "Seller name").Text = SyntheticSeller;
+        Box(window, "Seller code").Text = "COMP-DEMO-01";
+        Box(window, "Standard sales target").Text = "100";
+        Box(window, "Standard commission rate (%)").Text = "1";
+        Box(window, "Standard reward").Text = "101";
         Assert(!Visuals(window).OfType<TextBox>().Any(x => AutomationProperties.GetName(x).Contains("عمده")), "Seller showed an absent component.");
         Snapshot("seller-defaults-light");
-        await Press(window, "ذخیره فروشنده");
+        await Press(window, "Save seller");
         Assert((await vm.Store.Sellers()).Single().Name == SyntheticSeller, "Seller did not save.");
         await navigate(Key.D4);
         await layout();
-        Box(window, "نام طرح").Text = SyntheticPeriod;
-        await Press(window, "ذخیره دوره");
+        Box(window, "Campaign").Text = SyntheticPeriod;
+        await Press(window, "Save period");
         await layout();
-        await Press(window, "افزودن فروشنده");
+        await Press(window, "Add seller");
         await layout();
         var table = Visuals(window).OfType<DataGrid>().Single();
         table.SelectedIndex = 0;
-        await Press(window, "ویرایش عملکرد");
+        await Press(window, "Edit performance");
         await layout();
         var protectedBoxes = Visuals(window).OfType<TextBox>().Where(x => x.IsReadOnly).ToArray();
         Assert(protectedBoxes.Length == 4 && protectedBoxes.All(x => !x.IsTabStop), "Assigned calculation values are editable or in tab order.");
-        Box(window, "مبلغ فروش (ریال)").Text = "۱۰۰۰۰۰۰";
-        Assert(Box(window, "مبلغ فروش (ریال)").Text == "1,000,000", "Sales did not use live thousand separators.");
-        Box(window, "تعداد مشتریان دوره").Text = "۱۰";
-        Box(window, "تعداد فاکتور نهایی").Text = "۳";
-        Box(window, "خرده‌فروش جذب یا فعال‌شده").Text = "4";
-        var quantities = Visuals(window).OfType<TextBox>().Where(x => AutomationProperties.GetName(x) == "تعداد کالای فروخته‌شده").ToArray();
+        Box(window, "Sales amount").Text = "1000000";
+        Assert(Box(window, "Sales amount").Text == "1,000,000", "Sales did not use live thousand separators.");
+        Box(window, "Number of period customers").Text = "10";
+        Box(window, "Number of final invoices").Text = "۳";
+        Box(window, "Retailers recruited or reactivated").Text = "4";
+        var quantities = Visuals(window).OfType<TextBox>().Where(x => AutomationProperties.GetName(x) == "Units sold").ToArray();
         Assert(quantities.Length == 3, "Three distinct product inputs are missing.");
         quantities[0].Text = "۵";
         quantities[1].Text = "٩";
@@ -185,7 +185,7 @@ internal static partial class Program
         ApplicationThemeManager.Apply(ApplicationTheme.Dark);
         await layout();
         var page = Visuals(window).OfType<ScrollViewer>().Where(x => x.ScrollableHeight > 0).OrderByDescending(x => x.ScrollableHeight).First();
-        var salesBox = Box(window, "مبلغ فروش (ریال)");
+        var salesBox = Box(window, "Sales amount");
         double offsetBefore = page.VerticalOffset;
         salesBox.RaiseEvent(new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, -120) { RoutedEvent = Mouse.PreviewMouseWheelEvent });
         await layout();
@@ -193,20 +193,20 @@ internal static partial class Program
         page.ScrollToEnd();
         await layout();
         Snapshot("performance-dark");
-        await Press(window, "ذخیره عملکرد");
+        await Press(window, "Save performance");
         await layout();
-        var aliasButton = Visuals(window).OfType<Button>().Where(x => Equals(x.Content, "تغییر نام نمایشی دوره")).ElementAt(2);
+        var aliasButton = Visuals(window).OfType<Button>().Where(x => Equals(x.Content, "Change period display name")).ElementAt(2);
         using (var dialogs = new DialogDriver(window))
         {
-            dialogs.Add("دسترسی به تنظیمات پایه", dlg =>
+            dialogs.Add("Unlock Base Settings", dlg =>
             {
                 Visuals(dlg).OfType<PasswordBox>().Single().Password = "synthetic-components-audit";
-                Click(dlg, "ورود");
+                Click(dlg, "Unlock");
             });
-            dialogs.Add("نام نمایشی مؤلفه در این دوره", dlg =>
+            dialogs.Add("Component display name for this period", dlg =>
             {
-                Box(dlg, "نام نمایشی مؤلفه").Text = "عنوان دوره کالا الف";
-                Click(dlg, "ذخیره نام");
+                Box(dlg, "Component display name").Text = "عنوان Period کالا الف";
+                Click(dlg, "Save display name");
             });
             await Press(aliasButton);
             dialogs.Verify();
@@ -217,35 +217,35 @@ internal static partial class Program
         await navigate(Key.D5);
         await layout();
         Snapshot("seller-report-dark");
-        await WithNativeDialog(() => Press(window, "خروجی اکسل"), destination: Path.Combine(output, "synthetic-seller.xlsx"));
+        await WithNativeDialog(() => Press(window, "Export to Excel"), destination: Path.Combine(output, "synthetic-seller.xlsx"));
         await navigate(Key.D6);
         await layout();
-        Assert(Labels(window).Any(x => x.Contains(PersianDates.Number(3_000))), "Supervisor total is absent from actual window.");
+        Assert(Labels(window).Any(x => x.Contains(EnglishDates.Number(3_000))), "Supervisor total is absent from actual window.");
         Snapshot("supervisor-report-dark");
-        await WithNativeDialog(() => Press(window, "خروجی اکسل"), destination: Path.Combine(output, "synthetic-supervisor.xlsx"));
+        await WithNativeDialog(() => Press(window, "Export to Excel"), destination: Path.Combine(output, "synthetic-supervisor.xlsx"));
         notes.Add("Dynamic seller defaults, period creation, separate product counts, protected values and tab exclusion, grouped input, wheel scrolling, password-protected draft alias, benefits, and both native XLSX save dialogs.");
 
         await navigate(Key.D4);
         await layout();
-        await WithNativeDialog(() => Press(window, "نهایی‌سازی دوره"));
+        await WithNativeDialog(() => Press(window, "Finalize Period"));
         Assert((await vm.Store.Periods()).Single().Status == PeriodStatus.Finalized, "Period did not finalize.");
-        await ShowDialog(() => navigate(Key.D2), "دسترسی به تنظیمات پایه", dlg =>
+        await ShowDialog(() => navigate(Key.D2), "Unlock Base Settings", dlg =>
         {
             Visuals(dlg).OfType<PasswordBox>().Single().Password = "synthetic-components-audit";
-            Click(dlg, "ورود");
+            Click(dlg, "Unlock");
         });
         await layout();
         foreach (var expander in Visuals(window).OfType<Expander>().Where(x => x.Content is StackPanel)) expander.IsExpanded = true;
         await layout();
-        Box(window, "نام نمایشی مؤلفه", 2).Text = "نام فعلی جدید";
-        await Press(window, "ذخیره نسخه روش");
+        Box(window, "Component display name", 2).Text = "نام فعلی جدید";
+        await Press(window, "Save method version");
         await navigate(Key.D5);
         await layout();
-        Assert(Labels(window).Any(x => x.Contains("عنوان دوره کالا الف")), "Editing current rules changed the finalized report name.");
+        Assert(Labels(window).Any(x => x.Contains("عنوان Period کالا الف")), "Editing current rules changed the finalized report name.");
         Snapshot("historical-report-dark");
         await navigate(Key.D1);
         await layout();
-        Assert(Labels(window).Contains("پاداش فروش کالایی"), "Dashboard product reward not shown.");
+        Assert(Labels(window).Contains("Product Sales rewards"), "Dashboard product reward not shown.");
         Snapshot("dashboard-dark");
         notes.Add("Finalization succeeded; editing current method left historical name and payout intact; dashboard displays product payout.");
         notes.Add($"Elapsed {timer.ElapsedMilliseconds} ms including both modal save dialogs and screenshot capture.");

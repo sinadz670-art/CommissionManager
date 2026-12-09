@@ -23,7 +23,25 @@ public static class StartupHook
             {
                 if (Application.Current is { } app)
                 {
-                    await app.Dispatcher.InvokeAsync(async () => await Test(app, profile, output)).Task.Unwrap();
+                    await app.Dispatcher.InvokeAsync(async () =>
+                    {
+                        string? mode = Environment.GetEnvironmentVariable("COMMISSIONMANAGER_WPF_MODE");
+                        if (mode is "english-desktop" or "english-reopen")
+                        {
+                            try
+                            {
+                                await Program.VerifyEnglishDesktop(app, profile, output, mode == "english-reopen");
+                                app.Shutdown();
+                            }
+                            catch (Exception e)
+                            {
+                                File.WriteAllText(Path.Combine(output, "desktop-error.txt"), e.ToString());
+                                if (app.MainWindow?.DataContext is WorkspaceViewModel model) model.Dirty = false;
+                                app.Shutdown(1);
+                            }
+                        }
+                        else await Test(app, profile, output);
+                    }).Task.Unwrap();
                     return;
                 }
                 await Task.Delay(50);
@@ -102,7 +120,7 @@ public static class StartupHook
                 timer.Start();
                 try { await Navigate(Key.D2); }
                 finally { timer.Stop(); }
-                if (vm.Title != "تنظیمات پایه") throw new InvalidOperationException("Base Settings did not open.");
+                if (vm.Title != "Base Settings") throw new InvalidOperationException("Base Settings did not open.");
             }
 
             Task Navigate(Key key) => ((IAsyncRelayCommand)window.InputBindings.OfType<KeyBinding>()

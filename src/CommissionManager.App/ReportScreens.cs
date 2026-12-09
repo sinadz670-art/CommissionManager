@@ -1,5 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Media;
 using CommissionManager.Application;
 using CommissionManager.Domain;
@@ -18,13 +20,13 @@ public partial class MainWindow
         root.Children.Add(PeriodToolbar(all, period?.Id, Screen.SellerReport));
         if (period is null)
         {
-            root.Children.Add(Secondary("با ثبت دوره و عملکرد فروشنده، گزارش اینجا نمایش داده می‌شود."));
+            root.Children.Add(Secondary("Add seller performance to a period to generate a report."));
             return root;
         }
         PeriodReport report = await vm.Store.Report(period.Id);
         if (report.Sellers.Count == 0)
         {
-            root.Children.Add(Secondary("هنوز فروشنده‌ای در این دوره ثبت نشده است."));
+            root.Children.Add(Secondary("No sellers have been added to this period."));
             return root;
         }
 
@@ -36,12 +38,12 @@ public partial class MainWindow
             var s = report.Sellers.Single(x => x.Seller.Id == id).Seller;
             return $"{s.Name} · {s.Code}";
         }, seller.Seller.Id);
-        root.Children.Add(Toolbar(Field("فروشنده", options), Action("نمایش فروشنده", async () =>
+        root.Children.Add(Toolbar(Field("Seller", options), Action("Show seller", async () =>
         {
             participantId = Selected<long>(options);
             await Navigate(Screen.SellerReport, false);
-        }), Action("خروجی اکسل", () => Export(seller), true)));
-        root.Children.Add(Secondary($"{PersianDates.Period(period)} · {State(period)} · مبالغ به ریال"));
+        }), Action("Export to Excel", () => Export(seller), true)));
+        root.Children.Add(Secondary($"{EnglishDates.Period(period)} · {State(period)} · Amounts in {period.Currency.Code}"));
         foreach (var section in ReportLayout.Seller(seller)) root.Children.Add(Section(section));
         return Scroller(root);
     }
@@ -54,32 +56,48 @@ public partial class MainWindow
         heading.Children.Add(PeriodToolbar(periods, period?.Id, Screen.Supervisor));
         if (period is null)
         {
-            heading.Children.Add(Secondary("برای مشاهده پورسانت مسئول فروش یک دوره ثبت کنید."));
+            heading.Children.Add(Secondary("Create a period to view supervisor commissions."));
             return heading;
         }
         PeriodReport report = await vm.Store.Report(period.Id);
-        heading.Children.Add(Toolbar(Action("خروجی اکسل", () => Export(report), true)));
-        heading.Children.Add(Surface(Text($"جمع پورسانت مسئول فروش   {Num(report.Supervisor)} ریال", 19, true)));
+        heading.Children.Add(Toolbar(Action("Export to Excel", () => Export(report), true)));
+        heading.Children.Add(Surface(Text($"Total supervisor commission   {Money(report.Period.Currency, report.Supervisor)}", 19, true)));
         var layout = ReportLayout.Supervisor(report);
         var columns = layout.Rows[0].Select((cell, index) => (cell.Text, $"[{index}].Display")).ToArray();
         var grid = Table(layout.Rows.Skip(1).SkipLast(1).ToArray(), columns);
-        foreach (var column in grid.Columns) column.MinWidth = 103;
+        var wrap = new FrameworkElementFactory(typeof(TextBlock));
+        wrap.SetBinding(TextBlock.TextProperty, new Binding());
+        wrap.SetValue(TextBlock.TextWrappingProperty, TextWrapping.Wrap);
+        var headingTemplate = new DataTemplate { VisualTree = wrap };
+        for (int i = 0; i < grid.Columns.Count; i++)
+        {
+            var column = (DataGridTextColumn)grid.Columns[i];
+            column.HeaderTemplate = headingTemplate;
+            column.MinWidth = i is 0 or 2 ? 127 : 82;
+            var content = new Style(typeof(TextBlock), DataGridTextColumn.DefaultElementStyle);
+            content.Setters.Add(new Setter(TextBlock.TextWrappingProperty, TextWrapping.Wrap));
+            if (i >= 4) content.Setters.Add(new Setter(TextBlock.TextAlignmentProperty, TextAlignment.Right));
+            column.ElementStyle = content;
+        }
+        grid.RowHeight = double.NaN;
+        grid.MinRowHeight = 36;
+        grid.SetCurrentValue(ScrollViewer.HorizontalScrollBarVisibilityProperty, ScrollBarVisibility.Auto);
         return WithHeader(heading, grid);
     }
 
     private async Task Export(SellerReport report)
-        => await ExportWorkbook("ذخیره گزارش فروشنده", vm.Workbook.DefaultName(report), path => vm.Workbook.Save(report, path));
+        => await ExportWorkbook("Save seller report", vm.Workbook.DefaultName(report), path => vm.Workbook.Save(report, path));
 
     private async Task Export(PeriodReport report)
-        => await ExportWorkbook("ذخیره گزارش مسئول فروش", vm.Workbook.DefaultName(report), path => vm.Workbook.Save(report, path));
+        => await ExportWorkbook("Save supervisor report", vm.Workbook.DefaultName(report), path => vm.Workbook.Save(report, path));
 
     private async Task ExportWorkbook(string title, string fileName, Action<string> save)
     {
         var dialog = new SaveFileDialog { Title = title, FileName = fileName,
-            Filter = "گزارش اکسل (*.xlsx)|*.xlsx", DefaultExt = ".xlsx", AddExtension = true, OverwritePrompt = true };
+            Filter = "Excel Workbook (*.xlsx)|*.xlsx", DefaultExt = ".xlsx", AddExtension = true, OverwritePrompt = true };
         if (dialog.ShowDialog(this) != true) return;
         await Task.Run(() => save(dialog.FileName));
-        vm.Notice = "گزارش اکسل ذخیره شد.";
+        vm.Notice = "Excel workbook saved.";
     }
 
     private PeriodDetails? PickPeriod(IReadOnlyList<PeriodDetails> periods)
@@ -109,6 +127,7 @@ public partial class MainWindow
             {
                 var cell = values[col];
                 var label = Text(cell.Display, 12.5, cell.Achieved || col == 0 || (section.HasHeaders && row == 0));
+                if (cell.Value.HasValue) label.TextAlignment = TextAlignment.Right;
                 var box = new Border { Child = label, Padding = new Thickness(9, 5, 9, 5), BorderThickness = new Thickness(0, 0, 0, 1) };
                 box.SetResourceReference(Border.BorderBrushProperty, "ControlStrokeColorDefaultBrush");
                 if (cell.Achieved)

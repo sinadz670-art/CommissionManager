@@ -17,10 +17,10 @@ public partial class MainWindow
         var methods = await vm.Store.Methods();
         var selected = newSeller ? null : sellers.FirstOrDefault(x => x.Id == sellerId);
         var root = Stack();
-        var filter = Entry("جستجوی نام یا کد", sellerSearch, false);
-        var states = Choice(new[] { -1, 0, 1, 2 }, x => x < 0 ? "همه وضعیت‌ها" : State((SellerStatus)x), sellerFilter);
-        var table = Table(Array.Empty<SellerListRow>(), ("نام فروشنده", "Name"), ("نام شغلی", "Alias"),
-            ("کد فروشنده", "Code"), ("مشتریان", "Customers"), ("وضعیت", "Status"));
+        var filter = Entry("Search name or code", sellerSearch, false);
+        var states = Choice(new[] { -1, 0, 1, 2 }, x => x < 0 ? "All statuses" : State((SellerStatus)x), sellerFilter);
+        var table = Table(Array.Empty<SellerListRow>(), ("Seller name", "Name"), ("Display name or alias", "Alias"),
+            ("Seller code", "Code"), ("Customers", "Customers"), ("Status", "Status"));
         table.Height = 230;
         void Filter()
         {
@@ -35,14 +35,14 @@ public partial class MainWindow
         filter.TextChanged += (_, _) => Filter();
         states.SelectionChanged += (_, _) => Filter();
         table.MouseDoubleClick += async (_, _) => await vm.Execute(Open);
-        root.Children.Add(Toolbar(Field("جستجوی نام یا کد", filter), Field("وضعیت", states),
-            Action("فروشنده جدید", async () =>
+        root.Children.Add(Toolbar(Field("Search name or code", filter), Field("Status", states),
+            Action("New seller", async () =>
             {
                 if (vm.Dirty && !Discard()) return;
                 newSeller = true;
                 sellerId = 0;
                 await Navigate(Screen.Sellers, false);
-            }, true), Action("باز کردن فروشنده", Open)));
+            }, true), Action("Open seller", Open)));
         root.Children.Add(Surface(table, new Thickness(0)));
         if (selected is not null || newSeller || sellers.Count == 0)
         {
@@ -51,7 +51,7 @@ public partial class MainWindow
                 configurations[method.Id] = await vm.Store.Method(method.Id);
             root.Children.Add(SellerForm(selected, methods, configurations));
         }
-        else root.Children.Add(Secondary("برای ویرایش یا مشاهده تاریخچه، یک فروشنده را باز کنید."));
+        else root.Children.Add(Secondary("Open a seller record to edit it or view history."));
         return Scroller(root);
 
         async Task Open()
@@ -67,19 +67,19 @@ public partial class MainWindow
         IReadOnlyDictionary<long, MethodDetails> configurations)
     {
         var fields = Stack();
-        fields.Children.Add(Text(model is null ? "ثبت فروشنده" : model.Name, 16, true));
+        fields.Children.Add(Text(model is null ? "Add seller" : model.Name, 16, true));
 
-        var name = Entry("نام فروشنده", model?.Name ?? "");
-        var alias = Entry("نام شغلی", model?.Alias ?? "");
-        var code = Entry("کد فروشنده", model?.Code ?? "");
-        var customers = NumberEntry("تعداد مشتریان", Num(model?.Customers ?? 0));
+        var name = Entry("Seller name", model?.Name ?? "");
+        var alias = Entry("Display name or alias", model?.Alias ?? "");
+        var code = Entry("Seller code", model?.Code ?? "");
+        var customers = NumberEntry("Customer count", Num(model?.Customers ?? 0));
         var available = methods.Where(x => !x.Archived || x.Id == model?.MethodId).Select(x => x.Id).ToArray();
         var method = Choice(available, x => methods.Single(m => m.Id == x).Label, model?.MethodId ?? available.FirstOrDefault());
         var status = Choice(Enum.GetValues<SellerStatus>(), State, model?.Status ?? SellerStatus.Active);
         status.SelectionChanged += (_, _) => vm.Editing();
 
-        fields.Children.Add(Toolbar(Field("نام فروشنده", name), Field("نام شغلی", alias), Field("کد فروشنده", code), Field("تعداد مشتریان", customers)));
-        fields.Children.Add(Toolbar(Field("روش پورسانت", method), Field("وضعیت", status)));
+        fields.Children.Add(Toolbar(Field("Seller name", name), Field("Display name or alias", alias), Field("Seller code", code), Field("Customer count", customers)));
+        fields.Children.Add(Toolbar(Field("Commission method", method), Field("Status", status)));
         var standards = Stack();
         fields.Children.Add(standards);
         var controls = new Dictionary<long, (StackPanel Panel, List<(MethodComponent Rule, TextBox Amount, TextBox? Rate)> Entries)>();
@@ -106,15 +106,15 @@ public partial class MainWindow
                     decimal? rate = saved?.Rate ?? (sameLegacy ? current?.Rate : null);
                     bool sales = rule.Type == ComponentType.PeriodCommission;
                     cached.Entries.Add((rule,
-                        NumberEntry(sales ? "مبلغ استاندارد فروش (ریال)" : "پاداش استاندارد (ریال)", amount is long value ? Num(value) : ""),
-                        sales ? NumberEntry("درصد پورسانت استاندارد", rate is decimal percent ? Num(percent) : "", fraction: true) : null));
+                        MoneyEntry(sales ? $"Standard sales target ({detail.Method.Currency.Code})" : $"Standard reward ({detail.Method.Currency.Code})", detail.Method.Currency, amount),
+                        sales ? NumberEntry("Standard commission rate (%)", rate is decimal percent ? Num(percent) : "", fraction: true) : null));
                 }
-                if (cached.Entries.Count == 0) cached.Panel.Children.Add(Secondary("این روش مقادیر استاندارد وابسته به فروشنده ندارد."));
+                if (cached.Entries.Count == 0) cached.Panel.Children.Add(Secondary("This method has no seller-specific defaults."));
                 foreach (var entry in cached.Entries)
                 {
                     var line = Toolbar(Secondary(entry.Rule.DisplayName),
-                        Field(entry.Rate is null ? "پاداش استاندارد (ریال)" : "مبلغ استاندارد فروش (ریال)", entry.Amount));
-                    if (entry.Rate is not null) line.Children.Add(Field("درصد پورسانت استاندارد", entry.Rate));
+                        Field(entry.Rate is null ? $"Standard reward ({detail.Method.Currency.Code})" : $"Standard sales target ({detail.Method.Currency.Code})", entry.Amount));
+                    if (entry.Rate is not null) line.Children.Add(Field("Standard commission rate (%)", entry.Rate));
                     cached.Panel.Children.Add(line);
                 }
             }
@@ -123,16 +123,17 @@ public partial class MainWindow
         ShowStandards();
         method.SelectionChanged += (_, _) => { ShowStandards(); vm.Editing(); };
 
-        if (available.Length == 0) fields.Children.Add(Secondary("ابتدا یک روش پورسانت در تنظیمات پایه ایجاد کنید."));
+        if (available.Length == 0) fields.Children.Add(Secondary("Create a commission method in Base Settings first."));
         var actions = Toolbar();
         if (available.Length > 0)
         {
             savePage = async () =>
             {
                 long selected = Selected<long>(method);
+                var currency = configurations[selected].Method.Currency;
                 var values = controls[selected].Entries.Select(x => x.Rate is TextBox rate
-                    ? new ComponentStandard(x.Rule.Id, Whole(x.Amount), ReadNumber(rate))
-                    : new ComponentStandard(x.Rule.Id, Reward: Whole(x.Amount))).ToArray();
+                    ? new ComponentStandard(x.Rule.Id, Minor(currency, x.Amount.Text), ReadNumber(rate))
+                    : new ComponentStandard(x.Rule.Id, Reward: Minor(currency, x.Amount.Text))).ToArray();
                 ComponentStandard? Legacy(ComponentType type) => values.FirstOrDefault(x => x.ComponentId == MethodComponent.LegacyId(selected, type));
                 var sales = Legacy(ComponentType.PeriodCommission);
                 var standard = new StandardValues(sales?.SalesTarget ?? 1, sales?.Rate ?? 0,
@@ -144,10 +145,10 @@ public partial class MainWindow
                 vm.Persisted();
                 await Navigate(Screen.Sellers, false);
             };
-            actions.Children.Add(Action("ذخیره فروشنده", savePage, true));
+            actions.Children.Add(Action("Save seller", savePage, true));
         }
         if (model is not null)
-            actions.Children.Add(Action("تاریخچه فروشنده", async () =>
+            actions.Children.Add(Action("Seller history", async () =>
             {
                 if (vm.Dirty && !Discard()) return;
                 historySellerId = model.Id;

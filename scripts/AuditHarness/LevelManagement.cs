@@ -15,7 +15,7 @@ internal static partial class Program
         Func<string, Task> invokeButton, Func<Task> layout, Func<Task> reopenMethods)
     {
         const string first = "آزمون نگهداری سطح";
-        const string second = "آزمون روش دوم";
+        const string second = "آزمون Method دوم";
         var results = new List<string>();
         Require((await vm.Store.Methods()).Count == 0, "Fixture must start empty.");
         await layout();
@@ -26,14 +26,14 @@ internal static partial class Program
         {
             var grid = Grids()[section];
             FillStandard(grid, section);
-            for (int i = 0; i < 20; i++) await GridAction(grid, "افزودن سطح");
+            for (int i = 0; i < 20; i++) await GridAction(grid, "Add Tier");
             await layout();
             Require(grid.Items.Count == 21 && ReferenceEquals(grid.CurrentCell.Item, grid.Items[20]), "20 consecutive adds must select the last cell.");
             Require(grid.SelectedIndex == -1 && grid.SelectedCells.Count == 1, "Row selection in a cell-only grid.");
-            for (int i = 0; i < 19; i++) await GridAction(grid, "حذف سطح");
+            for (int i = 0; i < 19; i++) await GridAction(grid, "Delete tier");
             Require(grid.Items.Count == 2, "Removal did not select the adjacent row.");
             var custom = grid.Items[1];
-            await invokeButton("ذخیره نسخه روش");
+            await invokeButton("Save method version");
             Require((await vm.Store.Methods()).Count == 0, "A partially filled row must block saving.");
             Require(Descendants(window).OfType<TextBlock>().Count(t => t.IsVisible && t.Text.Contains("را کامل و اصلاح کنید.") &&
                 t.Text.Contains("ردیف")) == 1, "Missing or repeated inline validation.");
@@ -41,32 +41,32 @@ internal static partial class Program
             Edit(grid, custom, 0, "ویرایش لغوشده", cancel: true);
             Require(CellValue(grid, custom, 0) == "نام نخست", "Cancel must preserve the committed name.");
             Edit(grid, custom, 0, "سطح دوم");
-            Edit(grid, custom, 1, section == 0 ? "۱۲۵٫۱۲۵" : "۲");
-            Edit(grid, custom, 2, "۲۵٫۱۲۵");
+            Edit(grid, custom, 1, section == 0 ? "1۲۵٫1۲۵" : "۲");
+            Edit(grid, custom, 2, "۲۵٫1۲۵");
             if (section == 0) Edit(grid, custom, 3, "33.125");
             Edit(grid, custom, 2, "999999999");
-            await invokeButton("ذخیره نسخه روش");
+            await invokeButton("Save method version");
             Require((await vm.Store.Methods()).Count == 0, "An out-of-range percentage must block saving.");
             Edit(grid, custom, 2, "25.125");
-            await GridAction(grid, "بالا");
+            await GridAction(grid, "Move up");
             Require(ReferenceEquals(grid.Items[0], custom), "Moving a row up did not move its selected item.");
-            await GridAction(grid, "پایین");
+            await GridAction(grid, "Move down");
             Require(ReferenceEquals(grid.Items[1], custom), "Moving a row down did not retain its selection.");
             results.Add($"Section {section + 1}: 20 consecutive adds, 19 deletions, blank/invalid save guard, rename, cancel, Persian/English decimals and reorder.");
         }
         var grids = Grids();
         Edit(grids[2], grids[2].Items[1], 2, "");
-        await invokeButton("ذخیره نسخه روش");
+        await invokeButton("Save method version");
         Edit(grids[0], grids[0].Items[1], 1, "");
-        await invokeButton("ذخیره نسخه روش");
+        await invokeButton("Save method version");
         var visibleErrors = Descendants(window).OfType<TextBlock>()
             .Where(t => t.IsVisible && t.Text.Contains("را کامل و اصلاح کنید.") && t.Text.Contains("ردیف")).ToArray();
-        Require(visibleErrors is [{ Text: var message }] && message.Contains("ضریب مبلغ سطح"),
+        Require(visibleErrors is [{ Text: var message }] && message.Contains("Sales target multiplier"),
             "The next save must replace the previous section's warning.");
         Edit(grids[0], grids[0].Items[1], 1, "125.125");
         Edit(grids[2], grids[2].Items[1], 2, "25.125");
         results.Add("An invalid save in a different section replaced the previous inline warning.");
-        await invokeButton("ذخیره نسخه روش");
+        await invokeButton("Save method version");
         await layout();
         var firstMethod = (await vm.Store.Methods()).Single();
         Require(firstMethod.Name == first, "First method was not persisted.");
@@ -78,11 +78,11 @@ internal static partial class Program
         Save((FrameworkElement)window.Content, Path.Combine(screenshots, "level-hotfix-light.png"));
 
         ApplicationThemeManager.Apply(ApplicationTheme.Dark);
-        await invokeButton("روش جدید");
+        await invokeButton("Add Method");
         await layout();
         SetMethodName(second);
         for (int i = 0; i < 3; i++) FillStandard(Grids()[i], i);
-        await invokeButton("ذخیره نسخه روش");
+        await invokeButton("Save method version");
         await layout();
         Require((await vm.Store.Methods()).Count == 2, "Second method was not persisted.");
         var tabs = Descendants(window).OfType<TabControl>().Single();
@@ -101,12 +101,12 @@ internal static partial class Program
         Require(Grids().All(g => g.Items.Count == 2), "Switching methods did not reopen the saved rows.");
         foreach (var grid in Grids())
         {
-            await GridAction(grid, "افزودن سطح");
+            await GridAction(grid, "Add Tier");
             await layout();
             Require(grid.Items.Count == 3, "Adding a level to an existing method failed.");
-            await GridAction(grid, "حذف سطح");
+            await GridAction(grid, "Delete tier");
         }
-        await invokeButton("ذخیره نسخه روش");
+        await invokeButton("Save method version");
         await layout();
         await reopenMethods();
         await layout();
@@ -117,12 +117,12 @@ internal static partial class Program
 
         DataGrid[] Grids() => Descendants(window).OfType<DataGrid>().ToArray();
         void SetMethodName(string name) => Descendants(window).OfType<TextBox>()
-            .Single(box => System.Windows.Automation.AutomationProperties.GetName(box) == "نام روش").Text = name;
+            .Single(box => System.Windows.Automation.AutomationProperties.GetName(box) == "Method name").Text = name;
 
         void FillStandard(DataGrid grid, int section)
         {
             if (section == 0) Edit(grid, grid.Items[0], 3, "12.5");
-            else Edit(grid, grid.Items[0], 1, "۱");
+            else Edit(grid, grid.Items[0], 1, "1");
         }
 
         static async Task GridAction(DataGrid grid, string label)

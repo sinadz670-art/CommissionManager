@@ -1,5 +1,12 @@
 # Commission Manager changelog
 
+## 1.2.0 — International Edition
+
+- Added English LTR presentation, Gregorian dates, configurable international currencies, and English seller and supervisor Excel exports.
+- Store exact integer minor units and capture currency definitions by method and period. Use the existing commission formulas and round each payable to its currency precision.
+- Added separate Windows x64 installer and portable distribution. Independent application storage and SQLite identity protect the Persian edition.
+- Added isolated Windows desktop verification and currency regression tests.
+
 ## 1.2.0
 
 - Added a versioned commission method builder. Add, remove, duplicate, rename, and reorder any combination of independent sales, recruitment, and Product Sales components. Authorized users can set display names for a draft period.

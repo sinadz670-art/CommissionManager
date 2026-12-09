@@ -10,6 +10,7 @@ internal sealed class InitialSchema : Migration
     internal const string Id = "20261206000100_InitialSchema";
 
     protected override void Up(MigrationBuilder migrationBuilder) => migrationBuilder.Sql("""
+        PRAGMA application_id = 1129137486;
         CREATE TABLE CommissionMethods (
          Id INTEGER PRIMARY KEY AUTOINCREMENT, Name TEXT NOT NULL, NameKey TEXT NOT NULL UNIQUE,
          Archived INTEGER NOT NULL CHECK (Archived IN (0,1))

@@ -4,6 +4,7 @@ namespace CommissionManager.Infrastructure;
 
 internal sealed class MethodEntity
 {
+    public string? CurrencyJson { get; set; }
     public long Id { get; set; }
     public string Name { get; set; } = "";
     public string NameKey { get; set; } = "";
@@ -63,6 +64,7 @@ internal sealed class SettingsEntity
 }
 internal sealed class PeriodEntity
 {
+    public string? CurrencyJson { get; set; }
     public long Id { get; set; }
     public int Year { get; set; }
     public int Month { get; set; }

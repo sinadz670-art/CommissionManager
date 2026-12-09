@@ -1,0 +1,992 @@
+[
+  {
+    "Code": "AED",
+    "Name": "UAE Dirham",
+    "Symbol": "AED",
+    "Decimals": 2
+  },
+  {
+    "Code": "AFN",
+    "Name": "Afghani",
+    "Symbol": "AFN",
+    "Decimals": 2
+  },
+  {
+    "Code": "ALL",
+    "Name": "Lek",
+    "Symbol": "ALL",
+    "Decimals": 2
+  },
+  {
+    "Code": "AMD",
+    "Name": "Armenian Dram",
+    "Symbol": "AMD",
+    "Decimals": 2
+  },
+  {
+    "Code": "AOA",
+    "Name": "Kwanza",
+    "Symbol": "AOA",
+    "Decimals": 2
+  },
+  {
+    "Code": "ARS",
+    "Name": "Argentine Peso",
+    "Symbol": "ARS",
+    "Decimals": 2
+  },
+  {
+    "Code": "AUD",
+    "Name": "Australian Dollar",
+    "Symbol": "A$",
+    "Decimals": 2
+  },
+  {
+    "Code": "AWG",
+    "Name": "Aruban Florin",
+    "Symbol": "AWG",
+    "Decimals": 2
+  },
+  {
+    "Code": "AZN",
+    "Name": "Azerbaijan Manat",
+    "Symbol": "AZN",
+    "Decimals": 2
+  },
+  {
+    "Code": "BAM",
+    "Name": "Convertible Mark",
+    "Symbol": "BAM",
+    "Decimals": 2
+  },
+  {
+    "Code": "BBD",
+    "Name": "Barbados Dollar",
+    "Symbol": "BBD",
+    "Decimals": 2
+  },
+  {
+    "Code": "BDT",
+    "Name": "Taka",
+    "Symbol": "৳",
+    "Decimals": 2
+  },
+  {
+    "Code": "BHD",
+    "Name": "Bahraini Dinar",
+    "Symbol": "BHD",
+    "Decimals": 3
+  },
+  {
+    "Code": "BIF",
+    "Name": "Burundi Franc",
+    "Symbol": "BIF",
+    "Decimals": 0
+  },
+  {
+    "Code": "BMD",
+    "Name": "Bermudian Dollar",
+    "Symbol": "BMD",
+    "Decimals": 2
+  },
+  {
+    "Code": "BND",
+    "Name": "Brunei Dollar",
+    "Symbol": "BND",
+    "Decimals": 2
+  },
+  {
+    "Code": "BOB",
+    "Name": "Boliviano",
+    "Symbol": "BOB",
+    "Decimals": 2
+  },
+  {
+    "Code": "BOV",
+    "Name": "Mvdol",
+    "Symbol": "BOV",
+    "Decimals": 2
+  },
+  {
+    "Code": "BRL",
+    "Name": "Brazilian Real",
+    "Symbol": "R$",
+    "Decimals": 2
+  },
+  {
+    "Code": "BSD",
+    "Name": "Bahamian Dollar",
+    "Symbol": "BSD",
+    "Decimals": 2
+  },
+  {
+    "Code": "BTN",
+    "Name": "Ngultrum",
+    "Symbol": "BTN",
+    "Decimals": 2
+  },
+  {
+    "Code": "BWP",
+    "Name": "Pula",
+    "Symbol": "BWP",
+    "Decimals": 2
+  },
+  {
+    "Code": "BYN",
+    "Name": "Belarusian Ruble",
+    "Symbol": "BYN",
+    "Decimals": 2
+  },
+  {
+    "Code": "BZD",
+    "Name": "Belize Dollar",
+    "Symbol": "BZD",
+    "Decimals": 2
+  },
+  {
+    "Code": "CAD",
+    "Name": "Canadian Dollar",
+    "Symbol": "CA$",
+    "Decimals": 2
+  },
+  {
+    "Code": "CDF",
+    "Name": "Congolese Franc",
+    "Symbol": "CDF",
+    "Decimals": 2
+  },
+  {
+    "Code": "CHE",
+    "Name": "WIR Euro",
+    "Symbol": "CHE",
+    "Decimals": 2
+  },
+  {
+    "Code": "CHF",
+    "Name": "Swiss Franc",
+    "Symbol": "CHF",
+    "Decimals": 2
+  },
+  {
+    "Code": "CHW",
+    "Name": "WIR Franc",
+    "Symbol": "CHW",
+    "Decimals": 2
+  },
+  {
+    "Code": "CLF",
+    "Name": "Unidad de Fomento",
+    "Symbol": "CLF",
+    "Decimals": 4
+  },
+  {
+    "Code": "CLP",
+    "Name": "Chilean Peso",
+    "Symbol": "CLP",
+    "Decimals": 0
+  },
+  {
+    "Code": "CNY",
+    "Name": "Chinese Yuan",
+    "Symbol": "CN¥",
+    "Decimals": 2
+  },
+  {
+    "Code": "COP",
+    "Name": "Colombian Peso",
+    "Symbol": "COP",
+    "Decimals": 2
+  },
+  {
+    "Code": "COU",
+    "Name": "Unidad de Valor Real",
+    "Symbol": "COU",
+    "Decimals": 2
+  },
+  {
+    "Code": "CRC",
+    "Name": "Costa Rican Colon",
+    "Symbol": "CRC",
+    "Decimals": 2
+  },
+  {
+    "Code": "CUP",
+    "Name": "Cuban Peso",
+    "Symbol": "CUP",
+    "Decimals": 2
+  },
+  {
+    "Code": "CVE",
+    "Name": "Cabo Verde Escudo",
+    "Symbol": "CVE",
+    "Decimals": 2
+  },
+  {
+    "Code": "CZK",
+    "Name": "Czech Koruna",
+    "Symbol": "CZK",
+    "Decimals": 2
+  },
+  {
+    "Code": "DJF",
+    "Name": "Djibouti Franc",
+    "Symbol": "DJF",
+    "Decimals": 0
+  },
+  {
+    "Code": "DKK",
+    "Name": "Danish Krone",
+    "Symbol": "kr",
+    "Decimals": 2
+  },
+  {
+    "Code": "DOP",
+    "Name": "Dominican Peso",
+    "Symbol": "DOP",
+    "Decimals": 2
+  },
+  {
+    "Code": "DZD",
+    "Name": "Algerian Dinar",
+    "Symbol": "DZD",
+    "Decimals": 2
+  },
+  {
+    "Code": "EGP",
+    "Name": "Egyptian Pound",
+    "Symbol": "EGP",
+    "Decimals": 2
+  },
+  {
+    "Code": "ERN",
+    "Name": "Nakfa",
+    "Symbol": "ERN",
+    "Decimals": 2
+  },
+  {
+    "Code": "ETB",
+    "Name": "Ethiopian Birr",
+    "Symbol": "ETB",
+    "Decimals": 2
+  },
+  {
+    "Code": "EUR",
+    "Name": "Euro",
+    "Symbol": "€",
+    "Decimals": 2
+  },
+  {
+    "Code": "FJD",
+    "Name": "Fiji Dollar",
+    "Symbol": "FJD",
+    "Decimals": 2
+  },
+  {
+    "Code": "FKP",
+    "Name": "Falkland Islands Pound",
+    "Symbol": "FKP",
+    "Decimals": 2
+  },
+  {
+    "Code": "GBP",
+    "Name": "British Pound",
+    "Symbol": "£",
+    "Decimals": 2
+  },
+  {
+    "Code": "GEL",
+    "Name": "Lari",
+    "Symbol": "₾",
+    "Decimals": 2
+  },
+  {
+    "Code": "GHS",
+    "Name": "Ghana Cedi",
+    "Symbol": "GHS",
+    "Decimals": 2
+  },
+  {
+    "Code": "GIP",
+    "Name": "Gibraltar Pound",
+    "Symbol": "GIP",
+    "Decimals": 2
+  },
+  {
+    "Code": "GMD",
+    "Name": "Dalasi",
+    "Symbol": "GMD",
+    "Decimals": 2
+  },
+  {
+    "Code": "GNF",
+    "Name": "Guinean Franc",
+    "Symbol": "GNF",
+    "Decimals": 0
+  },
+  {
+    "Code": "GTQ",
+    "Name": "Quetzal",
+    "Symbol": "GTQ",
+    "Decimals": 2
+  },
+  {
+    "Code": "GYD",
+    "Name": "Guyana Dollar",
+    "Symbol": "GYD",
+    "Decimals": 2
+  },
+  {
+    "Code": "HKD",
+    "Name": "Hong Kong Dollar",
+    "Symbol": "HK$",
+    "Decimals": 2
+  },
+  {
+    "Code": "HNL",
+    "Name": "Lempira",
+    "Symbol": "HNL",
+    "Decimals": 2
+  },
+  {
+    "Code": "HTG",
+    "Name": "Gourde",
+    "Symbol": "HTG",
+    "Decimals": 2
+  },
+  {
+    "Code": "HUF",
+    "Name": "Forint",
+    "Symbol": "HUF",
+    "Decimals": 2
+  },
+  {
+    "Code": "IDR",
+    "Name": "Rupiah",
+    "Symbol": "IDR",
+    "Decimals": 2
+  },
+  {
+    "Code": "ILS",
+    "Name": "New Israeli Sheqel",
+    "Symbol": "₪",
+    "Decimals": 2
+  },
+  {
+    "Code": "INR",
+    "Name": "Indian Rupee",
+    "Symbol": "₹",
+    "Decimals": 2
+  },
+  {
+    "Code": "IQD",
+    "Name": "Iraqi Dinar",
+    "Symbol": "IQD",
+    "Decimals": 3
+  },
+  {
+    "Code": "IRR",
+    "Name": "Iranian Rial",
+    "Symbol": "IRR",
+    "Decimals": 2
+  },
+  {
+    "Code": "ISK",
+    "Name": "Iceland Krona",
+    "Symbol": "ISK",
+    "Decimals": 0
+  },
+  {
+    "Code": "JMD",
+    "Name": "Jamaican Dollar",
+    "Symbol": "JMD",
+    "Decimals": 2
+  },
+  {
+    "Code": "JOD",
+    "Name": "Jordanian Dinar",
+    "Symbol": "JOD",
+    "Decimals": 3
+  },
+  {
+    "Code": "JPY",
+    "Name": "Japanese Yen",
+    "Symbol": "¥",
+    "Decimals": 0
+  },
+  {
+    "Code": "KES",
+    "Name": "Kenyan Shilling",
+    "Symbol": "KES",
+    "Decimals": 2
+  },
+  {
+    "Code": "KGS",
+    "Name": "Som",
+    "Symbol": "KGS",
+    "Decimals": 2
+  },
+  {
+    "Code": "KHR",
+    "Name": "Riel",
+    "Symbol": "KHR",
+    "Decimals": 2
+  },
+  {
+    "Code": "KMF",
+    "Name": "Comorian Franc ",
+    "Symbol": "KMF",
+    "Decimals": 0
+  },
+  {
+    "Code": "KPW",
+    "Name": "North Korean Won",
+    "Symbol": "KPW",
+    "Decimals": 2
+  },
+  {
+    "Code": "KRW",
+    "Name": "South Korean Won",
+    "Symbol": "₩",
+    "Decimals": 0
+  },
+  {
+    "Code": "KWD",
+    "Name": "Kuwaiti Dinar",
+    "Symbol": "KWD",
+    "Decimals": 3
+  },
+  {
+    "Code": "KYD",
+    "Name": "Cayman Islands Dollar",
+    "Symbol": "KYD",
+    "Decimals": 2
+  },
+  {
+    "Code": "KZT",
+    "Name": "Tenge",
+    "Symbol": "₸",
+    "Decimals": 2
+  },
+  {
+    "Code": "LAK",
+    "Name": "Lao Kip",
+    "Symbol": "LAK",
+    "Decimals": 2
+  },
+  {
+    "Code": "LBP",
+    "Name": "Lebanese Pound",
+    "Symbol": "LBP",
+    "Decimals": 2
+  },
+  {
+    "Code": "LKR",
+    "Name": "Sri Lanka Rupee",
+    "Symbol": "LKR",
+    "Decimals": 2
+  },
+  {
+    "Code": "LRD",
+    "Name": "Liberian Dollar",
+    "Symbol": "LRD",
+    "Decimals": 2
+  },
+  {
+    "Code": "LSL",
+    "Name": "Loti",
+    "Symbol": "LSL",
+    "Decimals": 2
+  },
+  {
+    "Code": "LYD",
+    "Name": "Libyan Dinar",
+    "Symbol": "LYD",
+    "Decimals": 3
+  },
+  {
+    "Code": "MAD",
+    "Name": "Moroccan Dirham",
+    "Symbol": "MAD",
+    "Decimals": 2
+  },
+  {
+    "Code": "MDL",
+    "Name": "Moldovan Leu",
+    "Symbol": "MDL",
+    "Decimals": 2
+  },
+  {
+    "Code": "MGA",
+    "Name": "Malagasy Ariary",
+    "Symbol": "MGA",
+    "Decimals": 2
+  },
+  {
+    "Code": "MKD",
+    "Name": "Denar",
+    "Symbol": "MKD",
+    "Decimals": 2
+  },
+  {
+    "Code": "MMK",
+    "Name": "Kyat",
+    "Symbol": "MMK",
+    "Decimals": 2
+  },
+  {
+    "Code": "MNT",
+    "Name": "Tugrik",
+    "Symbol": "MNT",
+    "Decimals": 2
+  },
+  {
+    "Code": "MOP",
+    "Name": "Pataca",
+    "Symbol": "MOP",
+    "Decimals": 2
+  },
+  {
+    "Code": "MRU",
+    "Name": "Ouguiya",
+    "Symbol": "MRU",
+    "Decimals": 2
+  },
+  {
+    "Code": "MUR",
+    "Name": "Mauritius Rupee",
+    "Symbol": "MUR",
+    "Decimals": 2
+  },
+  {
+    "Code": "MVR",
+    "Name": "Rufiyaa",
+    "Symbol": "MVR",
+    "Decimals": 2
+  },
+  {
+    "Code": "MWK",
+    "Name": "Malawi Kwacha",
+    "Symbol": "MWK",
+    "Decimals": 2
+  },
+  {
+    "Code": "MXN",
+    "Name": "Mexican Peso",
+    "Symbol": "MX$",
+    "Decimals": 2
+  },
+  {
+    "Code": "MXV",
+    "Name": "Mexican Unidad de Inversion (UDI)",
+    "Symbol": "MXV",
+    "Decimals": 2
+  },
+  {
+    "Code": "MYR",
+    "Name": "Malaysian Ringgit",
+    "Symbol": "MYR",
+    "Decimals": 2
+  },
+  {
+    "Code": "MZN",
+    "Name": "Mozambique Metical",
+    "Symbol": "MZN",
+    "Decimals": 2
+  },
+  {
+    "Code": "NAD",
+    "Name": "Namibia Dollar",
+    "Symbol": "NAD",
+    "Decimals": 2
+  },
+  {
+    "Code": "NGN",
+    "Name": "Naira",
+    "Symbol": "₦",
+    "Decimals": 2
+  },
+  {
+    "Code": "NIO",
+    "Name": "Cordoba Oro",
+    "Symbol": "NIO",
+    "Decimals": 2
+  },
+  {
+    "Code": "NOK",
+    "Name": "Norwegian Krone",
+    "Symbol": "kr",
+    "Decimals": 2
+  },
+  {
+    "Code": "NPR",
+    "Name": "Nepalese Rupee",
+    "Symbol": "NPR",
+    "Decimals": 2
+  },
+  {
+    "Code": "NZD",
+    "Name": "New Zealand Dollar",
+    "Symbol": "NZ$",
+    "Decimals": 2
+  },
+  {
+    "Code": "OMR",
+    "Name": "Rial Omani",
+    "Symbol": "OMR",
+    "Decimals": 3
+  },
+  {
+    "Code": "PAB",
+    "Name": "Balboa",
+    "Symbol": "PAB",
+    "Decimals": 2
+  },
+  {
+    "Code": "PEN",
+    "Name": "Sol",
+    "Symbol": "PEN",
+    "Decimals": 2
+  },
+  {
+    "Code": "PGK",
+    "Name": "Kina",
+    "Symbol": "PGK",
+    "Decimals": 2
+  },
+  {
+    "Code": "PHP",
+    "Name": "Philippine Peso",
+    "Symbol": "₱",
+    "Decimals": 2
+  },
+  {
+    "Code": "PKR",
+    "Name": "Pakistan Rupee",
+    "Symbol": "PKR",
+    "Decimals": 2
+  },
+  {
+    "Code": "PLN",
+    "Name": "Polish Zloty",
+    "Symbol": "zł",
+    "Decimals": 2
+  },
+  {
+    "Code": "PYG",
+    "Name": "Guarani",
+    "Symbol": "PYG",
+    "Decimals": 0
+  },
+  {
+    "Code": "QAR",
+    "Name": "Qatari Rial",
+    "Symbol": "QAR",
+    "Decimals": 2
+  },
+  {
+    "Code": "RON",
+    "Name": "Romanian Leu",
+    "Symbol": "RON",
+    "Decimals": 2
+  },
+  {
+    "Code": "RSD",
+    "Name": "Serbian Dinar",
+    "Symbol": "RSD",
+    "Decimals": 2
+  },
+  {
+    "Code": "RUB",
+    "Name": "Russian Ruble",
+    "Symbol": "₽",
+    "Decimals": 2
+  },
+  {
+    "Code": "RWF",
+    "Name": "Rwanda Franc",
+    "Symbol": "RWF",
+    "Decimals": 0
+  },
+  {
+    "Code": "SAR",
+    "Name": "Saudi Riyal",
+    "Symbol": "SAR",
+    "Decimals": 2
+  },
+  {
+    "Code": "SBD",
+    "Name": "Solomon Islands Dollar",
+    "Symbol": "SBD",
+    "Decimals": 2
+  },
+  {
+    "Code": "SCR",
+    "Name": "Seychelles Rupee",
+    "Symbol": "SCR",
+    "Decimals": 2
+  },
+  {
+    "Code": "SDG",
+    "Name": "Sudanese Pound",
+    "Symbol": "SDG",
+    "Decimals": 2
+  },
+  {
+    "Code": "SEK",
+    "Name": "Swedish Krona",
+    "Symbol": "kr",
+    "Decimals": 2
+  },
+  {
+    "Code": "SGD",
+    "Name": "Singapore Dollar",
+    "Symbol": "S$",
+    "Decimals": 2
+  },
+  {
+    "Code": "SHP",
+    "Name": "Saint Helena Pound",
+    "Symbol": "SHP",
+    "Decimals": 2
+  },
+  {
+    "Code": "SLE",
+    "Name": "Leone",
+    "Symbol": "SLE",
+    "Decimals": 2
+  },
+  {
+    "Code": "SOS",
+    "Name": "Somali Shilling",
+    "Symbol": "SOS",
+    "Decimals": 2
+  },
+  {
+    "Code": "SRD",
+    "Name": "Surinam Dollar",
+    "Symbol": "SRD",
+    "Decimals": 2
+  },
+  {
+    "Code": "SSP",
+    "Name": "South Sudanese Pound",
+    "Symbol": "SSP",
+    "Decimals": 2
+  },
+  {
+    "Code": "STN",
+    "Name": "Dobra",
+    "Symbol": "STN",
+    "Decimals": 2
+  },
+  {
+    "Code": "SVC",
+    "Name": "El Salvador Colon",
+    "Symbol": "SVC",
+    "Decimals": 2
+  },
+  {
+    "Code": "SYP",
+    "Name": "Syrian Pound",
+    "Symbol": "SYP",
+    "Decimals": 2
+  },
+  {
+    "Code": "SZL",
+    "Name": "Lilangeni",
+    "Symbol": "SZL",
+    "Decimals": 2
+  },
+  {
+    "Code": "THB",
+    "Name": "Baht",
+    "Symbol": "฿",
+    "Decimals": 2
+  },
+  {
+    "Code": "TJS",
+    "Name": "Somoni",
+    "Symbol": "TJS",
+    "Decimals": 2
+  },
+  {
+    "Code": "TMT",
+    "Name": "Turkmenistan New Manat",
+    "Symbol": "TMT",
+    "Decimals": 2
+  },
+  {
+    "Code": "TND",
+    "Name": "Tunisian Dinar",
+    "Symbol": "TND",
+    "Decimals": 3
+  },
+  {
+    "Code": "TOP",
+    "Name": "Pa’anga",
+    "Symbol": "TOP",
+    "Decimals": 2
+  },
+  {
+    "Code": "TRY",
+    "Name": "Turkish Lira",
+    "Symbol": "₺",
+    "Decimals": 2
+  },
+  {
+    "Code": "TTD",
+    "Name": "Trinidad and Tobago Dollar",
+    "Symbol": "TTD",
+    "Decimals": 2
+  },
+  {
+    "Code": "TWD",
+    "Name": "New Taiwan Dollar",
+    "Symbol": "NT$",
+    "Decimals": 2
+  },
+  {
+    "Code": "TZS",
+    "Name": "Tanzanian Shilling",
+    "Symbol": "TZS",
+    "Decimals": 2
+  },
+  {
+    "Code": "UAH",
+    "Name": "Hryvnia",
+    "Symbol": "₴",
+    "Decimals": 2
+  },
+  {
+    "Code": "UGX",
+    "Name": "Uganda Shilling",
+    "Symbol": "UGX",
+    "Decimals": 0
+  },
+  {
+    "Code": "USD",
+    "Name": "US Dollar",
+    "Symbol": "$",
+    "Decimals": 2
+  },
+  {
+    "Code": "USN",
+    "Name": "US Dollar (Next day)",
+    "Symbol": "USN",
+    "Decimals": 2
+  },
+  {
+    "Code": "UYI",
+    "Name": "Uruguay Peso en Unidades Indexadas (UI)",
+    "Symbol": "UYI",
+    "Decimals": 0
+  },
+  {
+    "Code": "UYU",
+    "Name": "Peso Uruguayo",
+    "Symbol": "UYU",
+    "Decimals": 2
+  },
+  {
+    "Code": "UYW",
+    "Name": "Unidad Previsional",
+    "Symbol": "UYW",
+    "Decimals": 4
+  },
+  {
+    "Code": "UZS",
+    "Name": "Uzbekistan Sum",
+    "Symbol": "UZS",
+    "Decimals": 2
+  },
+  {
+    "Code": "VED",
+    "Name": "Bolívar Soberano",
+    "Symbol": "VED",
+    "Decimals": 2
+  },
+  {
+    "Code": "VES",
+    "Name": "Bolívar Soberano",
+    "Symbol": "VES",
+    "Decimals": 2
+  },
+  {
+    "Code": "VND",
+    "Name": "Dong",
+    "Symbol": "₫",
+    "Decimals": 0
+  },
+  {
+    "Code": "VUV",
+    "Name": "Vatu",
+    "Symbol": "VUV",
+    "Decimals": 0
+  },
+  {
+    "Code": "WST",
+    "Name": "Tala",
+    "Symbol": "WST",
+    "Decimals": 2
+  },
+  {
+    "Code": "XAD",
+    "Name": "Arab Accounting Dinar",
+    "Symbol": "XAD",
+    "Decimals": 2
+  },
+  {
+    "Code": "XAF",
+    "Name": "CFA Franc BEAC",
+    "Symbol": "XAF",
+    "Decimals": 0
+  },
+  {
+    "Code": "XCD",
+    "Name": "East Caribbean Dollar",
+    "Symbol": "XCD",
+    "Decimals": 2
+  },
+  {
+    "Code": "XCG",
+    "Name": "Caribbean Guilder",
+    "Symbol": "XCG",
+    "Decimals": 2
+  },
+  {
+    "Code": "XOF",
+    "Name": "CFA Franc BCEAO",
+    "Symbol": "XOF",
+    "Decimals": 0
+  },
+  {
+    "Code": "XPF",
+    "Name": "CFP Franc",
+    "Symbol": "XPF",
+    "Decimals": 0
+  },
+  {
+    "Code": "YER",
+    "Name": "Yemeni Rial",
+    "Symbol": "YER",
+    "Decimals": 2
+  },
+  {
+    "Code": "ZAR",
+    "Name": "South African Rand",
+    "Symbol": "R",
+    "Decimals": 2
+  },
+  {
+    "Code": "ZMW",
+    "Name": "Zambian Kwacha",
+    "Symbol": "ZMW",
+    "Decimals": 2
+  },
+  {
+    "Code": "ZWG",
+    "Name": "Zimbabwe Gold",
+    "Symbol": "ZWG",
+    "Decimals": 2
+  }
+]

@@ -40,7 +40,7 @@ public sealed class LocalStorage(DatabaseLocation location) : ILocalStorage
 
     public Task<string?> DailyBackup(string destination, int retention, DateOnly date) => location.Run(() =>
     {
-        if (retention is < 1 or > 3650) throw new BusinessException("تعداد نسخه‌های روزانه باید بین ۱ و ۳۶۵۰ باشد.");
+        if (retention is < 1 or > 3650) throw new BusinessException("Keep between 1 and 3,650 daily backups.");
         Directory.CreateDirectory(destination);
         string stamp = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         string name = $"commission-daily-{stamp}.db";
@@ -64,7 +64,7 @@ public sealed class LocalStorage(DatabaseLocation location) : ILocalStorage
     {
         string original = Path.GetFullPath(source);
         if (string.Equals(original, location.FilePath, StringComparison.OrdinalIgnoreCase))
-            throw new BusinessException("پایگاه داده در حال استفاده را به‌عنوان پشتیبان انتخاب نکنید.");
+            throw new BusinessException("Choose a backup file outside the active database.");
         string stage = Path.Combine(Path.GetDirectoryName(location.FilePath)!, $"restore-{Guid.NewGuid():N}.db");
 
         try
@@ -99,9 +99,9 @@ public sealed class LocalStorage(DatabaseLocation location) : ILocalStorage
             var applied = (await db.Database.GetAppliedMigrationsAsync()).ToArray();
             var known = db.Database.GetMigrations().ToArray();
             if (applied.Except(known).Any())
-                throw new BusinessException("پایگاه داده به نسخه جدیدتری از برنامه نیاز دارد.");
+                throw new BusinessException("This database requires a newer version of Commission Manager.");
             if (applied.Length == 0 && HasUserTables(location.FilePath))
-                throw new BusinessException("ساختار پایگاه داده شناسایی نشد.");
+                throw new BusinessException("The database format could not be recognized.");
             if ((await db.Database.GetPendingMigrationsAsync()).Any())
                 CreateBackup(location.Backups, "before-migration", requireSchema: false);
         }
@@ -179,21 +179,24 @@ public sealed class LocalStorage(DatabaseLocation location) : ILocalStorage
         using var connection = new SqliteConnection(DatabaseLocation.Connection(path, SqliteOpenMode.ReadOnly));
         connection.Open();
         using var command = connection.CreateCommand();
+        command.CommandText = "PRAGMA application_id";
+        if (Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture) != 1129137486)
+            throw new BusinessException("This is not a Commission Manager International database.");
         command.CommandText = "PRAGMA integrity_check";
         if (!Equals(command.ExecuteScalar(), "ok"))
-            throw new BusinessException("آزمون سلامت فایل پایگاه داده ناموفق بود.");
+            throw new BusinessException("The database did not pass the integrity check.");
         command.CommandText = "PRAGMA foreign_key_check";
         using (var reader = command.ExecuteReader())
-            if (reader.Read()) throw new BusinessException("ارجاع‌های داخلی فایل پایگاه داده معتبر نیست.");
+            if (reader.Read()) throw new BusinessException("The database contains invalid references.");
         if (!requireSchema) return;
 
         using var db = OpenAt(path);
         var applied = db.Database.GetAppliedMigrations().ToArray();
         if (applied.Length == 0 || !applied.SequenceEqual(db.Database.GetMigrations().Take(applied.Length)))
-            throw new BusinessException("فایل پشتیبان با این نسخه سازگار نیست.");
+            throw new BusinessException("The backup is incompatible with this edition.");
         var actual = ReadSchema(connection);
         if (RequiredSchema(applied[^1]).Any(expected => !actual.TryGetValue(expected.Key, out string? sql) || sql != expected.Value))
-            throw new BusinessException("ساختار یا قفل‌های مالی فایل پایگاه داده معتبر نیست.");
+            throw new BusinessException("The database schema or financial protections are invalid.");
         command.CommandText = """
             SELECT EXISTS (
                 SELECT 1 FROM SalesPeriods p WHERE p.Status = 1 AND NOT EXISTS
@@ -206,7 +209,7 @@ public sealed class LocalStorage(DatabaseLocation location) : ILocalStorage
                 WHERE p.Status = 1 AND (cs.PerformanceId IS NULL OR cr.PerformanceId IS NULL OR sr.PerformanceId IS NULL))
             """;
         if (Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture) != 0)
-            throw new BusinessException("سوابق مالی نهایی در فایل پایگاه داده کامل نیست.");
+            throw new BusinessException("Finalized financial records in the backup are incomplete.");
         if (!actual.ContainsKey("MethodComponents")) return;
         command.CommandText = """
             SELECT EXISTS (
@@ -219,6 +222,6 @@ public sealed class LocalStorage(DatabaseLocation location) : ILocalStorage
             )
             """;
         if (Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture) != 0)
-            throw new BusinessException("سوابق مؤلفه‌های دوره در فایل پایگاه داده کامل نیست.");
+            throw new BusinessException("Period component records in the backup are incomplete.");
     }
 }

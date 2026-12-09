@@ -1,61 +1,47 @@
-param([string]$Dotnet = 'dotnet', [string]$InnoCompiler = 'ISCC', [switch]$PublishOnly)
+param([string]$Dotnet = 'dotnet', [string]$InnoCompiler = 'ISCC', [switch]$NoRestore, [string]$PublishedSource)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$artifacts = Join-Path $root 'artifacts'
-$stable = Join-Path $artifacts 'app'
-$token = [Guid]::NewGuid().ToString('N')
-$stage = Join-Path $artifacts "app-next-$token"
-$previous = Join-Path $artifacts "app-previous-$token"
-$exe = Join-Path $stable 'CommissionManager.App.exe'
+$distribution = Join-Path $root 'artifacts/distribution/english'
+$published = Join-Path $distribution 'app'
 $project = Join-Path $root 'src/CommissionManager.App/CommissionManager.App.csproj'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
-& $Dotnet publish $project -c Release -r win-x64 --self-contained true -p:RestoreLockedMode=true -p:DebugType=none -p:DebugSymbols=false -o $stage
-if ($LASTEXITCODE -or !(Test-Path -LiteralPath (Join-Path $stage 'CommissionManager.App.exe'))) {
-    throw 'Publish failed. The current local release is available.'
+New-Item -ItemType Directory -Force -Path $distribution | Out-Null
+$stage = Join-Path $distribution ('staging-' + [guid]::NewGuid().ToString('N'))
+if ($PublishedSource) {
+    $source = (Resolve-Path -LiteralPath $PublishedSource).Path
+    if (!(Test-Path -LiteralPath (Join-Path $source 'CommissionManager.App.exe'))) {
+        throw 'The selected source is not a published International Edition.'
+    }
+    Copy-Item -LiteralPath $source -Destination $stage -Recurse
+} else {
+    [string[]]$options = if ($NoRestore) { @('--no-restore') } else { @('-p:RestoreLockedMode=true') }
+    & $Dotnet publish $project -c Release -r win-x64 --self-contained true @options -p:DebugType=none -p:DebugSymbols=false -o $stage
+    if ($LASTEXITCODE -or !(Test-Path -LiteralPath (Join-Path $stage 'CommissionManager.App.exe'))) { throw 'International publish failed.' }
+    $cache = & $Dotnet msbuild $project -nologo -getProperty:NuGetPackageRoot
+    if ($LASTEXITCODE -or !$cache) { throw 'Could not locate package notices.' }
+    & (Join-Path $PSScriptRoot 'Copy-ThirdPartyNotices.ps1') -PublishDirectory $stage -PackageDirectory $cache.Trim()
+    Copy-Item -LiteralPath (Join-Path $root 'security.example.json') -Destination $stage
+    if (Test-Path -LiteralPath (Join-Path $stage 'security.json')) { throw 'Unexpected private security configuration in staging.' }
 }
-$packageDirectory = & $Dotnet msbuild $project -nologo -getProperty:NuGetPackageRoot
-if ($LASTEXITCODE -or !$packageDirectory) { throw 'Could not locate restored package notices.' }
-& (Join-Path $PSScriptRoot 'Copy-ThirdPartyNotices.ps1') -PublishDirectory $stage -PackageDirectory $packageDirectory.Trim()
-$template = Join-Path $root 'security.example.json'
-$config = Join-Path $root 'security.json'
-if (!(Test-Path -LiteralPath $config)) { [IO.File]::Copy($template, $config, $false) }
-$stableSecurity = Join-Path $stable 'security.json'
-$fallback = if (Test-Path -LiteralPath $stableSecurity) { $stableSecurity } else { $template }
-Copy-Item -LiteralPath $fallback -Destination (Join-Path $stage 'security.json')
-if (Get-Process -Name 'CommissionManager.App' -ErrorAction SilentlyContinue | Where-Object Path -eq $exe) {
-    throw 'Close the running local release and retry publishing.'
+$private = Get-ChildItem -LiteralPath $stage -Recurse -File | Where-Object {
+    $_.Name -in @('security.json','settings.json','currency.json') -or $_.Name -match '\.(db(?:-(?:wal|shm))?|sqlite|xlsx|log|lnk|pfx)$'
 }
-if (Test-Path -LiteralPath $stable) { Move-Item -LiteralPath $stable -Destination $previous }
-try { Move-Item -LiteralPath $stage -Destination $stable }
+if ($private) { throw 'The staged app contains private or generated data.' }
+$former = Join-Path $distribution ('previous-' + [guid]::NewGuid().ToString('N'))
+if (Test-Path -LiteralPath $published) { Move-Item -LiteralPath $published -Destination $former }
+try { Move-Item -LiteralPath $stage -Destination $published }
 catch {
-    if (Test-Path -LiteralPath $previous) { Move-Item -LiteralPath $previous -Destination $stable }
+    if (Test-Path -LiteralPath $former) { Move-Item -LiteralPath $former -Destination $published }
     throw
 }
 
-$shell = New-Object -ComObject WScript.Shell
-$link = $shell.CreateShortcut((Join-Path $root 'Commission Manager.lnk'))
-$link.TargetPath = $exe
-$link.Arguments = '--security-config "' + $config + '"'
-$link.WorkingDirectory = $stable
-$link.IconLocation = "$exe,0"
-$link.Description = 'Commission Manager'
-$link.Save()
-
-if (!$PublishOnly) {
-    & $InnoCompiler /Q (Join-Path $root 'installer/CommissionManager.iss')
-    if ($LASTEXITCODE) { throw 'Installer compilation failed.' }
-    $zip = Join-Path $artifacts 'CommissionManager-win-x64.zip'
-    $stagedZip = Join-Path $artifacts "portable-$token.zip"
-    tar.exe -a -cf $stagedZip --exclude './security.json' -C $stable .
-    if ($LASTEXITCODE) { throw 'Portable archive compilation failed.' }
-    $archive = [IO.Compression.ZipFile]::Open($stagedZip, [IO.Compression.ZipArchiveMode]::Update)
-    try {
-        if ($archive.Entries | Where-Object { $_.Name -eq 'security.json' }) { throw 'Unexpected security configuration in portable staging.' }
-        [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $template, 'security.example.json')
-    }
-    finally { $archive.Dispose() }
-    [IO.File]::Move($stagedZip, $zip, $true)
-    Get-FileHash -Algorithm SHA256 -LiteralPath $zip,(Join-Path $artifacts 'installer/CommissionManager-Setup-win-x64.exe') |
-        ForEach-Object { "$($_.Hash.ToLowerInvariant())  $([IO.Path]::GetFileName($_.Path))" } |
-        Set-Content -LiteralPath (Join-Path $artifacts 'SHA256SUMS.txt')
-}
+& $InnoCompiler /Q (Join-Path $root 'installer/CommissionManager.iss')
+if ($LASTEXITCODE) { throw 'International installer compilation failed.' }
+$zip = Join-Path $distribution 'CommissionManager-English-win-x64.zip'
+$temp = Join-Path $distribution ('portable-' + [guid]::NewGuid().ToString('N') + '.zip')
+[IO.Compression.ZipFile]::CreateFromDirectory($published, $temp)
+[IO.File]::Move($temp, $zip, $true)
+$setup = Join-Path $distribution 'CommissionManager-English-Setup-win-x64.exe'
+Get-FileHash -Algorithm SHA256 -LiteralPath $zip,$setup |
+    ForEach-Object { "$($_.Hash.ToLowerInvariant())  $([IO.Path]::GetFileName($_.Path))" } |
+    Set-Content -LiteralPath (Join-Path $distribution 'SHA256SUMS-English.txt') -Encoding utf8

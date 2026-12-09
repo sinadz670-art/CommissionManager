@@ -11,12 +11,13 @@ public partial class MainWindow
     private bool creatingMethod;
     private MethodDetails? copyingMethod;
     private string newMethodName = "";
+    private CurrencyDefinition? newMethodCurrency;
     private IReadOnlyList<MethodComponent> initialComponents = [];
 
     private async Task<UIElement> Methods()
     {
         var methods = await vm.Store.Methods();
-        if (methods.Count == 0 && !creatingMethod) return WithHeader(Toolbar(Action("روش جدید", NewMethod, true)), Secondary("ابتدا یک روش پورسانت ایجاد کنید."));
+        if (methods.Count == 0 && !creatingMethod) return WithHeader(Toolbar(Action("Add Method", NewMethod, true)), Secondary("Add a commission method to get started."));
         if (!creatingMethod && !methods.Any(m => m.Id == methodId)) methodId = methods.First().Id;
         MethodDetails? detail = creatingMethod ? copyingMethod : await vm.Store.Method(methodId);
 
@@ -30,10 +31,10 @@ public partial class MainWindow
             vm.Editing();
         }
 
-        var toolbar = Toolbar(Action("روش جدید", NewMethod, true));
+        var toolbar = Toolbar(Action("Add Method", NewMethod, true));
         if (detail is not null && !creatingMethod)
         {
-            toolbar.Children.Add(Action("تکثیر روش", async () =>
+            toolbar.Children.Add(Action("Duplicate method", async () =>
             {
                 if (vm.Dirty && !Discard()) return;
                 creatingMethod = true;
@@ -41,25 +42,25 @@ public partial class MainWindow
                 await Navigate(Screen.Methods, false);
             }));
             if (!detail.Method.Archived)
-                toolbar.Children.Add(Action("بایگانی روش", async () =>
+                toolbar.Children.Add(Action("Archive method", async () =>
                 {
-                    if (!Confirm("روش انتخابی بایگانی شود؟")) return;
+                    if (!Confirm("Archive the selected method?")) return;
                     await vm.Store.ArchiveMethod(detail.Method.Id);
-                    vm.Persisted("روش بایگانی شد.");
+                    vm.Persisted("Method archived.");
                     await Navigate(Screen.Methods, false);
                 }));
-            toolbar.Children.Add(Action("حذف روش استفاده‌نشده", async () =>
+            toolbar.Children.Add(Action("Delete unused method", async () =>
             {
-                if (!Confirm("روش انتخابی برای همیشه حذف شود؟")) return;
+                if (!Confirm("Permanently delete the selected method?")) return;
                 await vm.Store.DeleteMethod(detail.Method.Id);
-                vm.Persisted("روش حذف شد.");
+                vm.Persisted("Method deleted.");
                 await Navigate(Screen.Methods, false);
             }));
         }
 
         var tabs = new TabControl();
         var tabItems = methods.Select(x => new TabItem { Header = x.Label, Tag = x.Id }).ToList();
-        if (creatingMethod) tabItems.Add(new TabItem { Header = "روش جدید", Tag = 0L });
+        if (creatingMethod) tabItems.Add(new TabItem { Header = "Add Method", Tag = 0L });
         foreach (var item in tabItems) tabs.Items.Add(item);
         var active = tabItems.Single(x => (long)x.Tag == (creatingMethod ? 0L : methodId));
         active.Content = MethodEditor(detail);
@@ -86,19 +87,20 @@ public partial class MainWindow
     private UIElement MethodEditor(MethodDetails? detail)
     {
         bool readOnly = !creatingMethod && detail?.Method.Archived == true;
+        var currency = detail?.Method.Currency ?? newMethodCurrency ?? vm.Currencies.Default!;
         var panel = Stack();
         panel.Margin = new Thickness(9);
-        var methodName = Entry("نام روش", detail is null ? newMethodName : creatingMethod ? detail.Method.Name + " (کپی)" : detail.Method.Name, !readOnly, 270);
+        var methodName = Entry("Method name", detail is null ? newMethodName : creatingMethod ? detail.Method.Name + " (Copy)" : detail.Method.Name, !readOnly, 270);
         methodName.IsReadOnly = readOnly;
-        panel.Children.Add(Toolbar(Field("نام روش", methodName),
-            Secondary(creatingMethod ? "نسخه اول" : $"نسخه {Num(detail!.Method.Version)}")));
+        panel.Children.Add(Toolbar(Field("Method name", methodName),
+            Secondary(creatingMethod ? $"Version 1 · {currency.Label}" : $"Version {Num(detail!.Method.Version)} · {currency.Label}")));
 
         var list = Stack();
         var edits = new List<ComponentEditor>();
         if (!readOnly)
         {
             var kind = Choice(Enum.GetValues<ComponentType>(), MethodComponent.Label, ComponentType.PeriodCommission);
-            panel.Children.Add(Toolbar(Field("نوع مؤلفه", kind), Action("افزودن مؤلفه", () =>
+            panel.Children.Add(Toolbar(Field("Component type", kind), Action("Add component", () =>
             {
                 Add(MethodComponent.Create(Selected<ComponentType>(kind)), true);
                 vm.Editing();
@@ -121,31 +123,31 @@ public partial class MainWindow
                     item.Container.BringIntoView();
                     return;
                 }
-                var configuration = MethodRules.Configured(edits.Select(ReadComponent).ToArray());
-                methodId = await vm.Store.SaveMethod(creatingMethod ? 0 : detail!.Method.Id, methodName.Text, configuration, detail?.Method.VersionId ?? 0);
+                var configuration = MethodRules.Configured(edits.Select(item => ReadComponent(item, currency)).ToArray());
+                methodId = await vm.Store.SaveMethod(creatingMethod ? 0 : detail!.Method.Id, methodName.Text, configuration, detail?.Method.VersionId ?? 0, currency);
                 creatingMethod = false;
                 copyingMethod = null;
                 initialComponents = [];
-                vm.Persisted("نسخه روش پورسانت ذخیره شد.");
+                vm.Persisted("Commission method version saved.");
                 await Navigate(Screen.Methods, false);
             };
-            panel.Children.Add(Toolbar(Action("ذخیره نسخه روش", savePage, true)));
+            panel.Children.Add(Toolbar(Action("Save method version", savePage, true)));
         }
         return Scroller(panel);
 
         void Add(MethodComponent component, bool expanded)
         {
             var content = Stack();
-            var display = Entry("نام نمایشی مؤلفه", component.DisplayName, !readOnly, 310);
+            var display = Entry("Component display name", component.DisplayName, !readOnly, 310);
             display.IsReadOnly = readOnly;
             var container = new Expander { Header = component.DisplayName, Content = content, IsExpanded = expanded, Margin = new Thickness(0, 4, 0, 4) };
             display.TextChanged += (_, _) => container.Header = display.Text;
-            var controls = Toolbar(Field("نام نمایشی مؤلفه", display), Secondary(MethodComponent.Label(component.Type)));
+            var controls = Toolbar(Field("Component display name", display), Secondary(MethodComponent.Label(component.Type)));
             content.Children.Add(controls);
             var rows = component.Type switch
             {
                 ComponentType.PeriodCommission => new ObservableCollection<LevelEdit>(component.Commission.Count == 0
-                    ? [new LevelEdit { Name = FinancialLimits.Standard, IsStandard = true, Threshold = "۱۰۰", Multiplier = "۱۰۰" }]
+                    ? [new LevelEdit { Name = FinancialLimits.Standard, IsStandard = true, Threshold = "100", Multiplier = "100" }]
                     : component.Commission.Select(x => new LevelEdit
                 {
                     Name = x.Name, IsStandard = x.Name == FinancialLimits.Standard, Threshold = Num(x.SalesMultiplier),
@@ -153,40 +155,40 @@ public partial class MainWindow
                 })),
                 ComponentType.ProductSales => new ObservableCollection<LevelEdit>(component.Products.Select(x => new LevelEdit
                 {
-                    Name = x.Name, Threshold = Num(x.MinimumQuantity), Multiplier = Num(x.Reward)
+                    Name = x.Name, Threshold = Num(x.MinimumQuantity), Multiplier = currency.Number(x.Reward)
                 })),
                 _ => RewardEdits(component.Recruitment.Count == 0 ? null : component.Recruitment)
             };
             var columns = component.Type switch
             {
-                ComponentType.PeriodCommission => new[] { ("نام سطح", nameof(LevelEdit.Name)), ("ضریب مبلغ سطح ٪", nameof(LevelEdit.Threshold)),
-                    ("ضریب پورسانت سطح ٪", nameof(LevelEdit.Multiplier)), ("ضریب مسئول فروش ٪", nameof(LevelEdit.Supervisor)) },
-                ComponentType.ProductSales => [("نام سطح", nameof(LevelEdit.Name)), ("حداقل تعداد کالا", nameof(LevelEdit.Threshold)),
-                    ("مبلغ ثابت پاداش (ریال)", nameof(LevelEdit.Multiplier))],
-                _ => [("نام سطح", nameof(LevelEdit.Name)), ("حداقل تعداد", nameof(LevelEdit.Threshold)), ("ضریب پاداش ٪", nameof(LevelEdit.Multiplier))]
+                ComponentType.PeriodCommission => new[] { ("Tier name", nameof(LevelEdit.Name)), ("Sales target multiplier (%)", nameof(LevelEdit.Threshold)),
+                    ("Commission multiplier (%)", nameof(LevelEdit.Multiplier)), ("Supervisor multiplier (%)", nameof(LevelEdit.Supervisor)) },
+                ComponentType.ProductSales => [("Tier name", nameof(LevelEdit.Name)), ("Minimum units sold", nameof(LevelEdit.Threshold)),
+                    ($"Fixed reward amount ({currency.Code})", nameof(LevelEdit.Multiplier))],
+                _ => [("Tier name", nameof(LevelEdit.Name)), ("Minimum count", nameof(LevelEdit.Threshold)), ("Reward multiplier (%)", nameof(LevelEdit.Multiplier))]
             };
-            var table = RuleEditor(content, rows, readOnly, component.Type, columns);
+            var table = RuleEditor(content, rows, readOnly, component.Type, currency, columns);
             var item = new ComponentEditor(component, display, container, rows, table.Validate, table.ClearValidation);
             edits.Add(item);
             list.Children.Add(container);
             EnableRuleTabNavigation([table.Grid]);
             if (readOnly) return;
-            controls.Children.Add(Action("تکثیر مؤلفه", () =>
+            controls.Children.Add(Action("Duplicate component", () =>
             {
                 if (!table.Validate()) return;
-                var copy = ReadComponent(item);
-                Add(copy with { Id = Guid.NewGuid().ToString("N"), DisplayName = copy.DisplayName + " (کپی)" }, true);
+                var copy = ReadComponent(item, currency);
+                Add(copy with { Id = Guid.NewGuid().ToString("N"), DisplayName = copy.DisplayName + " (Copy)" }, true);
                 vm.Editing();
             }));
-            controls.Children.Add(Action("حذف مؤلفه", () =>
+            controls.Children.Add(Action("Delete component", () =>
             {
-                if (!Confirm($"مؤلفه «{display.Text}» از این نسخه حذف شود؟")) return;
+                if (!Confirm($"Remove {display.Text} from this version?")) return;
                 edits.Remove(item);
                 list.Children.Remove(container);
                 vm.Editing();
             }));
-            controls.Children.Add(Action("انتقال مؤلفه به بالا", () => Move(-1)));
-            controls.Children.Add(Action("انتقال مؤلفه به پایین", () => Move(1)));
+            controls.Children.Add(Action("Move component up", () => Move(-1)));
+            controls.Children.Add(Action("Move component down", () => Move(1)));
 
             void Move(int direction)
             {
@@ -202,20 +204,20 @@ public partial class MainWindow
         }
     }
 
-    private MethodComponent ReadComponent(ComponentEditor editor)
+    private MethodComponent ReadComponent(ComponentEditor editor, CurrencyDefinition currency)
     {
         var component = editor.Component with { DisplayName = editor.Name.Text };
         return component.Type switch
         {
             ComponentType.PeriodCommission => component with
             {
-                Commission = editor.Rows.Select(x => new CommissionRule(x.Name, ParseEdit(x.Threshold, "ضریب مبلغ"),
-                    ParseEdit(x.Multiplier, "ضریب پورسانت"), ParseEdit(x.Supervisor, "ضریب مسئول فروش"))).ToArray()
+                Commission = editor.Rows.Select(x => new CommissionRule(x.Name, ParseEdit(x.Threshold, "Sales target multiplier"),
+                    ParseEdit(x.Multiplier, "Commission multiplier"), ParseEdit(x.Supervisor, "Supervisor multiplier"))).ToArray()
             },
             ComponentType.ProductSales => component with
             {
-                Products = editor.Rows.Select(x => new ProductLevel(x.Name, (int)ParseEdit(x.Threshold, "حداقل تعداد کالا"),
-                    (long)ParseEdit(x.Multiplier, "مبلغ ثابت پاداش"))).ToArray()
+                Products = editor.Rows.Select(x => new ProductLevel(x.Name, (int)ParseEdit(x.Threshold, "Minimum units sold"),
+                    Minor(currency, x.Multiplier))).ToArray()
             },
             _ => component with { Recruitment = RewardRules(editor.Rows) }
         };
@@ -228,18 +230,22 @@ public partial class MainWindow
     {
         var dialog = new Window
         {
-            Title = "ایجاد روش پورسانت", Owner = this, WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            FlowDirection = FlowDirection.RightToLeft, SizeToContent = SizeToContent.Height, Width = 560,
+            Title = "Create a commission method", Owner = this, WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            FlowDirection = FlowDirection.LeftToRight, SizeToContent = SizeToContent.Height, Width = 560,
             ResizeMode = ResizeMode.NoResize, FontFamily = FontFamily, ShowInTaskbar = false
         };
         dialog.SetResourceReference(BackgroundProperty, "ApplicationBackgroundBrush");
         dialog.SetResourceReference(ForegroundProperty, "TextFillColorPrimaryBrush");
         var panel = Stack();
         panel.Margin = new Thickness(18);
-        var name = Entry("نام روش", "", false, 350);
-        panel.Children.Add(Field("نام روش", name));
+        var name = Entry("Method name", "", false, 350);
+        panel.Children.Add(Field("Method name", name));
+        var knownCurrencies = vm.Currencies.Options;
+        var picker = Choice(knownCurrencies.Select(x => x.Code), code => knownCurrencies.Single(x => x.Code == code).Label,
+            vm.Currencies.Default!.Code);
+        panel.Children.Add(Field("Method currency", picker));
         var fields = Enum.GetValues<ComponentType>().Select(type =>
-            (Type: type, Box: NumberEntry(MethodComponent.Label(type), type == ComponentType.ProductSales ? "۰" : "۱", track: false))).ToArray();
+            (Type: type, Box: NumberEntry(MethodComponent.Label(type), type == ComponentType.ProductSales ? "0" : "1", track: false))).ToArray();
         foreach (var field in fields) panel.Children.Add(Field(MethodComponent.Label(field.Type), field.Box));
         var preview = Secondary("");
         var error = Text("", 13);
@@ -258,25 +264,26 @@ public partial class MainWindow
             return quantities.Sum(x => (long)x) <= int.MaxValue;
         }
         void Preview() => preview.Text = Counts(out var quantities)
-            ? $"پیش‌نمایش · {Num(quantities.Sum())} مؤلفه\n" + string.Join("  ·  ", fields.Zip(quantities)
+            ? $"Preview · {Num(quantities.Sum())} components\n" + string.Join("  ·  ", fields.Zip(quantities)
                 .Where(pair => pair.Second > 0).Select(pair => $"{MethodComponent.Label(pair.First.Type)} × {Num(pair.Second)}"))
-            : "تعداد صحیح و نامنفی وارد کنید.";
+            : "Enter nonnegative whole numbers.";
         foreach (var field in fields) field.Box.TextChanged += (_, _) => Preview();
         Preview();
-        var submit = new Wpf.Ui.Controls.Button { Content = "ایجاد روش", IsDefault = true };
+        var submit = new Wpf.Ui.Controls.Button { Content = "Create method", IsDefault = true };
         submit.Click += (_, _) =>
         {
             if (name.Text.Trim().Length is < 1 or > 120 || !Counts(out var quantities))
             {
-                error.Text = "نام روش و تعداد مؤلفه‌ها را بررسی کنید.";
+                error.Text = "Check the method name and component counts.";
                 return;
             }
             newMethodName = name.Text;
+            newMethodCurrency = knownCurrencies.Single(x => x.Code == Selected<string>(picker));
             initialComponents = fields.SelectMany((field, i) => Enumerable.Range(1, quantities[i]).Select(n =>
                 MethodComponent.Create(field.Type, quantities[i] > 1 ? $"{MethodComponent.Label(field.Type)} {Num(n)}" : null))).ToArray();
             dialog.DialogResult = true;
         };
-        panel.Children.Add(Toolbar(submit, new Wpf.Ui.Controls.Button { Content = "انصراف", IsCancel = true }));
+        panel.Children.Add(Toolbar(submit, new Wpf.Ui.Controls.Button { Content = "Cancel", IsCancel = true }));
         dialog.Content = panel;
         dialog.Loaded += (_, _) => name.Focus();
         return dialog.ShowDialog() == true;
@@ -284,7 +291,7 @@ public partial class MainWindow
 
 
     private (DataGrid Grid, Func<bool> Validate, Action ClearValidation) RuleEditor(StackPanel panel,
-        ObservableCollection<LevelEdit> rows, bool readOnly, ComponentType type,
+        ObservableCollection<LevelEdit> rows, bool readOnly, ComponentType type, CurrencyDefinition currency,
         params (string Label, string Property)[] columns)
     {
         var stack = Stack();
@@ -299,13 +306,13 @@ public partial class MainWindow
         grid.PreparingCellForEdit += (_, e) =>
         {
             if (e.EditingElement is not TextBox box) return;
-            if (e.Column.DisplayIndex > 0) NumericEntry.Attach(box, fraction: !(IsCount(e.Column) || IsAmount(e.Column)));
+            if (e.Column.DisplayIndex > 0) NumericEntry.Attach(box, fraction: !IsCount(e.Column) && (!IsAmount(e.Column) || currency.Decimals > 0));
             box.TextChanged += (_, _) => vm.Editing();
         };
         grid.CellEditEnding += (_, _) => validation.Visibility = Visibility.Collapsed;
 
-        bool ValidNumber(string input, DataGridColumn column) => NumericInput.TryParse(input, out var value) && value >= 0
-            && (IsCount(column) || IsAmount(column) ? value <= (IsAmount(column) ? FinancialLimits.MaxInput : int.MaxValue) && decimal.Truncate(value) == value
+        bool ValidNumber(string input, DataGridColumn column) => IsAmount(column) ? currency.TryMinor(input, out _) : NumericInput.TryParse(input, out var value) && value >= 0
+            && (IsCount(column) ? value <= int.MaxValue && decimal.Truncate(value) == value
                 : value <= FinancialLimits.MaxPercentage && decimal.Truncate(value * FinancialLimits.RateScale) == value * FinancialLimits.RateScale);
         grid.MinHeight = 82;
         grid.Height = Math.Clamp(rows.Count * 34 + 50, 84, 276);
@@ -317,7 +324,7 @@ public partial class MainWindow
 
         if (!readOnly)
         {
-            stack.Children.Add(Toolbar(Action("افزودن سطح", () =>
+            stack.Children.Add(Toolbar(Action("Add Tier", () =>
             {
                 if (!CommitGrid(grid)) return;
                 var row = new LevelEdit();
@@ -325,17 +332,17 @@ public partial class MainWindow
                 validation.Visibility = Visibility.Collapsed;
                 SelectRuleCell(grid, row, grid.Columns[0]);
                 vm.Editing();
-            }), Action("حذف سطح", () =>
+            }), Action("Delete tier", () =>
             {
                 if (grid.CurrentCell.Item is not LevelEdit item || !CommitGrid(grid)) return;
-                if (item.IsStandard) throw new BusinessException("سطح استاندارد قابل حذف نیست.");
+                if (item.IsStandard) throw new BusinessException("The standard tier cannot be deleted.");
                 int index = rows.IndexOf(item);
                 if (index < 0) return;
                 rows.RemoveAt(index);
                 validation.Visibility = Visibility.Collapsed;
                 if (rows.Count > 0) SelectRuleCell(grid, rows[Math.Min(index, rows.Count - 1)], grid.Columns[0]);
                 vm.Editing();
-            }), Action("بالا", () => Move(-1)), Action("پایین", () => Move(1))));
+            }), Action("Move up", () => Move(-1)), Action("Move down", () => Move(1))));
         }
         stack.Children.Add(grid);
         stack.Children.Add(validation);
@@ -357,7 +364,7 @@ public partial class MainWindow
         bool Validate()
         {
             if (!CommitGrid(grid))
-                return Reject("ویرایش جدول را کامل کنید یا برای لغو ویرایش Escape را بزنید.");
+                return Reject("Finish editing the table or press Escape to cancel the edit.");
             foreach (var row in rows)
             {
                 string[] values = [row.Name, row.Threshold, row.Multiplier, row.Supervisor];
@@ -366,7 +373,7 @@ public partial class MainWindow
                     var column = grid.Columns[i];
                     if (i == 0 ? !string.IsNullOrWhiteSpace(values[i]) : ValidNumber(values[i], column)) continue;
                     SelectRuleCell(grid, row, column);
-                    return Reject($"در ردیف {Num(rows.IndexOf(row) + 1)}، مقدار «{column.Header}» را کامل و اصلاح کنید.");
+                    return Reject($"Enter a valid {column.Header} value in row {Num(rows.IndexOf(row) + 1)}.");
                 }
             }
             return true;
@@ -384,11 +391,11 @@ public partial class MainWindow
     private static ObservableCollection<LevelEdit> RewardEdits(IReadOnlyList<RewardRule>? rules) =>
         new(rules?.Select(x => new LevelEdit { Name = x.Name, IsStandard = x.Name == FinancialLimits.Standard,
                 Threshold = Num(x.MinimumCount), Multiplier = Num(x.Multiplier) })
-            ?? [new LevelEdit { Name = FinancialLimits.Standard, IsStandard = true, Multiplier = "۱۰۰" }]);
+            ?? [new LevelEdit { Name = FinancialLimits.Standard, IsStandard = true, Multiplier = "100" }]);
 
     private decimal ParseEdit(string input, string label) => ReadNumber(input, label);
     private RewardRule[] RewardRules(IEnumerable<LevelEdit> rows) => rows.Select(x =>
-        new RewardRule(x.Name, (int)Whole(Entry("حداقل تعداد", x.Threshold, false), int.MaxValue), ParseEdit(x.Multiplier, "ضریب پاداش"))).ToArray();
+        new RewardRule(x.Name, (int)Whole(Entry("Minimum count", x.Threshold, false), int.MaxValue), ParseEdit(x.Multiplier, "Reward multiplier"))).ToArray();
 
     private sealed class LevelEdit
     {

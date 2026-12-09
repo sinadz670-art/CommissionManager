@@ -32,7 +32,7 @@ internal static class NumericEntry
         };
         box.PreviewTextInput += (_, e) =>
         {
-            string text = PersianDates.Latin(e.Text);
+            string text = EnglishDates.Latin(e.Text);
             e.Handled = text.Any(c => c is < '0' or > '9')
                 && !(fraction && text == "." && !UnselectedText().Contains('.'));
         };
@@ -40,12 +40,12 @@ internal static class NumericEntry
         {
             string? text = e.DataObject.GetData(DataFormats.UnicodeText) as string;
             if (text is null || !NumericInput.TryParse(text, out decimal value) || value < 0
-                || (!fraction && PersianDates.Latin(text).Contains('.')))
+                || (!fraction && EnglishDates.Latin(text).Contains('.')))
             {
                 e.CancelCommand();
                 return;
             }
-            text = PersianDates.Latin(text.Trim()).TrimStart('+').Replace(",", "", StringComparison.Ordinal);
+            text = EnglishDates.Latin(text.Trim()).TrimStart('+').Replace(",", "", StringComparison.Ordinal);
             if (text.StartsWith('-') || (text.Contains('.') && UnselectedText().Contains('.')))
             {
                 e.CancelCommand();
@@ -65,7 +65,7 @@ internal static class NumericEntry
                 box.Select(caret, 2);
         };
 
-        string UnselectedText() => PersianDates.Latin(box.Text.Remove(box.SelectionStart, box.SelectionLength));
+        string UnselectedText() => EnglishDates.Latin(box.Text.Remove(box.SelectionStart, box.SelectionLength));
     }
 
     private static int LogicalOffset(string text, int index) => text.Take(index).Count(c => c is not (',' or '٬'));

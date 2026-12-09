@@ -8,9 +8,9 @@ public sealed class CommissionEngineTests
 {
     private static readonly StandardValues Standard = new(1_000_000_000, 1, 1_000_000, 700_000);
     private static readonly MethodRules Rules = new(
-        [new("پایه", 75, 50, 20), new("استاندارد", 100, 100, 25), new("برتر", 120, 120, 30)],
-        [new("استاندارد", 2, 100), new("برتر", 4, 250)],
-        [new("استاندارد", 1, 100), new("برتر", 3, 175)]);
+        [new("پایه", 75, 50, 20), new("Standard Tier", 100, 100, 25), new("برتر", 120, 120, 30)],
+        [new("Standard Tier", 2, 100), new("برتر", 4, 250)],
+        [new("Standard Tier", 1, 100), new("برتر", 3, 175)]);
 
     private static CommissionEngine Engine() => new(new FinancialPolicy("test approved", CurrencyUnit.Rial,
         BelowThreshold.Zero, PayableRounding.AwayFromZero, 1, StandardRateSupervisorRule.Version, "75%"), new StandardRateSupervisorRule());
@@ -22,9 +22,9 @@ public sealed class CommissionEngineTests
     [InlineData(750_000_000L, "پایه", 3_750_000L)]
     [InlineData(750_000_001L, "پایه", 3_750_000L)]
     [InlineData(999_999_999L, "پایه", 5_000_000L)]
-    [InlineData(1_000_000_000L, "استاندارد", 10_000_000L)]
-    [InlineData(1_000_000_001L, "استاندارد", 10_000_000L)]
-    [InlineData(1_199_999_999L, "استاندارد", 12_000_000L)]
+    [InlineData(1_000_000_000L, "Standard Tier", 10_000_000L)]
+    [InlineData(1_000_000_001L, "Standard Tier", 10_000_000L)]
+    [InlineData(1_199_999_999L, "Standard Tier", 12_000_000L)]
     [InlineData(1_200_000_000L, "برتر", 14_400_000L)]
     [InlineData(1_200_000_001L, "برتر", 14_400_000L)]
     [InlineData(900_000_000_000_000L, "برتر", 10_800_000_000_000L)]
@@ -76,8 +76,8 @@ public sealed class CommissionEngineTests
     [Fact]
     public void RoundsPayablesIndividuallyAtMidpoint()
     {
-        var rules = new MethodRules([new("استاندارد", 100, 100, 100)], [new("پایه", 0, 50), new("استاندارد", 2, 100)],
-            [new("پایه", 0, 50), new("استاندارد", 2, 100)]);
+        var rules = new MethodRules([new("Standard Tier", 100, 100, 100)], [new("پایه", 0, 50), new("Standard Tier", 2, 100)],
+            [new("پایه", 0, 50), new("Standard Tier", 2, 100)]);
         var result = Engine().Calculate(rules, new StandardValues(1, 1, 1, 1), new PerformanceInput(50, 0, 0, 0, 0));
         Assert.Equal(1m, result.Commission);
         Assert.Equal(1m, result.Retail.Amount);
@@ -90,7 +90,7 @@ public sealed class CommissionEngineTests
     public void IndependentMethodsAndSellerStandards()
     {
         var input = new PerformanceInput(1_000_000_000, 0, 0, 2, 0);
-        var different = Rules with { Commission = [new("استاندارد", 100, 100, 70)] };
+        var different = Rules with { Commission = [new("Standard Tier", 100, 100, 70)] };
         Assert.Equal(20_000_000m, Engine().Calculate(different, Standard with { Rate = 2 }, input).Commission);
         Assert.Equal(14_000_000m, Engine().Calculate(different, Standard with { Rate = 2 }, input).Supervisor);
         Assert.Equal(2_500_000m, Engine().Calculate(Rules, Standard, input).Supervisor);

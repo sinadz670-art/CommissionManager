@@ -17,10 +17,10 @@ public sealed class PreferencesStore(DatabaseLocation location)
     {
         if (!File.Exists(path)) return;
         var loaded = JsonSerializer.Deserialize<Preferences>(File.ReadAllText(path))
-            ?? throw new InvalidDataException("فایل تنظیمات معتبر نیست.");
+            ?? throw new InvalidDataException("The application settings file is invalid.");
         if (!Enum.IsDefined(loaded.Theme) || loaded.Retention is < 1 or > 3650
             || string.IsNullOrWhiteSpace(loaded.BackupFolder) || !Path.IsPathFullyQualified(loaded.BackupFolder))
-            throw new InvalidDataException("فایل تنظیمات معتبر نیست.");
+            throw new InvalidDataException("The application settings file is invalid.");
         Current = loaded;
     }
 

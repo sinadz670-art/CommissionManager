@@ -14,10 +14,10 @@ public sealed record MethodComponent(string Id, ComponentType Type, string Displ
 
     public static string Label(ComponentType type) => type switch
     {
-        ComponentType.PeriodCommission => "پورسانت دوره",
-        ComponentType.RetailRecruitmentReward => "پاداش جذب و فعال‌سازی خرده‌فروش",
-        ComponentType.WholesaleRecruitmentReward => "پاداش جذب و فعال‌سازی عمده‌فروش",
-        ComponentType.ProductSales => "فروش کالایی",
+        ComponentType.PeriodCommission => "Sales Commission",
+        ComponentType.RetailRecruitmentReward => "Retail Recruitment Reward",
+        ComponentType.WholesaleRecruitmentReward => "Wholesale Recruitment Reward",
+        ComponentType.ProductSales => "Product Sales Reward",
         _ => throw new ArgumentOutOfRangeException(nameof(type))
     };
 

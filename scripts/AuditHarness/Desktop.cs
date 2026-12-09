@@ -33,7 +33,7 @@ internal static partial class Program
         app.Resources["AppFont"] = new FontFamily("pack://application:,,,/CommissionManager.App;component/Assets/#Vazirmatn");
         var preferences = new PreferencesStore(location);
         preferences.Save(new(DisplayTheme.Light, false, location.Backups, 30));
-        var vm = new WorkspaceViewModel(new CommissionStore(location, ApprovedRules.CreateEngine()), storage, new SellerWorkbook(), preferences);
+        var vm = new WorkspaceViewModel(new CommissionStore(location, ApprovedRules.CreateEngine()), storage, new SellerWorkbook(), preferences, new CurrencyPreferencesStore(location));
         string securityFile = Path.Combine(location.Root, "security.json");
         if (!File.Exists(securityFile)) throw new FileNotFoundException("Fixture security configuration is required.");
         var window = new MainWindow(vm, new BaseSettingsAccess(securityFile)) { Title = "Commission Manager Audit", Width = 1240, Height = 690 };
@@ -71,7 +71,7 @@ internal static partial class Program
                 if (args.Contains("interactive-seller"))
                 {
                     await NavigateOwnerPage(2, verifyReload: false);
-                    await InvokeButton("فروشنده جدید");
+                    await InvokeButton("New seller");
                     await Layout();
                     if (vm.Dirty) throw new InvalidOperationException("Opening an untouched numeric form marked it dirty.");
                     File.WriteAllText(Path.Combine(output, "numeric-form-initialization.txt"),
@@ -103,8 +103,8 @@ internal static partial class Program
                         Save(visual, Path.Combine(target, $"{entry.name}-{theme}.png"));
                         if (entry.index == 4)
                         {
-                            var ceiling = Descendants(visual).OfType<TextBlock>().Single(x => x.Text == "سقف مبلغ (شامل)");
-                            if (Descendants(visual).OfType<TextBlock>().Any(x => x.Text is "سقف مبلغ (غیرشامل)" or "ضریب مسئول فروش"))
+                            var ceiling = Descendants(visual).OfType<TextBlock>().Single(x => x.Text == "Maximum amount (inclusive)");
+                            if (Descendants(visual).OfType<TextBlock>().Any(x => x.Text is "سقف مبلغ (غیرشامل)" or "Supervisor multiplier"))
                                 throw new InvalidOperationException("Seller UI exposes an obsolete or confidential label.");
                             await ShowSection(ceiling);
                             Save(visual, Path.Combine(target, $"seller-thresholds-{theme}.png"));
@@ -162,7 +162,7 @@ internal static partial class Program
             timer.Tick += (_, _) =>
             {
                 var dialog = app.Windows.OfType<Window>().SingleOrDefault(x => x.Owner == window &&
-                    x.Title == "دسترسی به تنظیمات پایه");
+                    x.Title == "Unlock Base Settings");
                 if (dialog is null) return;
                 timer.Stop();
                 promptObserved = true;
@@ -175,7 +175,7 @@ internal static partial class Program
                         password.Password = "synthetic-wrong";
                         Save((FrameworkElement)dialog.Content, Path.Combine(target, "password-masked.png"));
                         Press(dialog, Key.Enter);
-                        if (!dialog.IsVisible || !Descendants(dialog).OfType<TextBlock>().Any(x => x.Text == "رمز عبور نادرست است."))
+                        if (!dialog.IsVisible || !Descendants(dialog).OfType<TextBlock>().Any(x => x.Text == "The password is incorrect."))
                             throw new InvalidOperationException("Wrong password did not stay blocked.");
                         Save((FrameworkElement)dialog.Content, Path.Combine(target, "password-rejected.png"));
                         File.WriteAllText(securityFile, """{"baseSettingsPassword":"synthetic-rotation"}""");
@@ -203,7 +203,7 @@ internal static partial class Program
             try { await command.ExecuteAsync(null); }
             finally { timer.Stop(); }
             if (dialogError is not null) throw dialogError;
-            if (index == 1 && (!promptObserved || vm.Title != (cancel ? previousPage : "تنظیمات پایه")))
+            if (index == 1 && (!promptObserved || vm.Title != (cancel ? previousPage : "Base Settings")))
                 throw new InvalidOperationException("The protected route did not enforce its dialog outcome.");
             if (cancel) File.AppendAllText(Path.Combine(output, "password-verification.txt"),
                 "Leaving Base Settings locked it again; the next modal appeared and WPF Escape kept the previous page." + Environment.NewLine);
@@ -219,18 +219,18 @@ internal static partial class Program
             await NavigateOwnerPage(3, verifyReload: false);
             await Layout();
             var draft = (await vm.Store.Periods()).First(x => x.Status == CommissionManager.Domain.PeriodStatus.Draft);
-            Field<ComboBox>("سال").SelectedValue = draft.Year;
-            Field<ComboBox>("ماه").SelectedValue = draft.Month;
-            Field<ComboBox>("دوره فروش").SelectedValue = draft.Id;
-            await InvokeButton("نمایش دوره");
+            Field<ComboBox>("Year").SelectedValue = draft.Year;
+            Field<ComboBox>("Month").SelectedValue = draft.Month;
+            Field<ComboBox>("Sales period").SelectedValue = draft.Id;
+            await InvokeButton("Show period");
             await Layout();
             var table = Descendants(window).OfType<DataGrid>().Single();
             table.SelectedIndex = 0;
-            await InvokeButton("ویرایش عملکرد");
+            await InvokeButton("Edit performance");
             await Layout();
-            var label = Descendants(window).OfType<TextBlock>().Single(x => x.Text == "نسخه روش دوره");
+            var label = Descendants(window).OfType<TextBlock>().Single(x => x.Text == "Assigned method version");
             if (VisualTreeHelper.GetParent(label) is not StackPanel stack ||
-                stack.Children[1] is not TextBox { IsReadOnly: true, IsTabStop: false } assigned || !assigned.Text.Contains("نسخه") ||
+                stack.Children[1] is not TextBox { IsReadOnly: true, IsTabStop: false } assigned || !assigned.Text.Contains("Version") ||
                 Descendants(stack).OfType<ComboBox>().Any() || vm.Dirty)
                 throw new InvalidOperationException("The method version is editable or initial binding changed the form state.");
             await ShowSection(label);
