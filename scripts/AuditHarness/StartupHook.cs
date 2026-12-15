@@ -62,6 +62,12 @@ public static class StartupHook
             var vm = (WorkspaceViewModel)window.DataContext;
             while (vm.Busy) await Task.Delay(50);
             string mode = Environment.GetEnvironmentVariable("COMMISSIONMANAGER_WPF_MODE") ?? "interactive";
+            if (mode is "seller-defaults" or "seller-defaults-reopen")
+            {
+                await Program.VerifySellerDefaults(window, vm, output, mode == "seller-defaults-reopen", Navigate, Layout);
+                app.Shutdown();
+                return;
+            }
             if (mode is "components" or "components-reopen")
             {
                 await Program.VerifyComponents(window, vm, output, mode == "components-reopen", Navigate, Layout);

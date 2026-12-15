@@ -108,6 +108,20 @@ namespace CommissionManager.Infrastructure.Migrations
                     b.Property<int>("Type")
                         .HasColumnType("INTEGER");
 
+                    b.Property<long?>("DefaultRate")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("DefaultReward")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("SupervisorPercent").HasColumnType("INTEGER");
+
+                    b.Property<long?>("DefaultTarget")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("UsesRewardRate")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("VersionId", "ComponentId");
 
                     b.HasIndex("VersionId", "Position")
@@ -265,6 +279,8 @@ namespace CommissionManager.Infrastructure.Migrations
 
             modelBuilder.Entity("CommissionManager.Infrastructure.PerformanceEntity", b =>
                 {
+                    b.Property<string>("SupervisorOverridesJson").HasColumnType("TEXT");
+
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
@@ -473,6 +489,8 @@ namespace CommissionManager.Infrastructure.Migrations
 
             modelBuilder.Entity("CommissionManager.Infrastructure.SettingsEntity", b =>
                 {
+                    b.Property<string>("SupervisorOverridesJson").HasColumnType("TEXT");
+
                     b.Property<long>("SellerId")
                         .HasColumnType("INTEGER");
 

@@ -88,18 +88,29 @@ public static class ReportLayout
 #if INTERNATIONAL_EDITION
         ReportCell A(decimal? value) => Amount(report.Period.Currency, value);
 #endif
+        bool shares = report.Sellers.Any(s => s.Components?.Any(c => c.Assignment.SupervisorPercent.HasValue) == true);
         var rows = new List<IReadOnlyList<ReportCell>>
         {
-            new[] { T(EditionText.Get("SellerName")), T(EditionText.Get("SellerCode")), T(EditionText.Get("SalesCommissionComponent")), T(EditionText.Get("TierReached")), T(EditionText.Get("SellerCommissionRate")),
-                T(EditionText.Get("SupervisorMultiplier_6f4479b3")), T(EditionText.Get("EffectiveSupervisorRate")), T(EditionText.Get("PeriodSales_4f204975")), T(EditionText.Get("SupervisorCommission_2ba169fb")) }
+            new[] { T(EditionText.Get("SellerName")), T(EditionText.Get("SellerCode")), T(EditionText.Get(shares ? "ComponentHeading" : "SalesCommissionComponent")), T(EditionText.Get("TierReached")), T(EditionText.Get("SellerCommissionRate")),
+                T(EditionText.Get(shares ? "RateBasis" : "SupervisorMultiplier_6f4479b3")), T(EditionText.Get(shares ? "ComponentSupervisorRate" : "EffectiveSupervisorRate")), T(EditionText.Get(shares ? "ShareBase" : "PeriodSales_4f204975")), T(EditionText.Get("SupervisorCommission_2ba169fb")) }
         };
         foreach (var seller in report.Sellers)
         {
             if (seller.Components is { } components)
             {
-                foreach (var component in components.Where(x => x.Type == ComponentType.PeriodCommission))
-                    Add(component.Name, component.AchievedLevel, component.EffectiveRate, component.CommissionBands?.SingleOrDefault(x => x.Achieved),
-                        component.SupervisorRate, component.Assignment.Actual.Sales, component.SupervisorAmount);
+                foreach (var component in components)
+                {
+                    if (shares && (component.Assignment.SupervisorPercent.HasValue || component.Type != ComponentType.PeriodCommission))
+                    {
+                        rows.Add([T(seller.Seller.Name), T(seller.Seller.Code), T(component.Name),
+                            T(component.AchievedLevel ?? EditionText.Get("BelowMinimumTier")),
+                            component.EffectiveRate is decimal rate ? P(rate) : T("—"), T(EditionText.Get("PayoutBase")),
+                            P(component.SupervisorRate ?? 0), A(component.Amount), A(component.SupervisorAmount ?? 0)]);
+                    }
+                    else if (component.Type == ComponentType.PeriodCommission)
+                        Add(component.Name, component.AchievedLevel, component.EffectiveRate, component.CommissionBands?.SingleOrDefault(x => x.Achieved),
+                            component.SupervisorRate, component.Assignment.Actual.Sales, component.SupervisorAmount);
+                }
             }
             else
             {
@@ -114,7 +125,7 @@ public static class ReportLayout
 
             void Add(string name, string? level, decimal? rate, CommissionBand? achieved, decimal? supervisorRate, long sales, decimal? amount) =>
                 rows.Add([T(seller.Seller.Name), T(seller.Seller.Code), T(name), T(level ?? EditionText.Get("BelowMinimumTier")), P(rate),
-                    achieved is null ? T("—") : P(achieved.SupervisorMultiplier), P(supervisorRate), A(sales), A(amount)]);
+                    shares ? T(EditionText.Get("LegacyTierRate")) : achieved is null ? T("—") : P(achieved.SupervisorMultiplier), P(supervisorRate), A(sales), A(amount)]);
         }
         rows.Add(Total(EditionText.Get("TotalSupervisorCommission"), report.Supervisor));
 #if INTERNATIONAL_EDITION
@@ -177,7 +188,7 @@ public static class ReportLayout
                         [T(EditionText.Get("CommissionAmount")), A(component.Amount), T(EditionText.Get("EffectiveRate")), P(component.EffectiveRate)]
                     ], true));
                     break;
-                case ComponentType.ProductSales:
+                case ComponentType.ProductSales when !assigned.Rule.UsesRewardRate:
                     var products = component.ProductBands!;
                     sections.Add(new(title, [
                         ProductRow(EditionText.Get("TierName"), x => T(x.Name)),
@@ -192,11 +203,17 @@ public static class ReportLayout
                     break;
                 default:
 #if INTERNATIONAL_EDITION
-                    var section = Rewards(title, component.Recruitment!, report.Period.Currency);
+                    var section = Rewards(title, component.Recruitment!, report.Period.Currency, assigned.Rule.UsesRewardRate);
 #else
-                    var section = Rewards(title, component.Recruitment!);
+                    var section = Rewards(title, component.Recruitment!, assigned.Rule.UsesRewardRate);
 #endif
-                    sections.Add(section with { Rows = [.. section.Rows, [T(EditionText.Get("StandardReward")), A(assigned.Standard?.Reward)]] });
+                    var rows = section.Rows.Append([T(EditionText.Get(assigned.Rule.UsesRewardRate ? "StandardProductRewardAmount" : "StandardReward")), A(assigned.Standard?.Reward)]);
+                    if (assigned.Rule.UsesRewardRate)
+                    {
+                        var appliedRate = component.Recruitment!.Levels.SingleOrDefault(x => x.Achieved)?.Multiplier;
+                        rows = rows.Append([T(EditionText.Get("ApplicableProductRate")), appliedRate is decimal coefficient ? P(coefficient) : T("—")]);
+                    }
+                    sections.Add(section with { Rows = rows.ToArray() });
                     break;
             }
         }
@@ -207,18 +224,18 @@ public static class ReportLayout
     }
 
 #if INTERNATIONAL_EDITION
-    private static ReportSection Rewards(string title, RewardBreakdown reward, CurrencyDefinition currency)
+    private static ReportSection Rewards(string title, RewardBreakdown reward, CurrencyDefinition currency, bool product = false)
     {
         ReportCell A(decimal? amount) => Amount(currency, amount);
         return new(title, [
 #else
-    private static ReportSection Rewards(string title, RewardBreakdown reward) => new(title, [
+    private static ReportSection Rewards(string title, RewardBreakdown reward, bool product = false) => new(title, [
 #endif
         RewardRow(EditionText.Get("TierName"), reward.Levels, x => T(x.Name)),
-        RewardRow(EditionText.Get("MinimumCount"), reward.Levels, x => I(x.Minimum)),
-        RewardRow(EditionText.Get("RewardMultiplier_695ee5d7"), reward.Levels, x => P(x.Multiplier)),
+        RewardRow(EditionText.Get(product ? "MinimumUnitsSold" : "MinimumCount"), reward.Levels, x => I(x.Minimum)),
+        RewardRow(EditionText.Get(product ? "ProductRewardRate" : "RewardMultiplier_695ee5d7"), reward.Levels, x => P(x.Multiplier)),
         RewardRow(EditionText.Get("TierReward_3cdf43a8"), reward.Levels, x => A(x.Amount)),
-        [T(EditionText.Get("ActualCount")), I(reward.Count), T(EditionText.Get("TierReached")), T(reward.Levels.SingleOrDefault(x => x.Achieved)?.Name ?? EditionText.Get("BelowMinimumTier"))],
+        [T(EditionText.Get(product ? "UnitsSold" : "ActualCount")), I(reward.Count), T(EditionText.Get("TierReached")), T(reward.Levels.SingleOrDefault(x => x.Achieved)?.Name ?? EditionText.Get("BelowMinimumTier"))],
         [T(EditionText.Get("FinalReward")), A(reward.Amount)]
 #if INTERNATIONAL_EDITION
         ], true);

@@ -14,7 +14,7 @@ parser.add_argument("evidence", type=Path)
 parser.add_argument("profile", type=Path)
 parser.add_argument("--reopen", action="store_true")
 parser.add_argument("--edition", choices=("Persian", "International"), default="International")
-parser.add_argument("--mode", choices=("components", "period-settings", "level-management"), default="components")
+parser.add_argument("--mode", choices=("components", "period-settings", "level-management", "seller-defaults"), default="components")
 args = parser.parse_args()
 profile = args.profile.resolve()
 prefix = "CMEN-" if args.edition == "International" else "CM-"
@@ -41,7 +41,14 @@ os.environ["COMMISSIONMANAGER_TEST_PROFILE"] = str(profile)
 os.environ["COMMISSIONMANAGER_WPF_EVIDENCE"] = str(output)
 os.environ["DOTNET_STARTUP_HOOKS"] = str(args.hook.resolve())
 os.environ["CMEN_SYNTHETIC_PASSWORD"] = password
-if args.edition == "International":
+if args.mode == "seller-defaults":
+    mode = "seller-defaults-reopen" if args.reopen else args.mode
+    if args.edition == "International" and not args.reopen:
+        config.parent.mkdir()
+        config.write_text(json.dumps({"baseSettingsPassword": password}), encoding="utf-8")
+        usd = {"Code": "USD", "Name": "US Dollar", "Symbol": "$", "Decimals": 2}
+        (config.parent / "currency.json").write_text(json.dumps({"Default": usd, "Definitions": [usd]}), encoding="utf-8")
+elif args.edition == "International":
     mode = "english-reopen" if args.reopen else "english-desktop"
 else:
     mode = {"components": "components-reopen", "period-settings": "period-reopen",
@@ -84,7 +91,7 @@ try:
     if not kernel.CreateProcessW(str(exe), command, None, None, False, 0, None, str(exe.parent),
                                  c.byref(startup), c.byref(process)):
         raise c.WinError(c.get_last_error())
-    if kernel.WaitForSingleObject(process.process, 95_000) == 0x102:
+    if kernel.WaitForSingleObject(process.process, 180_000) == 0x102:
         kernel.TerminateProcess(process.process, 124)
         raise TimeoutError("The isolated desktop application did not exit.")
     status = w.DWORD()

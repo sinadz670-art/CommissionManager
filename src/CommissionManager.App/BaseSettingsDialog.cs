@@ -26,7 +26,7 @@ public partial class MainWindow
         dialog.SetResourceReference(ForegroundProperty, "TextFillColorPrimaryBrush");
         var content = new StackPanel { Margin = new Thickness(20) };
         content.Children.Add(Text(EditionText.Get("BaseSettingsPassword"), 16, true));
-        var password = new PasswordBox { Margin = new Thickness(0, 10, 0, 8), MinHeight = 36, Padding = new Thickness(8) };
+        var password = new PasswordBox { Margin = new Thickness(0, 10, 0, 8), FontSize = 16, MinHeight = 40, Padding = new Thickness(8) };
         AutomationProperties.SetName(password, EditionText.Get("BaseSettingsPassword"));
         content.Children.Add(password);
         var error = Text("", 13);

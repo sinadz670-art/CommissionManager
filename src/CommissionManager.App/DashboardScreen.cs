@@ -75,7 +75,7 @@ public partial class MainWindow
             root.Children.Add(Text(EditionText.Get("SellerPerformanceComparison"), 16, true));
             var rows = report.Sellers.Select(x => new DashboardRow(x)).ToArray();
             var comparison = Table(rows, (EditionText.Get("Seller"), "Seller"), (EditionText.Get("Sales"), "Sales"), (EditionText.Get("Commission_9f81ba54"), "Commission"), (EditionText.Get("TotalBenefits"), "Benefits"));
-            comparison.Height = Math.Clamp(rows.Length * 34 + 45, 95, 240);
+            comparison.Height = Math.Clamp(rows.Length * 40 + 60, 95, 240);
             root.Children.Add(Surface(comparison, new Thickness(0)));
         }
         else root.Children.Add(Secondary(EditionText.Get("NoSellerPerformanceHasBeenRecordedForThisPeriod")));
@@ -118,7 +118,7 @@ public partial class MainWindow
 #endif
     {
         var box = Stack();
-        box.Children.Add(Text(title, 15, true));
+        box.Children.Add(Heading(title));
         bool dark = Wpf.Ui.Appearance.ApplicationThemeManager.GetAppTheme() == Wpf.Ui.Appearance.ApplicationTheme.Dark;
         var ink = new SolidColorPaint(dark ? SKColor.Parse("#D7E0EF") : SKColor.Parse("#3D5165")) { SKTypeface = SKTypeface.FromFamilyName("Segoe UI") };
         var gridInk = new SolidColorPaint(dark ? SKColor.Parse("#3D4651") : SKColor.Parse("#DAE2EA"));

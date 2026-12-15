@@ -49,6 +49,10 @@ public sealed record MethodDetails(MethodOption Method, MethodRules Rules);
 public sealed record SellerDetails(long Id, string Name, string Alias, string Code, int Customers, SellerStatus Status, long MethodId, StandardValues Standard)
 {
     public IReadOnlyList<ComponentStandard>? ComponentDefaults { get; init; }
+    public IReadOnlyList<string> ResetComponentDefaults { get; init; } = [];
+    public IReadOnlyDictionary<string, decimal>? SupervisorOverrides { get; init; }
+    public IReadOnlyList<string> ResetSupervisorOverrides { get; init; } = [];
+    public long? ExpectedMethodVersion { get; init; }
 }
 public sealed record PeriodDetails(long Id, int Year, int Month, string Campaign, DateOnly Start, DateOnly End, string Notes,
 #if INTERNATIONAL_EDITION

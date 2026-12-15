@@ -1,4 +1,4 @@
-﻿#ifndef Edition
+#ifndef Edition
   #error Edition must be Persian or International
 #endif
 #ifndef StageDirectory
@@ -7,7 +7,7 @@
 #ifndef DistributionDirectory
   #error A distribution directory is required
 #endif
-#define AppVersion "1.2.0"
+#define AppVersion "1.2.4"
 #define AppExe "CommissionManager.App.exe"
 
 #if Edition == "International"

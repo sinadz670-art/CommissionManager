@@ -1,3 +1,4 @@
+using System.Text.Json;
 using CommissionManager.Application;
 using CommissionManager.Domain;
 using CommissionManager.Engine;
@@ -10,21 +11,31 @@ public sealed partial class CommissionStore
     private static MethodComponent ToComponent(ComponentEntity entity)
     {
         var levels = entity.Levels.OrderBy(x => x.Position).ToArray();
-        return entity.Type switch
+        MethodComponent rule = entity.Type switch
         {
             ComponentType.PeriodCommission => new(entity.ComponentId, entity.Type, entity.DisplayName,
                 levels.Select(x => new CommissionRule(x.Name, FinancialLimits.DecodeRate(x.Threshold),
                     FinancialLimits.DecodeRate(x.Value), FinancialLimits.DecodeRate(x.Supervisor))).ToArray(), [], []),
-            ComponentType.ProductSales => new(entity.ComponentId, entity.Type, entity.DisplayName, [], [],
+            ComponentType.ProductSales when !entity.UsesRewardRate => new(entity.ComponentId, entity.Type, entity.DisplayName, [], [],
                 levels.Select(x => new ProductLevel(x.Name, checked((int)x.Threshold), x.Value)).ToArray()),
             _ => new(entity.ComponentId, entity.Type, entity.DisplayName, [],
                 levels.Select(x => new RewardRule(x.Name, checked((int)x.Threshold), FinancialLimits.DecodeRate(x.Value))).ToArray(), [])
         };
+        ComponentStandard? standard = entity.DefaultTarget is not null || entity.DefaultRate is not null || entity.DefaultReward is not null
+            ? new(entity.ComponentId, entity.DefaultTarget,
+                entity.DefaultRate is long rate ? FinancialLimits.DecodeRate(rate) : null, entity.DefaultReward)
+            : null;
+        return rule with { SupervisorPercent = entity.SupervisorPercent is long percent ? FinancialLimits.DecodeRate(percent) : null,
+            UsesRewardRate = entity.UsesRewardRate, DefaultStandard = standard };
     }
 
     private static ComponentEntity ToEntity(MethodComponent rule, int position) => new()
     {
         ComponentId = rule.Id, DisplayName = rule.DisplayName, Type = rule.Type, Position = position,
+        SupervisorPercent = rule.SupervisorPercent is decimal percent ? FinancialLimits.EncodeRate(percent) : null,
+        UsesRewardRate = rule.UsesRewardRate, DefaultTarget = rule.DefaultStandard?.SalesTarget,
+        DefaultRate = rule.DefaultStandard?.Rate is decimal rate ? FinancialLimits.EncodeRate(rate) : null,
+        DefaultReward = rule.DefaultStandard?.Reward,
         Levels = rule.Type switch
         {
             ComponentType.PeriodCommission => rule.Commission.Select((x, i) => new ComponentLevelEntity
@@ -32,12 +43,57 @@ public sealed partial class CommissionStore
                 Position = i, Name = x.Name, Threshold = FinancialLimits.EncodeRate(x.SalesMultiplier),
                 Value = FinancialLimits.EncodeRate(x.CommissionMultiplier), Supervisor = FinancialLimits.EncodeRate(x.SupervisorMultiplier)
             }).ToList(),
-            ComponentType.ProductSales => rule.Products.Select((x, i) => new ComponentLevelEntity
+            ComponentType.ProductSales when !rule.UsesRewardRate => rule.Products.Select((x, i) => new ComponentLevelEntity
             { Position = i, Name = x.Name, Threshold = x.MinimumQuantity, Value = x.Reward }).ToList(),
             _ => rule.Recruitment.Select((x, i) => new ComponentLevelEntity
             { Position = i, Name = x.Name, Threshold = x.MinimumCount, Value = FinancialLimits.EncodeRate(x.Multiplier) }).ToList()
         }
     };
+
+    // Sparse ID maps keep rate overrides independent of amount overrides, including
+    // fixed products and pre-dynamic methods with no seller standard row.
+    private static Dictionary<string, decimal> ReadRates(string? json)
+    {
+        if (json is null) return new(StringComparer.Ordinal);
+        var values = JsonSerializer.Deserialize<Dictionary<string, long>>(json) ?? throw new InvalidDataException();
+        var rates = values.ToDictionary(x => x.Key, x => FinancialLimits.DecodeRate(x.Value), StringComparer.Ordinal);
+        foreach (var rate in rates.Values) ComponentValidation.SupervisorPercent(rate);
+        return rates;
+    }
+
+    private static string? WriteRates(Dictionary<string, decimal> rates) => rates.Count == 0 ? null :
+        JsonSerializer.Serialize(rates.ToDictionary(x => x.Key, x => FinancialLimits.EncodeRate(x.Value)));
+
+    private static void SaveSupervisorOverrides(SettingsEntity settings, SellerDetails seller, VersionEntity version)
+    {
+        var known = version.Components.Select(x => x.ComponentId).ToHashSet(StringComparer.Ordinal);
+        var rates = ReadRates(settings.SupervisorOverridesJson);
+        foreach (var id in seller.ResetSupervisorOverrides)
+        {
+            if (!known.Contains(id)) throw new BusinessException(EditionText.Get("CompleteTheStandardValuesForTheCurrentMethod"));
+            rates.Remove(id);
+        }
+        if (seller.SupervisorOverrides is { } edits)
+            foreach (var (id, rate) in edits)
+            {
+                if (!known.Contains(id))
+                {
+                    if (rates.TryGetValue(id, out var previous) && rate == previous) continue;
+                    throw new BusinessException(EditionText.Get("CompleteTheStandardValuesForTheCurrentMethod"));
+                }
+                if (seller.ResetSupervisorOverrides.Contains(id)) continue;
+                ComponentValidation.SupervisorPercent(rate);
+                rates[id] = rate;
+            }
+        settings.SupervisorOverridesJson = WriteRates(rates);
+    }
+
+    private static string? CaptureSupervisorOverrides(VersionEntity version, SettingsEntity settings)
+    {
+        var rates = ReadRates(settings.SupervisorOverridesJson);
+        return WriteRates(version.Components.Where(x => rates.ContainsKey(x.ComponentId))
+            .ToDictionary(x => x.ComponentId, x => rates[x.ComponentId]));
+    }
 
     private static MethodComponent Normalize(MethodComponent rule) => rule with
     {
@@ -52,13 +108,7 @@ public sealed partial class CommissionStore
 
     private static ComponentStandard? LegacyStandard(MethodComponent rule, long methodId, long sales,
         long rate, long retail, long wholesale) =>
-        rule.Id != MethodComponent.LegacyId(methodId, rule.Type) ? null : rule.Type switch
-        {
-            ComponentType.PeriodCommission => new(rule.Id, sales, FinancialLimits.DecodeRate(rate)),
-            ComponentType.RetailRecruitmentReward => new(rule.Id, Reward: retail),
-            ComponentType.WholesaleRecruitmentReward => new(rule.Id, Reward: wholesale),
-            _ => null
-        };
+        rule.LegacyStandard(methodId, new(sales, FinancialLimits.DecodeRate(rate), retail, wholesale));
 
     private static ComponentStandard ToStandard(ComponentDefaultEntity row) =>
         new(row.ComponentId, row.Target, row.Rate is long rate ? FinancialLimits.DecodeRate(rate) : null, row.Reward);
@@ -68,8 +118,7 @@ public sealed partial class CommissionStore
         var defaults = settings.ComponentDefaults.ToDictionary(x => x.ComponentId, ToStandard, StringComparer.Ordinal);
         return Components(version).Select(rule =>
         {
-            ComponentStandard? standard = defaults.GetValueOrDefault(rule.Id)
-                ?? LegacyStandard(rule, settings.MethodId, settings.SalesTarget, settings.Rate, settings.RetailReward, settings.WholesaleReward);
+            ComponentStandard? standard = rule.ResolveStandard(defaults.GetValueOrDefault(rule.Id));
             ComponentValidation.Standard(rule, standard);
             return new PerformanceComponentEntity
             {
@@ -82,17 +131,20 @@ public sealed partial class CommissionStore
     private static IReadOnlyList<AssignedComponent> Assigned(PerformanceEntity row, VersionEntity version,
         IReadOnlyDictionary<string, string> names)
     {
+        var rates = ReadRates(row.SupervisorOverridesJson);
         var assigned = row.Components.ToDictionary(x => x.ComponentId, StringComparer.Ordinal);
         return Components(version).Select(rule =>
         {
+            decimal? percent = rates.TryGetValue(rule.Id, out var saved) ? saved : null;
             if (names.TryGetValue(rule.Id, out var name)) rule = rule with { DisplayName = name };
             if (version.Dynamic)
             {
                 if (!assigned.TryGetValue(rule.Id, out var input))
                     throw new BusinessException(EditionText.Get("AStoredPeriodComponentIsIncomplete"));
-                var standard = rule.Type == ComponentType.ProductSales ? null : new ComponentStandard(rule.Id,
+                var standard = !rule.HasSellerStandard ? null : new ComponentStandard(rule.Id,
                     input.Target, input.Rate is long rate ? FinancialLimits.DecodeRate(rate) : null, input.Reward);
-                return new AssignedComponent(rule, standard, new ComponentInput(rule.Id, input.Sales, input.Quantity));
+                return new AssignedComponent(rule, standard, new ComponentInput(rule.Id, input.Sales, input.Quantity))
+                    { SupervisorOverride = percent };
             }
 
             int count = rule.Type switch
@@ -103,7 +155,7 @@ public sealed partial class CommissionStore
             };
             return new AssignedComponent(rule, LegacyStandard(rule, version.MethodId, row.SalesTarget, row.Rate,
                 row.RetailReward, row.WholesaleReward),
-                new ComponentInput(rule.Id, rule.Type == ComponentType.PeriodCommission ? row.Sales : 0, count));
+                new ComponentInput(rule.Id, rule.Type == ComponentType.PeriodCommission ? row.Sales : 0, count)) { SupervisorOverride = percent };
         }).ToArray();
     }
 

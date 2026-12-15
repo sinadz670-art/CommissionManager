@@ -10,6 +10,11 @@ internal sealed class ComponentEntity
     public ComponentType Type { get; set; }
     public string DisplayName { get; set; } = "";
     public int Position { get; set; }
+    public long? SupervisorPercent { get; set; }
+    public long? DefaultTarget { get; set; }
+    public long? DefaultRate { get; set; }
+    public long? DefaultReward { get; set; }
+    public bool UsesRewardRate { get; set; }
     public List<ComponentLevelEntity> Levels { get; set; } = [];
 }
 

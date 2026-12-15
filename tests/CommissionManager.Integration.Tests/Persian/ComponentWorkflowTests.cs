@@ -55,7 +55,7 @@ public sealed class ComponentWorkflowTests : IAsyncLifetime
         var report = await Store.Report(period);
         var seller = Assert.Single(report.Sellers);
         Assert.Equal(2, seller.SchemaVersion);
-        Assert.Equal("1.2.0", seller.EngineVersion);
+        Assert.Equal("1.2.1", seller.EngineVersion);
         Assert.Equal(rules.Select(x => x.Id), seller.Components!.Select(x => x.Assignment.Rule.Id));
         Assert.Equal(new decimal?[] { 12_000, 253, 5_000_000, 8_000_000, 3_000_000, 2 }, seller.Components!.Select(x => x.Amount));
         Assert.Equal(16_012_255m, report.Benefits);

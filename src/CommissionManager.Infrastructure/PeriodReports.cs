@@ -60,7 +60,7 @@ public sealed partial class CommissionStore
         row.Status = period.Status;
         row.FinalizedAt = period.FinalizedAt;
         string versions = string.Join(", ", reports.Select(x => x.EngineVersion).Distinct());
-        Audit(db, EditionText.Get("FinalizePeriod"), $"{EditionText.Get("Period_522fc87c")}{row.Id}", $"{EditionText.Get("EngineVersion")}{versions} | {engine.Policy.ApprovalReference}");
+        Audit(db, EditionText.Get("FinalizePeriod"), $"{EditionText.Get("Period_522fc87c")}{row.Id}", $"{EditionText.Get("EngineVersion")}{versions} | {string.Join(", ", reports.Select(r => r.Policy.ApprovalReference).Distinct())}");
     });
 
     public Task<long> RevisePeriod(long periodId, string reason) => Write(async db =>
@@ -147,7 +147,7 @@ public sealed partial class CommissionStore
                 throw new BusinessException("The participation currency conflicts with the assigned period.");
 #endif
             MethodRules method = Rules(version);
-            if (version.Dynamic || version.Components.Any(c => aliases.ContainsKey(c.ComponentId)))
+            if (version.Dynamic || x.SupervisorOverridesJson is not null || version.Components.Any(c => aliases.ContainsKey(c.ComponentId)))
             {
                 var results = engine.CalculateComponents(Assigned(x, version, aliases));
                 decimal? Sum(IEnumerable<ComponentResult> components, Func<ComponentResult, decimal?> selector)
@@ -159,12 +159,22 @@ public sealed partial class CommissionStore
                 var retail = results.Where(c => c.Type == ComponentType.RetailRecruitmentReward).Sum(c => c.Amount ?? 0);
                 var wholesale = results.Where(c => c.Type == ComponentType.WholesaleRecruitmentReward).Sum(c => c.Amount ?? 0);
                 var totals = new Calculation([], null, null, Sum(sales, c => c.Amount), new(0, [], retail),
-                    new(0, [], wholesale), Sum(results, c => c.Amount), Sum(sales, c => c.SupervisorAmount));
+                    new(0, [], wholesale), Sum(results, c => c.Amount), Sum(results, c => c.SupervisorAmount ?? (c.Type == ComponentType.PeriodCommission ? null : 0m)));
+                bool shares = results.Any(c => c.Assignment.SupervisorPercent.HasValue);
+                var appliedPolicy =
 #if INTERNATIONAL_EDITION
-                return new SellerReport(period, seller, method, totals, policy, CommissionEngine.ComponentVersion)
+                    policy;
 #else
-                return new SellerReport(period, seller, method, totals, engine.Policy, CommissionEngine.ComponentVersion)
+                    engine.Policy;
 #endif
+                if (shares)
+                    appliedPolicy = appliedPolicy with
+                    {
+                        SupervisorRuleId = "payout-share-v1/legacy-tier-fallback",
+                        ApprovalReference = "Owner-approved per-component supervisor rates, v1.2.3"
+                    };
+                return new SellerReport(period, seller, method, totals, appliedPolicy,
+                    shares ? CommissionEngine.ShareVersion : CommissionEngine.ComponentVersion)
                 { SchemaVersion = 2, Components = results };
             }
 #if INTERNATIONAL_EDITION

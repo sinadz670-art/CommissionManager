@@ -11,3 +11,10 @@
 - [ ] Publish a new combined release after explicit approval.
 - [ ] Consider retiring the English branch after history, tests, and distribution are verified on main. Branch deletion requires separate approval.
 
+
+## v1.2.3
+
+- [x] Add component rates and independent seller overrides, preserve legacy tiers, lock assignments and verify snapshot compatibility.
+- [x] Run Persian (117) and International (140) tests, hidden WPF mixed and zero runs, and workbook checks.
+- [x] Compare both installers and portable packages against staged files and verify SHA-256.
+- [ ] Production deployment and publication require separate approval.

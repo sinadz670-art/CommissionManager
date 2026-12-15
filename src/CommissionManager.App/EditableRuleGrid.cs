@@ -13,6 +13,13 @@ public partial class MainWindow
         grid.GridLinesVisibility = DataGridGridLinesVisibility.All;
         grid.SetResourceReference(DataGrid.HorizontalGridLinesBrushProperty, "ControlStrokeColorDefaultBrush");
         grid.SetResourceReference(DataGrid.VerticalGridLinesBrushProperty, "ControlStrokeColorDefaultBrush");
+        grid.RowHeight = 44;
+        grid.FontSize = 15;
+        grid.CanUserReorderColumns = false;
+        grid.CanUserSortColumns = false;
+        grid.MaxWidth = 960;
+        grid.HorizontalAlignment = HorizontalAlignment.Stretch;
+        grid.SetResourceReference(DataGrid.AlternatingRowBackgroundProperty, "LayerFillColorDefaultBrush");
         grid.SelectionUnit = DataGridSelectionUnit.Cell;
         KeyboardNavigation.SetTabNavigation(grid, KeyboardNavigationMode.Continue);
         foreach (DataGridTextColumn column in grid.Columns.Cast<DataGridTextColumn>())
@@ -27,8 +34,18 @@ public partial class MainWindow
                 display.Setters.Add(new Setter(TextBlock.TextAlignmentProperty, TextAlignment.Right));
             }
             column.ElementStyle = display;
+            column.MinWidth = numeric ? 142 : 130;
+            var input = new Style(typeof(TextBox), DataGridTextColumn.DefaultEditingElementStyle);
+            input.Setters.Add(new Setter(FontSizeProperty, 15d));
+            input.Setters.Add(new Setter(VerticalContentAlignmentProperty, VerticalAlignment.Center));
+            if (numeric)
+            {
+                input.Setters.Add(new Setter(FlowDirectionProperty, FlowDirection.LeftToRight));
+                input.Setters.Add(new Setter(TextBox.TextAlignmentProperty, TextAlignment.Right));
+            }
+            column.EditingElementStyle = input;
             var cell = new Style(typeof(DataGridCell));
-            cell.Setters.Add(new Setter(BorderThicknessProperty, new Thickness(0.5)));
+            cell.Setters.Add(new Setter(BorderThicknessProperty, new Thickness(1)));
             cell.Setters.Add(new Setter(BorderBrushProperty, new DynamicResourceExtension("ControlStrokeColorDefaultBrush")));
             if (!readOnly)
                 cell.Setters.Add(new Setter(BackgroundProperty, new DynamicResourceExtension("ControlFillColorDefaultBrush")));
@@ -39,6 +56,10 @@ public partial class MainWindow
                 locked.Setters.Add(new Setter(FontWeightProperty, FontWeights.SemiBold));
                 cell.Triggers.Add(locked);
             }
+            var selection = new Trigger { Property = DataGridCell.IsSelectedProperty, Value = true };
+            selection.Setters.Add(new Setter(BorderBrushProperty, new DynamicResourceExtension("AccentFillColorDefaultBrush")));
+            selection.Setters.Add(new Setter(BorderThicknessProperty, new Thickness(2)));
+            cell.Triggers.Add(selection);
             var focus = new Trigger { Property = IsKeyboardFocusWithinProperty, Value = true };
             focus.Setters.Add(new Setter(BorderBrushProperty, new DynamicResourceExtension("AccentFillColorDefaultBrush")));
             focus.Setters.Add(new Setter(BorderThicknessProperty, new Thickness(2)));

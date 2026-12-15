@@ -55,7 +55,7 @@ public partial class MainWindow
         int[] years = periods.Select(x => x.Year).Distinct().OrderByDescending(x => x).Prepend(0).ToArray();
         var year = Choice(years, y => y == 0 ? EditionText.Get("AllYears") : YearLabel(y), currentPeriod?.Year ?? 0);
         var month = Choice(Enumerable.Range(0, 13), m => m == 0 ? EditionText.Get("AllMonths") : EditionDates.Months[m - 1], currentPeriod?.Month ?? 0);
-        var campaign = new ComboBox { MinWidth = 235, MaxWidth = 410, MinHeight = 32,
+        var campaign = new ComboBox { MinWidth = 235, MaxWidth = 410, FontSize = 15, MinHeight = 39,
             SelectedValuePath = nameof(Option<long>.Value), DisplayMemberPath = nameof(Option<long>.Label) };
         void Filter()
         {
@@ -256,11 +256,12 @@ public partial class MainWindow
             AssignedField(EditionText.Get("AssignedMethodVersion"), $"{model.Method}{EditionText.Get("Version")}{Num(model.MethodVersion)}", false)));
 
         var fields = new List<(AssignedComponent Component, TextBox Actual)>();
+        var engine = components.Any(x => x.Rule.Type == ComponentType.ProductSales) ? ApprovedRules.CreateEngine() : null;
         foreach (var component in components)
         {
             var rule = component.Rule;
             var group = Stack();
-            group.Children.Add(Text(rule.DisplayName, 15, true));
+            group.Children.Add(Heading(rule.DisplayName, 19));
             bool sales = rule.Type == ComponentType.PeriodCommission;
             string label = rule.Type switch
             {
@@ -289,12 +290,22 @@ public partial class MainWindow
 #endif
                 line.Children.Add(AssignedField(EditionText.Get("AssignedCommissionRate"), Num(component.Standard?.Rate)));
             }
-            if (component.Standard?.Reward is long reward)
+            if (rule.Type == ComponentType.ProductSales && component.Standard?.Reward is long productBase)
+                line.Children.Add(AssignedField(EditionText.Get("StandardProductRewardAmount"),
+#if INTERNATIONAL_EDITION
+                    Money(currency, productBase, true)));
+#else
+                    Num(productBase)));
+#endif
+            else if (component.Standard?.Reward is long reward)
 #if INTERNATIONAL_EDITION
                 line.Children.Add(AssignedField("Standard reward", Money(currency, reward, true)));
 #else
                 line.Children.Add(AssignedField("پاداش استاندارد (ریال)", Num(reward)));
 #endif
+            bool legacyRate = sales && component.SupervisorPercent is null;
+            line.Children.Add(AssignedField(EditionText.Get("ComponentSupervisorRate"),
+                legacyRate ? EditionText.Get("LegacyTierRate") : Num(component.SupervisorPercent ?? 0), !legacyRate));
             line.Children.Add(Action(EditionText.Get("ChangePeriodDisplayName"), async () =>
             {
                 if (vm.Dirty) throw new BusinessException(EditionText.Get("SaveThePerformanceBeforeChangingTheDisplayName"));
@@ -308,19 +319,50 @@ public partial class MainWindow
             group.Children.Add(line);
             if (rule.Type == ComponentType.ProductSales)
             {
-                var tiers = rule.Products.OrderBy(x => x.MinimumQuantity).Select(x => new
+                var tiers = rule.UsesRewardRate
+                    ? rule.Recruitment.OrderBy(x => x.MinimumCount).Select(x =>
+                        (x.Name, Minimum: Num(x.MinimumCount), Reward: Num(x.Multiplier) + "%")).ToArray()
+                    : rule.Products.OrderBy(x => x.MinimumQuantity).Select(x =>
 #if INTERNATIONAL_EDITION
-                    { x.Name, Minimum = Num(x.MinimumQuantity), Reward = Money(currency, x.Reward, true) }).ToArray();
+                    (x.Name, Minimum: Num(x.MinimumQuantity), Reward: Money(currency, x.Reward, true))).ToArray();
 #else
-                    { x.Name, Minimum = Num(x.MinimumQuantity), Reward = Num(x.Reward) }).ToArray();
+                    (x.Name, Minimum: Num(x.MinimumQuantity), Reward: Num(x.Reward))).ToArray();
 #endif
-                var grid = Table(tiers, (EditionText.Get("TierName"), "Name"), (EditionText.Get("MinimumUnitsSold"), "Minimum"), (EditionText.Get("TierReward"), "Reward"));
-                grid.Height = Math.Clamp(tiers.Length * 33 + 44, 81, 198);
+                var grid = Table(tiers.Select(x => new { x.Name, x.Minimum, x.Reward }).ToArray(),
+                    (EditionText.Get("TierName"), "Name"), (EditionText.Get("MinimumUnitsSold"), "Minimum"),
+                    (EditionText.Get(rule.UsesRewardRate ? "ProductRewardRate" : "TierReward"), "Reward"));
+                grid.Height = Math.Clamp(tiers.Length * 40 + 72, 110, 260);
                 grid.IsTabStop = false;
+                var reached = Secondary("");
+                var rate = Secondary("");
+                var payout = Text("", 15, true);
+                foreach (var item in new[] { reached, rate, payout }) item.Margin = new Thickness(0, 0, 20, 8);
+                group.Children.Add(Toolbar(reached, rate, payout));
                 group.Children.Add(new Expander { Header = EditionText.Get("AssignedRewardTiers"), Content = grid });
+                actual.TextChanged += (_, _) => ShowProductReward();
+                ShowProductReward();
+
+                void ShowProductReward()
+                {
+                    var result = NumericInput.TryParse(actual.Text, out var quantity) && quantity >= 0m
+                        && quantity <= int.MaxValue && quantity == decimal.Truncate(quantity)
+                        ? engine!.CalculateComponents([component with { Actual = component.Actual with { Quantity = (int)quantity } }]).Single()
+                        : null;
+                    reached.Text = $"{EditionText.Get("TierReached")}: {result?.AchievedLevel ?? (result is null ? "—" : EditionText.Get("BelowMinimumTier"))}";
+                    decimal? coefficient = result?.Recruitment?.Levels.SingleOrDefault(x => x.Achieved)?.Multiplier;
+                    rate.Text = rule.UsesRewardRate
+                        ? $"{EditionText.Get("ApplicableProductRate")}: {(coefficient is decimal percentage ? Num(percentage) + "%" : "—")}"
+                        : EditionText.Get("LegacyFixedProductReward");
+#if INTERNATIONAL_EDITION
+                    payout.Text = $"{EditionText.Get("RewardEarned")}: {Money(currency, result?.Amount, true)}";
+#else
+                    payout.Text = $"{EditionText.Get("RewardEarned")}: {Num(result?.Amount)}";
+#endif
+                }
             }
-            children.Children.Add(group);
+            children.Children.Add(Surface(group));
         }
+        if (engine is null) children.Children.Add(Secondary(EditionText.Get("NoProductsInAssignedVersion")));
         if (fields.Count == 0) children.Children.Add(Secondary(EditionText.Get("ThisMethodHasNoComponentsThatRequirePerformanceInputs")));
 
         async Task Save()
@@ -345,7 +387,7 @@ public partial class MainWindow
 
         FrameworkElement AssignedField(string label, string value, bool numeric = true)
         {
-            var box = Entry(label, value, track: false);
+            var box = Entry(label, value, track: false, width: label == EditionText.Get("ComponentSupervisorRate") ? 246 : 196);
             box.IsReadOnly = true;
             box.IsTabStop = false;
             box.SetResourceReference(BackgroundProperty, "LayerFillColorDefaultBrush");

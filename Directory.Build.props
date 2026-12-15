@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
-    <Version>1.2.0</Version>
+    <Version>1.2.4</Version>
     <BaseIntermediateOutputPath>obj/$(Edition)/</BaseIntermediateOutputPath>
     <BaseOutputPath>bin/$(Edition)/</BaseOutputPath>
     <DefaultItemExcludes>$(DefaultItemExcludes);bin/**;obj/**</DefaultItemExcludes>

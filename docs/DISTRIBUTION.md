@@ -12,3 +12,16 @@ For portable use, extract the entire archive and run CommissionManager.App.exe.
 - **International Edition:** stores data in %LocalAppData%\CommissionManager-English. Choose a currency and create the local Base Settings password on first launch.
 
 The editions have different installer identities and do not share business data. Both installers are unsigned. Verify distribution files against the release's SHA-256 manifest.
+
+## Build v1.2.4
+
+Use the v1.2.4 tag with Windows, the .NET 10 SDK, PowerShell 7 and Inno Setup 6. Restore the locked dependency set for each edition and build both packages from the same checkout.
+
+~~~powershell
+foreach ($edition in 'Persian', 'International') {
+    dotnet restore CommissionManager.slnx --locked-mode "-p:Edition=$edition"
+}
+pwsh -File scripts/Publish-Editions.ps1 -NoRestore -InnoCompiler ISCC
+~~~
+
+Both package formats include the MIT license and third-party notices. Each run writes to a new distribution directory.

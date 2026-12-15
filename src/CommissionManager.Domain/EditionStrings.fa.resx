@@ -1172,4 +1172,37 @@
   <data name="DatabaseEditionMismatch" xml:space="preserve">
     <value>این پایگاه داده متعلق به نسخه دیگری از مدیریت پورسانت است.</value>
   </data>
+  <data name="ProductRewardRate" xml:space="preserve"><value>ضریب پاداش (%)</value></data>
+  <data name="LegacyFixedProductReward" xml:space="preserve"><value>پاداش ثابت قدیمی؛ مبلغ‌ها و تخصیص‌های قبلی حفظ می‌شوند.</value></data>
+  <data name="DefaultStandardSales" xml:space="preserve"><value>مبلغ استاندارد فروش ({0})</value></data>
+  <data name="DefaultStandardReward" xml:space="preserve"><value>پاداش استاندارد ({0})</value></data>
+  <data name="ProductStandardReward" xml:space="preserve"><value>مبلغ استاندارد پاداش کالا ({0})</value></data>
+  <data name="BaseSellerDefaults" xml:space="preserve"><value>پیش‌فرض فروشنده برای این مؤلفه</value></data>
+  <data name="BaseSellerDefaultsHint" xml:space="preserve"><value>برای تعیین مبلغ در تنظیمات فردی، پیش‌فرض اختیاری را خالی بگذارید.</value></data>
+  <data name="DiscardComponentEdits" xml:space="preserve"><value>با تغییر روش، تنظیمات ذخیره‌نشدهٔ مؤلفه‌ها کنار گذاشته شوند؟</value></data>
+  <data name="UseConfiguredDefault" xml:space="preserve"><value>استفاده از پیش‌فرض روش</value></data>
+  <data name="FollowingMethodDefault" xml:space="preserve"><value>پیش‌فرض روش</value></data>
+  <data name="ProductTiersCaption" xml:space="preserve"><value>تعداد ← ضریب پاداش</value></data>
+  <data name="ConvertProductToPercentage" xml:space="preserve"><value>تبدیل به پاداش درصدی</value></data>
+  <data name="ConfirmProductConversion" xml:space="preserve"><value>پاداش درصدی در نسخهٔ جدید همین روش تنظیم شود؟ نام و تعداد سطح‌ها کپی می‌شود. پیش از ذخیره، مبلغ استاندارد و درصد هر سطح را وارد کنید. قواعد دوره‌های قبلی حفظ می‌شوند.</value></data>
+  <data name="ConvertLegacyProductInstructions" xml:space="preserve"><value>این کالا پاداش ثابت دارد. برای تعیین مبلغ استاندارد، در تنظیمات پایه همین روش را باز کنید و در این مؤلفه «تبدیل به پاداش درصدی» را بزنید. قواعد دوره‌های قبلی حفظ می‌شوند.</value></data>
+  <data name="StandardProductRewardAmount" xml:space="preserve"><value>پاداش استاندارد (ریال)</value></data>
+  <data name="ApplicableProductRate" xml:space="preserve"><value>درصد پاداش سطح کسب‌شده</value></data>
+  <data name="NoProductsInAssignedVersion" xml:space="preserve"><value>نسخهٔ تخصیص‌یافته مؤلفهٔ فروش کالایی ندارد. تخصیص‌های جدید از نسخهٔ جاری روش استفاده می‌کنند و قواعد تخصیص‌های قبلی حفظ می‌شوند.</value></data>
+  <data name="ComponentSupervisorRate" xml:space="preserve"><value>ضریب پورسانت مسئول فروش (%)</value></data>
+  <data name="LegacyRateHint" xml:space="preserve"><value>برای حفظ فرمول قبلی سطح فروش، کادر را خالی بگذارید. با وارد کردن درصد از مبلغ پورسانت (حتی صفر)، فرمول قبلی جایگزین می‌شود.</value></data>
+  <data name="LegacyTierRate" xml:space="preserve"><value>فرمول قبلی سطح فروش</value></data>
+  <data name="UseMethodRate" xml:space="preserve"><value>استفاده از ضریب روش</value></data>
+  <data name="ComponentHeading" xml:space="preserve"><value>مؤلفه</value></data>
+  <data name="ShareBase" xml:space="preserve"><value>مبنای محاسبه</value></data>
+  <data name="PayoutBase" xml:space="preserve"><value>مبلغ مزایای فروشنده</value></data>
+  <data name="RateBasis" xml:space="preserve"><value>نوع مبنا</value></data>
+  <data name="JumpCard" xml:space="preserve"><value>رفتن به مؤلفه</value></data>
+  <data name="OpenCards" xml:space="preserve"><value>باز کردن همه</value></data>
+  <data name="CloseCards" xml:space="preserve"><value>بستن همه</value></data>
+  <data name="TierSettings" xml:space="preserve"><value>سطح‌ها</value></data>
+  <data name="SellerDefaultsTitle" xml:space="preserve"><value>پیش‌فرض فروشنده</value></data>
+  <data name="SupervisorTitle" xml:space="preserve"><value>مسئول فروش</value></data>
+  <data name="TierCountLabel" xml:space="preserve"><value>سطح</value></data>
+  <data name="GeneralCard" xml:space="preserve"><value>مشخصات</value></data>
 </root>

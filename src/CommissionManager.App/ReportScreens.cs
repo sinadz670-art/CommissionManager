@@ -1,9 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
-#if INTERNATIONAL_EDITION
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
-#endif
 using System.Windows.Media;
 using CommissionManager.Application;
 using CommissionManager.Domain;
@@ -50,6 +48,8 @@ public partial class MainWindow
 #else
         root.Children.Add(Secondary($"{EditionDates.Period(period)} · {State(period)} · مبالغ به ریال"));
 #endif
+        if (seller.Components?.Any(x => x.Type == ComponentType.ProductSales) != true)
+            root.Children.Add(Secondary(EditionText.Get("NoProductsInAssignedVersion")));
         foreach (var section in ReportLayout.Seller(seller)) root.Children.Add(Section(section));
         return Scroller(root);
     }
@@ -75,7 +75,6 @@ public partial class MainWindow
         var layout = ReportLayout.Supervisor(report);
         var columns = layout.Rows[0].Select((cell, index) => (cell.Text, $"[{index}].Display")).ToArray();
         var grid = Table(layout.Rows.Skip(1).SkipLast(1).ToArray(), columns);
-#if INTERNATIONAL_EDITION
         var wrap = new FrameworkElementFactory(typeof(TextBlock));
         wrap.SetBinding(TextBlock.TextProperty, new Binding());
         wrap.SetValue(TextBlock.TextWrappingProperty, TextWrapping.Wrap);
@@ -84,7 +83,7 @@ public partial class MainWindow
         {
             var column = (DataGridTextColumn)grid.Columns[i];
             column.HeaderTemplate = headingTemplate;
-            column.MinWidth = i is 0 or 2 ? 127 : 82;
+            column.MinWidth = i switch { 0 or 2 => 125, 6 or 7 or 8 => 120, _ => 90 };
             var content = new Style(typeof(TextBlock), DataGridTextColumn.DefaultElementStyle);
             content.Setters.Add(new Setter(TextBlock.TextWrappingProperty, TextWrapping.Wrap));
             if (i >= 4) content.Setters.Add(new Setter(TextBlock.TextAlignmentProperty, TextAlignment.Right));
@@ -93,9 +92,7 @@ public partial class MainWindow
         grid.RowHeight = double.NaN;
         grid.MinRowHeight = 36;
         grid.SetCurrentValue(ScrollViewer.HorizontalScrollBarVisibilityProperty, ScrollBarVisibility.Auto);
-#else
-        foreach (var column in grid.Columns) column.MinWidth = 103;
-#endif
+        grid.ColumnHeaderHeight = double.NaN;
         return WithHeader(heading, grid);
     }
 
@@ -124,7 +121,7 @@ public partial class MainWindow
     private static Border Section(ReportSection section)
     {
         var root = Stack();
-        root.Children.Add(Text(section.Title, 15, true));
+        root.Children.Add(Heading(section.Title));
         var grid = new Grid { Margin = new Thickness(0, 9, 0, 0) };
         int columns = section.Rows.Max(x => x.Count);
         for (int i = 0; i < columns; i++)
@@ -135,12 +132,12 @@ public partial class MainWindow
             });
         for (int row = 0; row < section.Rows.Count; row++)
         {
-            grid.RowDefinitions.Add(new RowDefinition { MinHeight = 33 });
+            grid.RowDefinitions.Add(new RowDefinition { MinHeight = 39 });
             var values = section.Rows[row];
             for (int col = 0; col < values.Count; col++)
             {
                 var cell = values[col];
-                var label = Text(cell.Display, 12.5, cell.Achieved || col == 0 || (section.HasHeaders && row == 0));
+                var label = Text(cell.Display, 14.5, cell.Achieved || col == 0 || (section.HasHeaders && row == 0));
 #if INTERNATIONAL_EDITION
                 if (cell.Value.HasValue) label.TextAlignment = TextAlignment.Right;
 #endif

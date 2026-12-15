@@ -26,3 +26,7 @@ flowchart TD
 Localized text used by both editions is in EditionStrings.resx and EditionStrings.fa.resx. Edition-specific workflows such as International currency setup use the build profile. Existing standard-tier names and migrated component names remain unchanged within their edition so historical configurations retain their meaning.
 
 A production database is never required for verification. Regression tests use temporary data and the desktop harness uses a separate Windows desktop and a randomly named temporary profile.
+
+## Supervisor rates in v1.2.3
+
+ComponentSupervisorRates adds a nullable scaled INTEGER to MethodComponents and a sparse JSON object of scaled integer overrides to SellerSettings and SellerPerformances. The key is the stable component ID. The scale is 10,000 per percentage point. Absent keys inherit the assigned method version. An explicit zero is stored. An SQLite trigger blocks changing the captured override map. No old values are rewritten. The seller standard reset and supervisor rate reset are independent. Back up before migration and restore the matching database with its previous binaries for rollback.

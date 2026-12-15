@@ -21,7 +21,7 @@ public partial class MainWindow
         var states = Choice(new[] { -1, 0, 1, 2 }, x => x < 0 ? EditionText.Get("AllStatuses") : State((SellerStatus)x), sellerFilter);
         var table = Table(Array.Empty<SellerListRow>(), (EditionText.Get("SellerName"), "Name"), (EditionText.Get("DisplayNameOrAlias"), "Alias"),
             (EditionText.Get("SellerCode"), "Code"), (EditionText.Get("Customers"), "Customers"), (EditionText.Get("Status"), "Status"));
-        table.Height = 230;
+        table.Height = 202;
         void Filter()
         {
             sellerSearch = filter.Text;
@@ -82,54 +82,120 @@ public partial class MainWindow
         fields.Children.Add(Toolbar(Field(EditionText.Get("CommissionMethod"), method), Field(EditionText.Get("Status"), status)));
         var standards = Stack();
         fields.Children.Add(standards);
-        var controls = new Dictionary<long, (StackPanel Panel, List<(MethodComponent Rule, TextBox Amount, TextBox? Rate)> Entries)>();
-        void ShowStandards()
+        long currentMethod = method.SelectedValue is long first ? first : 0;
+        var entries = new List<StandardEditor>();
+        var changedRates = new Dictionary<string, TextBox>(StringComparer.Ordinal);
+        var resetRates = new HashSet<string>(StringComparer.Ordinal);
+        void ShowStandards(long selected)
         {
             standards.Children.Clear();
-            if (method.SelectedValue is not long selected || !configurations.TryGetValue(selected, out var detail)) return;
-            if (!controls.TryGetValue(selected, out var cached))
+            entries.Clear();
+            changedRates.Clear();
+            resetRates.Clear();
+            if (!configurations.TryGetValue(selected, out var detail)) return;
+            var saved = model?.ComponentDefaults?.ToDictionary(x => x.ComponentId, StringComparer.Ordinal);
+            foreach (var rule in detail.Rules.Components ?? [])
             {
-                cached = (Stack(), []);
-                controls.Add(selected, cached);
-                foreach (var rule in detail.Rules.Components ?? [])
+                var section = Stack();
+                section.Children.Add(Heading(rule.DisplayName, 19));
+                var label = EditionText.Get("ComponentSupervisorRate");
+                bool legacy = rule.Type == ComponentType.PeriodCommission && rule.SupervisorPercent is null;
+                string inherited = legacy ? "" : Num(rule.SupervisorPercent ?? 0);
+                string initial = model?.SupervisorOverrides?.TryGetValue(rule.Id, out var rate) == true ? Num(rate) : inherited;
+                var supervisor = NumberEntry(label, initial, true, 246);
+                supervisor.TextChanged += (_, _) =>
                 {
-                    if (rule.Type == ComponentType.ProductSales) continue;
-                    var saved = model?.ComponentDefaults?.FirstOrDefault(x => x.ComponentId == rule.Id);
-                    bool sameLegacy = model?.MethodId == selected && rule.Id == MethodComponent.LegacyId(selected, rule.Type);
-                    var current = model?.Standard;
-                    var amount = rule.Type switch
+                    if (legacy && string.IsNullOrWhiteSpace(supervisor.Text))
                     {
-                        ComponentType.PeriodCommission => saved?.SalesTarget ?? (sameLegacy ? current?.SalesTarget : null),
-                        ComponentType.RetailRecruitmentReward => saved?.Reward ?? (sameLegacy ? current?.RetailReward : null),
-                        _ => saved?.Reward ?? (sameLegacy ? current?.WholesaleReward : null)
-                    };
-                    decimal? rate = saved?.Rate ?? (sameLegacy ? current?.Rate : null);
-                    bool sales = rule.Type == ComponentType.PeriodCommission;
-                    cached.Entries.Add((rule,
-#if INTERNATIONAL_EDITION
-                        MoneyEntry(sales ? $"Standard sales target ({detail.Method.Currency.Code})" : $"Standard reward ({detail.Method.Currency.Code})", detail.Method.Currency, amount),
-#else
-                        NumberEntry(sales ? "مبلغ استاندارد فروش (ریال)" : "پاداش استاندارد (ریال)", amount is long value ? Num(value) : ""),
-#endif
-                        sales ? NumberEntry(EditionText.Get("StandardCommissionRate"), rate is decimal percent ? Num(percent) : "", fraction: true) : null));
-                }
-                if (cached.Entries.Count == 0) cached.Panel.Children.Add(Secondary(EditionText.Get("ThisMethodHasNoSellerSpecificDefaults")));
-                foreach (var entry in cached.Entries)
+                        changedRates.Remove(rule.Id);
+                        resetRates.Add(rule.Id);
+                        return;
+                    }
+                    resetRates.Remove(rule.Id);
+                    changedRates[rule.Id] = supervisor;
+                };
+                var shareLine = Toolbar(Field(label, supervisor), Action(EditionText.Get("UseMethodRate"), () =>
                 {
-                    var line = Toolbar(Secondary(entry.Rule.DisplayName),
-#if INTERNATIONAL_EDITION
-                        Field(entry.Rate is null ? $"Standard reward ({detail.Method.Currency.Code})" : $"Standard sales target ({detail.Method.Currency.Code})", entry.Amount));
-#else
-                        Field(entry.Rate is null ? "پاداش استاندارد (ریال)" : "مبلغ استاندارد فروش (ریال)", entry.Amount));
-#endif
-                    if (entry.Rate is not null) line.Children.Add(Field(EditionText.Get("StandardCommissionRate"), entry.Rate));
-                    cached.Panel.Children.Add(line);
+                    supervisor.Text = inherited;
+                    changedRates.Remove(rule.Id);
+                    resetRates.Add(rule.Id);
+                    vm.Editing();
+                }));
+                section.Children.Add(shareLine);
+                if (legacy) section.Children.Add(Secondary(EditionText.Get("LegacyRateHint")));
+                if (!rule.HasSellerStandard)
+                {
+                    section.Children.Add(Secondary(EditionText.Get("ConvertLegacyProductInstructions")));
+                    standards.Children.Add(Surface(section));
+                    continue;
                 }
+
+                var stored = saved?.GetValueOrDefault(rule.Id);
+                var legacyStandard = model?.MethodId == selected ? rule.LegacyStandard(selected, model.Standard) : null;
+                var value = rule.ResolveStandard(stored, legacyStandard);
+                var entry = CreateStandardEditor(rule, value
+#if INTERNATIONAL_EDITION
+                    , detail.Method.Currency
+#endif
+                );
+                entries.Add(entry);
+                var line = StandardFields(entry
+#if INTERNATIONAL_EDITION
+                    , detail.Method.Currency
+#endif
+                );
+                if (rule.DefaultStandard is { } defaults)
+                {
+                    var defaultNote = Secondary(stored is null ? EditionText.Get("FollowingMethodDefault") : "");
+                    entry.Amount.TextChanged += (_, _) => { entry.Reset = false; defaultNote.Text = ""; };
+                    if (entry.Rate is not null)
+                        entry.Rate.TextChanged += (_, _) => { entry.Reset = false; defaultNote.Text = ""; };
+                    line.Children.Add(Action(EditionText.Get("UseConfiguredDefault"), () =>
+                    {
+                        var standard = defaults.SalesTarget ?? defaults.Reward!.Value;
+#if INTERNATIONAL_EDITION
+                        entry.Amount.Text = detail.Method.Currency.Number(standard);
+#else
+                        entry.Amount.Text = Num(standard);
+#endif
+                        if (entry.Rate is not null) entry.Rate.Text = Num(defaults.Rate);
+                        entry.Reset = true;
+                        defaultNote.Text = EditionText.Get("FollowingMethodDefault");
+                        vm.Editing();
+                    }));
+                    line.Children.Add(defaultNote);
+                }
+                section.Children.Remove(shareLine);
+                var grouped = Toolbar(line, shareLine);
+                line.Margin = new Thickness(0,0,16,0);
+                section.Children.Insert(1, grouped);
+                if (rule.UsesRewardRate)
+                {
+                    string tiers = string.Join("   ·   ", rule.Recruitment.OrderBy(x => x.MinimumCount)
+                        .Select(x => $"{Num(x.MinimumCount)} → {Num(x.Multiplier)}%"));
+                    var description = Secondary($"{EditionText.Get("ProductTiersCaption")}   {tiers}");
+                    description.TextWrapping = TextWrapping.Wrap;
+                    section.Children.Add(description);
+                }
+                standards.Children.Add(Surface(section));
             }
-            standards.Children.Add(cached.Panel);
         }
-        ShowStandards();
-        method.SelectionChanged += (_, _) => { ShowStandards(); vm.Editing(); };
+        ShowStandards(currentMethod);
+        bool restoringSelection = false;
+        method.SelectionChanged += (_, _) =>
+        {
+            if (restoringSelection || method.SelectedValue is not long selected || selected == currentMethod) return;
+            if ((changedRates.Count > 0 || resetRates.Count > 0 || entries.Any(x => x.Changed || x.Reset)) && !Confirm(EditionText.Get("DiscardComponentEdits")))
+            {
+                restoringSelection = true;
+                method.SelectedValue = currentMethod;
+                restoringSelection = false;
+                return;
+            }
+            currentMethod = selected;
+            ShowStandards(currentMethod);
+            vm.Editing();
+        };
 
         if (available.Length == 0) fields.Children.Add(Secondary(EditionText.Get("CreateACommissionMethodInBaseSettingsFirst")));
         var actions = Toolbar();
@@ -141,20 +207,26 @@ public partial class MainWindow
 #if INTERNATIONAL_EDITION
                 var currency = configurations[selected].Method.Currency;
 #endif
-                var values = controls[selected].Entries.Select(x => x.Rate is TextBox rate
+                var values = entries.Where(x => !x.Reset && (x.Changed
+                    || x.Rule.DefaultStandard is null && !EntryHasSavedValue(x.Rule.Id))).Select(x => ReadStandard(x, false
 #if INTERNATIONAL_EDITION
-                    ? new ComponentStandard(x.Rule.Id, Minor(currency, x.Amount.Text), ReadNumber(rate))
-                    : new ComponentStandard(x.Rule.Id, Reward: Minor(currency, x.Amount.Text))).ToArray();
-#else
-                    ? new ComponentStandard(x.Rule.Id, Whole(x.Amount), ReadNumber(rate))
-                    : new ComponentStandard(x.Rule.Id, Reward: Whole(x.Amount))).ToArray();
+                    , currency
 #endif
-                ComponentStandard? Legacy(ComponentType type) => values.FirstOrDefault(x => x.ComponentId == MethodComponent.LegacyId(selected, type));
-                var sales = Legacy(ComponentType.PeriodCommission);
-                var standard = new StandardValues(sales?.SalesTarget ?? 1, sales?.Rate ?? 0,
-                    Legacy(ComponentType.RetailRecruitmentReward)?.Reward ?? 0, Legacy(ComponentType.WholesaleRecruitmentReward)?.Reward ?? 0);
+                    )!).ToArray();
+
+                bool EntryHasSavedValue(string componentId) =>
+                    model?.ComponentDefaults?.Any(x => x.ComponentId == componentId) == true;
+
                 var value = new SellerDetails(model?.Id ?? 0, name.Text, alias.Text, code.Text, (int)Whole(customers, int.MaxValue),
-                    Selected<SellerStatus>(status), selected, standard) { ComponentDefaults = values };
+                    Selected<SellerStatus>(status), selected,
+                    model?.MethodId == selected ? model.Standard : new StandardValues(1, 0, 0, 0))
+                {
+                    ComponentDefaults = values,
+                    SupervisorOverrides = changedRates.ToDictionary(x => x.Key, x => ReadNumber(x.Value)),
+                    ResetSupervisorOverrides = resetRates.ToArray(),
+                    ResetComponentDefaults = entries.Where(x => x.Reset).Select(x => x.Rule.Id).ToArray(),
+                    ExpectedMethodVersion = configurations[selected].Method.VersionId
+                };
                 sellerId = await vm.Store.SaveSeller(value);
                 newSeller = false;
                 vm.Persisted();

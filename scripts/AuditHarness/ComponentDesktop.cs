@@ -115,6 +115,9 @@ internal static partial class Program
             else
             {
                 long payment = new[] { 5_000_000, 8_000_000, 3_000_000 }[i - 2];
+                Box(component, "پاداش استاندارد (ریال)").Text =
+                    payment.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                Assert(Equals(grid.Columns[2].Header, "ضریب پاداش (%)"), "The new product tier is not percentage-based.");
                 await Press(component, "افزودن سطح");
                 Edit(grid, 0, 0, "پایه");
                 Edit(grid, 0, 1, "۱");
@@ -122,7 +125,7 @@ internal static partial class Program
                 await Press(component, "افزودن سطح");
                 Edit(grid, 1, 0, "برتر");
                 Edit(grid, 1, 1, "۵");
-                Edit(grid, 1, 2, payment.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                Edit(grid, 1, 2, "۱۰۰");
                 await Press(component, "افزودن سطح");
                 await Press(component, "حذف سطح");
             }
@@ -172,7 +175,7 @@ internal static partial class Program
         await Press(window, "ویرایش عملکرد");
         await layout();
         var protectedBoxes = Visuals(window).OfType<TextBox>().Where(x => x.IsReadOnly).ToArray();
-        Assert(protectedBoxes.Length == 4 && protectedBoxes.All(x => !x.IsTabStop), "Assigned calculation values are editable or in tab order.");
+        Assert(protectedBoxes.Length == 7 && protectedBoxes.All(x => !x.IsTabStop), "Assigned calculation values are editable or in tab order.");
         Box(window, "مبلغ فروش (ریال)").Text = "۱۰۰۰۰۰۰";
         Assert(Box(window, "مبلغ فروش (ریال)").Text == "1,000,000", "Sales did not use live thousand separators.");
         Box(window, "تعداد مشتریان دوره").Text = "۱۰";

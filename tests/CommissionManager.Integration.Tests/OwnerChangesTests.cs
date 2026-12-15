@@ -128,7 +128,7 @@ public sealed class OwnerChangesTests : IAsyncLifetime
         }
 
         await Storage.Restore(old);
-        Assert.EndsWith("InternationalCurrencySnapshots", (await Storage.Information()).Migration);
+        Assert.EndsWith("ComponentSupervisorRates", (await Storage.Information()).Migration);
         var restored = (await Store.Report(period)).Sellers.Single();
         Assert.Equal(participant.MethodVersionId, restored.Seller.MethodVersionId);
         Assert.Equal(saved.Calculation.Supervisor, restored.Calculation.Supervisor);
@@ -210,7 +210,7 @@ public sealed class OwnerChangesTests : IAsyncLifetime
         }
 
         await Storage.Initialize();
-        Assert.EndsWith("InternationalCurrencySnapshots", (await Storage.Information()).Migration);
+        Assert.EndsWith("ComponentSupervisorRates", (await Storage.Information()).Migration);
         Assert.Equal(participant with { Standard = new StandardValues(1_100_000_000, 1.25m, 150, 250) },
             (await Store.Participants(period)).Single());
         Assert.Single(await Storage.Backups(location.Backups), x => Path.GetFileName(x.Path).Contains("before-migration"));

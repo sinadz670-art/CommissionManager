@@ -75,8 +75,10 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
             var known = await (from component in db.Set<ComponentEntity>()
                 join version in db.CommissionMethodVersions on component.VersionId equals version.Id
                 where ids.Contains(component.ComponentId)
-                select new { component.ComponentId, component.Type, version.MethodId }).Distinct().ToArrayAsync();
-            if (known.Any(x => x.MethodId != id || rules.Components!.Single(c => c.Id == x.ComponentId).Type != x.Type))
+                select new { component.ComponentId, component.Type, component.UsesRewardRate, version.MethodId }).Distinct().ToArrayAsync();
+            var configured = rules.Components!.ToDictionary(x => x.Id, StringComparer.Ordinal);
+            if (known.Any(x => x.MethodId != id || configured[x.ComponentId].Type != x.Type
+                || configured[x.ComponentId].UsesRewardRate != x.UsesRewardRate))
                 throw new BusinessException(EditionText.Get("AComponentIdentifierCannotChangeMethodOrCalculationType"));
         }
         else
@@ -109,9 +111,17 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
                 throw new BusinessException("A saved method has a fixed currency. Create a separate method for another currency.");
 #endif
             if (method.Archived) throw new BusinessException(EditionText.Get("AnArchivedMethodCannotBeEdited"));
-            var latest = await db.CommissionMethodVersions.Where(x => x.MethodId == id).OrderByDescending(x => x.Number).FirstAsync();
+            var latest = await VersionWithRules(db).Where(x => x.MethodId == id).OrderByDescending(x => x.Number).FirstAsync();
             if (expectedVersion != latest.Id)
                 throw new BusinessException(EditionText.Get("TheMethodVersionChangedReopenTheMethodAndTryAgain"));
+            if (dynamic && !latest.Dynamic)
+            {
+                var existingSellers = await db.SellerSettings.Include(x => x.ComponentDefaults).Where(x => x.MethodId == id).ToListAsync();
+                foreach (var settings in existingSellers)
+                    foreach (var rule in Components(latest))
+                        if (!settings.ComponentDefaults.Any(x => x.ComponentId == rule.Id))
+                            SaveOverride(settings, LegacyStandard(rule, id, settings.SalesTarget, settings.Rate, settings.RetailReward, settings.WholesaleReward)!);
+            }
             number = checked(latest.Number + 1);
         }
         method.Name = name;
@@ -170,21 +180,54 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
         if (method.Archived && row.Settings.MethodId != method.Id)
             throw new BusinessException(EditionText.Get("ArchivedMethodsCannotBeAssignedToANewSeller"));
         var version = await VersionWithRules(db).Where(x => x.MethodId == method.Id).OrderByDescending(x => x.Number).FirstAsync();
+        if (seller.ExpectedMethodVersion is long expected && version.Id != expected)
+            throw new BusinessException(EditionText.Get("TheMethodVersionChangedReopenTheMethodAndTryAgain"));
         if (version.Dynamic && seller.ComponentDefaults is null)
             throw new BusinessException(EditionText.Get("EnterTheStandardValuesForTheCurrentMethodSComponents"));
-        if (seller.Id != 0 && row.Settings.MethodId != method.Id)
+
+        SaveSupervisorOverrides(row.Settings, seller, version);
+        var required = Components(version).Where(x => x.HasSellerStandard).ToDictionary(x => x.Id, StringComparer.Ordinal);
+        var overrides = seller.ComponentDefaults ?? [];
+        var resets = seller.ResetComponentDefaults.ToHashSet(StringComparer.Ordinal);
+        if (overrides.Select(x => x.ComponentId).Distinct(StringComparer.Ordinal).Count() != overrides.Count
+            || overrides.Any(x => !required.ContainsKey(x.ComponentId) || resets.Contains(x.ComponentId))
+            || resets.Any(x => !required.TryGetValue(x, out var rule) || rule.DefaultStandard is null))
+            throw new BusinessException(EditionText.Get("CompleteTheStandardValuesForTheCurrentMethod"));
+
+        if (seller.ComponentDefaults is null)
         {
-            var old = row.Settings;
-            foreach (var type in new[] { ComponentType.PeriodCommission, ComponentType.RetailRecruitmentReward, ComponentType.WholesaleRecruitmentReward })
+            // The legacy API supplies the four explicit values in Standard.
+            // Keep an existing keyed override in sync, but preserve the legacy row representation.
+            foreach (var rule in required.Values)
+                if (row.Settings.ComponentDefaults.Any(x => x.ComponentId == rule.Id) &&
+                    rule.LegacyStandard(method.Id, seller.Standard) is { } legacy)
+                    SaveOverride(row.Settings, legacy);
+        }
+        else
+        {
+            foreach (var id in resets)
             {
-                string id = MethodComponent.LegacyId(old.MethodId, type);
-                if (old.ComponentDefaults.Any(x => x.ComponentId == id)) continue;
-                var rule = MethodComponent.Create(type) with { Id = id };
-                var value = LegacyStandard(rule, old.MethodId, old.SalesTarget, old.Rate, old.RetailReward, old.WholesaleReward)!;
-                old.ComponentDefaults.Add(new ComponentDefaultEntity
-                { ComponentId = id, Target = value.SalesTarget, Rate = value.Rate is decimal rate ? FinancialLimits.EncodeRate(rate) : null, Reward = value.Reward });
+                var entry = row.Settings.ComponentDefaults.SingleOrDefault(x => x.ComponentId == id);
+                if (entry is not null) db.Remove(entry);
+                if (entry is not null) row.Settings.ComponentDefaults.Remove(entry);
+            }
+            foreach (var value in overrides)
+            {
+                ComponentValidation.Standard(required[value.ComponentId], value);
+                SaveOverride(row.Settings, value);
             }
         }
+
+        var stored = row.Settings.ComponentDefaults.ToDictionary(x => x.ComponentId, ToStandard, StringComparer.Ordinal);
+        var resolved = new Dictionary<string, ComponentStandard>(StringComparer.Ordinal);
+        foreach (var rule in required.Values)
+        {
+            var value = rule.ResolveStandard(stored.GetValueOrDefault(rule.Id),
+                !version.Dynamic ? rule.LegacyStandard(method.Id, seller.Standard) : null);
+            ComponentValidation.Standard(rule, value);
+            resolved.Add(rule.Id, value!);
+        }
+
         if (seller.Id == 0) db.Sellers.Add(row);
         row.Name = seller.Name;
         row.Alias = seller.Alias;
@@ -193,34 +236,29 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
         row.Customers = seller.Customers;
         row.Status = seller.Status;
         row.Settings.MethodId = method.Id;
-        row.Settings.SalesTarget = seller.Standard.SalesTarget;
-        row.Settings.Rate = FinancialLimits.EncodeRate(seller.Standard.Rate);
-        row.Settings.RetailReward = seller.Standard.RetailReward;
-        row.Settings.WholesaleReward = seller.Standard.WholesaleReward;
-        if (seller.ComponentDefaults is { } defaults)
-        {
-            var required = Components(version).Where(x => x.Type != ComponentType.ProductSales).ToArray();
-            if (defaults.Count != required.Length || defaults.Select(x => x.ComponentId).Distinct().Count() != required.Length)
-                throw new BusinessException(EditionText.Get("CompleteTheStandardValuesForTheCurrentMethod"));
-            foreach (var rule in required)
-            {
-                var standard = defaults.SingleOrDefault(x => x.ComponentId == rule.Id);
-                ComponentValidation.Standard(rule, standard);
-                var entry = row.Settings.ComponentDefaults.SingleOrDefault(x => x.ComponentId == rule.Id);
-                if (entry is null)
-                {
-                    entry = new ComponentDefaultEntity { ComponentId = rule.Id };
-                    row.Settings.ComponentDefaults.Add(entry);
-                }
-                entry.Target = standard!.SalesTarget;
-                entry.Rate = standard.Rate is decimal rate ? FinancialLimits.EncodeRate(rate) : null;
-                entry.Reward = standard.Reward;
-            }
-        }
+        ComponentStandard? Legacy(ComponentType type) => resolved.GetValueOrDefault(MethodComponent.LegacyId(method.Id, type));
+        var sales = Legacy(ComponentType.PeriodCommission);
+        row.Settings.SalesTarget = sales?.SalesTarget ?? seller.Standard.SalesTarget;
+        row.Settings.Rate = FinancialLimits.EncodeRate(sales?.Rate ?? seller.Standard.Rate);
+        row.Settings.RetailReward = Legacy(ComponentType.RetailRecruitmentReward)?.Reward ?? seller.Standard.RetailReward;
+        row.Settings.WholesaleReward = Legacy(ComponentType.WholesaleRecruitmentReward)?.Reward ?? seller.Standard.WholesaleReward;
         await db.SaveChangesAsync();
         Audit(db, EditionText.Get("AddSeller_f0d1e2f1"), $"{EditionText.Get("Seller_be15e758")}{row.Id}", $"{row.Code} | {row.Status}");
         return row.Id;
     });
+
+    private static void SaveOverride(SettingsEntity settings, ComponentStandard value)
+    {
+        var entry = settings.ComponentDefaults.SingleOrDefault(x => x.ComponentId == value.ComponentId);
+        if (entry is null)
+        {
+            entry = new ComponentDefaultEntity { ComponentId = value.ComponentId };
+            settings.ComponentDefaults.Add(entry);
+        }
+        entry.Target = value.SalesTarget;
+        entry.Rate = value.Rate is decimal rate ? FinancialLimits.EncodeRate(rate) : null;
+        entry.Reward = value.Reward;
+    }
 
     public Task<IReadOnlyList<PeriodDetails>> Periods(long? sellerId = null) => Read<IReadOnlyList<PeriodDetails>>(async db =>
     {
@@ -302,6 +340,7 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
             db.SellerPerformances.Add(new PerformanceEntity
             {
                 PeriodId = periodId, SellerId = seller.Id, Name = seller.Name, Alias = seller.Alias, Code = seller.Code,
+                SupervisorOverridesJson = CaptureSupervisorOverrides(version, defaults),
                 Customers = seller.Customers, MethodVersionId = version.Id,
                 SalesTarget = defaults.SalesTarget, Rate = defaults.Rate, RetailReward = defaults.RetailReward,
                 WholesaleReward = defaults.WholesaleReward, Components = version.Dynamic ? CaptureComponents(version, defaults) : []
@@ -370,6 +409,7 @@ public sealed partial class CommissionStore(DatabaseLocation location, Commissio
     private static SellerDetails ToSeller(SellerEntity x) => new(x.Id, x.Name, x.Alias, x.Code, x.Customers, x.Status, x.Settings.MethodId,
         new StandardValues(x.Settings.SalesTarget, FinancialLimits.DecodeRate(x.Settings.Rate), x.Settings.RetailReward, x.Settings.WholesaleReward))
     {
+        SupervisorOverrides = x.Settings.SupervisorOverridesJson is null ? null : ReadRates(x.Settings.SupervisorOverridesJson),
         ComponentDefaults = x.Settings.ComponentDefaults.Count == 0 ? null : x.Settings.ComponentDefaults.Select(ToStandard).ToArray()
     };
 

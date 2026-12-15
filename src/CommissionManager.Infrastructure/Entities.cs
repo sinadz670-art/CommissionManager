@@ -56,6 +56,7 @@ internal sealed class SellerEntity
 }
 internal sealed class SettingsEntity
 {
+    public string? SupervisorOverridesJson { get; set; }
     public List<ComponentDefaultEntity> ComponentDefaults { get; set; } = [];
     public long SellerId { get; set; }
     public long MethodId { get; set; }
@@ -83,6 +84,7 @@ internal sealed class PeriodEntity
 }
 internal sealed class PerformanceEntity
 {
+    public string? SupervisorOverridesJson { get; set; }
     public List<PerformanceComponentEntity> Components { get; set; } = [];
     public long Id { get; set; }
     public long PeriodId { get; set; }

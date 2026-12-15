@@ -1172,4 +1172,37 @@
   <data name="DatabaseEditionMismatch" xml:space="preserve">
     <value>This database belongs to a different edition of Commission Manager.</value>
   </data>
+  <data name="ProductRewardRate" xml:space="preserve"><value>Reward Rate (%)</value></data>
+  <data name="LegacyFixedProductReward" xml:space="preserve"><value>Legacy fixed reward. Existing amounts and assignments are preserved.</value></data>
+  <data name="DefaultStandardSales" xml:space="preserve"><value>Standard sales target ({0})</value></data>
+  <data name="DefaultStandardReward" xml:space="preserve"><value>Standard reward ({0})</value></data>
+  <data name="ProductStandardReward" xml:space="preserve"><value>Product standard reward amount ({0})</value></data>
+  <data name="BaseSellerDefaults" xml:space="preserve"><value>Seller defaults for this component</value></data>
+  <data name="BaseSellerDefaultsHint" xml:space="preserve"><value>Leave optional defaults blank to require a seller-specific value.</value></data>
+  <data name="DiscardComponentEdits" xml:space="preserve"><value>Switch methods and discard unsaved component settings?</value></data>
+  <data name="UseConfiguredDefault" xml:space="preserve"><value>Use method default</value></data>
+  <data name="FollowingMethodDefault" xml:space="preserve"><value>Using method default</value></data>
+  <data name="ProductTiersCaption" xml:space="preserve"><value>Quantity → reward rate</value></data>
+  <data name="ConvertProductToPercentage" xml:space="preserve"><value>Configure percentage reward</value></data>
+  <data name="ConfirmProductConversion" xml:space="preserve"><value>Set up a percentage reward in a new version of this method? Tier names and quantities are copied. Enter the standard amount and each percentage before saving. Existing period assignments keep their original rules.</value></data>
+  <data name="ConvertLegacyProductInstructions" xml:space="preserve"><value>This product uses fixed rewards. To set a standard amount, open Base Settings, choose this method, and select Configure percentage reward on this product. Existing period assignments keep their original rules.</value></data>
+  <data name="StandardProductRewardAmount" xml:space="preserve"><value>Standard Reward Amount</value></data>
+  <data name="ApplicableProductRate" xml:space="preserve"><value>Applicable reward rate</value></data>
+  <data name="NoProductsInAssignedVersion" xml:space="preserve"><value>The assigned method version has no Product Sales components. New assignments use the current method version; existing assignments keep their original rules.</value></data>
+  <data name="ComponentSupervisorRate" xml:space="preserve"><value>Supervisor Commission Rate (%)</value></data>
+  <data name="LegacyRateHint" xml:space="preserve"><value>Leave blank to retain the old sales tier formula. Enter a payout percentage (including 0) to replace it.</value></data>
+  <data name="LegacyTierRate" xml:space="preserve"><value>Legacy sales tiers</value></data>
+  <data name="UseMethodRate" xml:space="preserve"><value>Use method rate</value></data>
+  <data name="ComponentHeading" xml:space="preserve"><value>Component</value></data>
+  <data name="ShareBase" xml:space="preserve"><value>Calculation base</value></data>
+  <data name="PayoutBase" xml:space="preserve"><value>Seller payout</value></data>
+  <data name="RateBasis" xml:space="preserve"><value>Basis</value></data>
+  <data name="JumpCard" xml:space="preserve"><value>Go to component</value></data>
+  <data name="OpenCards" xml:space="preserve"><value>Expand all</value></data>
+  <data name="CloseCards" xml:space="preserve"><value>Collapse all</value></data>
+  <data name="TierSettings" xml:space="preserve"><value>Tiers</value></data>
+  <data name="SellerDefaultsTitle" xml:space="preserve"><value>Seller defaults</value></data>
+  <data name="SupervisorTitle" xml:space="preserve"><value>Supervisor</value></data>
+  <data name="TierCountLabel" xml:space="preserve"><value>tiers</value></data>
+  <data name="GeneralCard" xml:space="preserve"><value>General</value></data>
 </root>

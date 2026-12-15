@@ -58,8 +58,9 @@ public partial class MainWindow : FluentWindow
             var label = new StackPanel { Orientation = Orientation.Horizontal };
             label.Children.Add(new TextBlock { Text = page.Icon, FontFamily = new FontFamily("Segoe MDL2 Assets"),
                 Width = 26, FontSize = 15, VerticalAlignment = VerticalAlignment.Center });
-            label.Children.Add(new TextBlock { Text = page.Label, FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center });
+            label.Children.Add(new TextBlock { Text = page.Label, TextWrapping = TextWrapping.Wrap, FontSize = 14, VerticalAlignment = VerticalAlignment.Center });
             var button = Action(label, () => Navigate(page.Screen));
+            button.Margin = new Thickness(0, 0, 6, 5);
             button.HorizontalAlignment = HorizontalAlignment.Stretch;
             button.HorizontalContentAlignment = HorizontalAlignment.Left;
             button.Margin = new Thickness(0, 0, 0, 6);
@@ -176,22 +177,30 @@ public partial class MainWindow : FluentWindow
     private Button Action(object content, Func<Task> work, bool primary = false) => new()
     {
         Content = content, Command = new AsyncRelayCommand(() => vm.Execute(work)),
-        Padding = new Thickness(12, 7, 12, 7), Margin = new Thickness(0, 0, 7, 7),
-        Appearance = primary ? ControlAppearance.Primary : ControlAppearance.Secondary, MinHeight = 34
+        FontSize = 14, Padding = new Thickness(12, 7, 12, 7), Margin = new Thickness(0, 0, 7, 7),
+        Appearance = primary ? ControlAppearance.Primary : ControlAppearance.Secondary, MinHeight = 37
     };
     private Button Action(object content, System.Action work, bool primary = false) =>
         Action(content, () => { work(); return Task.CompletedTask; }, primary);
-    private static TextBlock Text(string value, double size = 13, bool bold = false) => new()
+    private static TextBlock Text(string value, double size = 14.5, bool bold = false) => new()
     {
         Text = value, FontSize = size, TextWrapping = TextWrapping.Wrap,
         FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal, VerticalAlignment = VerticalAlignment.Center
     };
     private static TextBlock Secondary(string value)
     {
-        var block = Text(value, 12);
+        var block = Text(value, 13);
         block.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
         return block;
     }
+    private static TextBlock Heading(string value, double size = 17)
+    {
+        var heading = Text(value, size, true);
+        heading.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorPrimaryBrush");
+        heading.Margin = new Thickness(0, 0, 0, 10);
+        return heading;
+    }
+
     private static StackPanel Stack() => new() { Orientation = Orientation.Vertical };
     private static WrapPanel Toolbar(params UIElement[] controls)
     {
@@ -216,12 +225,12 @@ public partial class MainWindow : FluentWindow
 
     private static Border Surface(UIElement element, Thickness? padding = null) => new Border
     {
-        Child = element, Padding = padding ?? new Thickness(14), CornerRadius = new CornerRadius(7),
+        Child = element, Padding = padding ?? new Thickness(18), CornerRadius = new CornerRadius(9),
         BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 0, 9)
     }.ResourceColors();
     private TextBox Entry(string label, string value = "", bool track = true, double width = 196)
     {
-        var entry = new TextBox { Text = value, MinWidth = 80, Width = width, MinHeight = 32,
+        var entry = new TextBox { Text = value, MinWidth = 80, Width = width, FontSize = 15.5, MinHeight = 39,
             VerticalContentAlignment = VerticalAlignment.Center, Padding = new Thickness(7, 4, 7, 4) };
         NavigationLabel(entry, label);
         if (track) entry.TextChanged += (_, _) => vm.Editing();
@@ -239,13 +248,17 @@ public partial class MainWindow : FluentWindow
     {
         var panel = Stack();
         panel.Margin = new Thickness(0, 0, 12, 11);
-        panel.Children.Add(Secondary(label));
+        var caption = Text(label, 14);
+        caption.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorPrimaryBrush");
+        caption.Margin = new Thickness(0, 0, 0, 5);
+        if (input is FrameworkElement field && !double.IsNaN(field.Width)) caption.MaxWidth = field.Width;
+        panel.Children.Add(caption);
         panel.Children.Add(input);
         return panel;
     }
     private static ComboBox Choice<T>(IEnumerable<T> items, Func<T, string> label, T? selected = default)
     {
-        var choice = new ComboBox { MinHeight = 32, MinWidth = 123, MaxWidth = 400,
+        var choice = new ComboBox { FontSize = 15, MinHeight = 39, MinWidth = 123, MaxWidth = 400,
             DisplayMemberPath = nameof(Option<T>.Label), SelectedValuePath = nameof(Option<T>.Value) };
         choice.ItemsSource = items.Select(x => new Option<T>(x, label(x))).ToArray();
         choice.SelectedValue = selected;
@@ -299,12 +312,20 @@ public partial class MainWindow : FluentWindow
             ItemsSource = rows, IsReadOnly = true, AutoGenerateColumns = false, CanUserAddRows = false,
             HeadersVisibility = DataGridHeadersVisibility.Column, GridLinesVisibility = DataGridGridLinesVisibility.Horizontal,
             SelectionMode = DataGridSelectionMode.Single, SelectionUnit = DataGridSelectionUnit.FullRow,
-            EnableRowVirtualization = true, EnableColumnVirtualization = true, MinHeight = 96, RowHeight = 34
+            EnableRowVirtualization = true, EnableColumnVirtualization = true, MinHeight = 96, FontSize = 14.5, RowHeight = 40
         };
+        var heading = new FrameworkElementFactory(typeof(TextBlock));
+        heading.SetBinding(TextBlock.TextProperty, new Binding());
+        heading.SetValue(TextBlock.TextWrappingProperty, TextWrapping.Wrap);
+        heading.SetValue(TextBlock.PaddingProperty, new Thickness(0, 6, 0, 6));
+        heading.SetValue(TextBlock.FontSizeProperty, 14.5);
+        heading.SetValue(TextBlock.FontWeightProperty, FontWeights.SemiBold);
+        var headerTemplate = new DataTemplate { VisualTree = heading };
+        grid.ColumnHeaderHeight = double.NaN;
         VirtualizingPanel.SetIsVirtualizing(grid, true);
         VirtualizingPanel.SetVirtualizationMode(grid, VirtualizationMode.Recycling);
         foreach (var col in cols)
-            grid.Columns.Add(new DataGridTextColumn { Header = col.Label, Binding = new Binding(col.Property), MinWidth = 100, Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+            grid.Columns.Add(new DataGridTextColumn { Header = col.Label, HeaderTemplate = headerTemplate, Binding = new Binding(col.Property), MinWidth = 100, Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
         return grid;
     }
     private static DockPanel WithHeader(UIElement header, UIElement fill)

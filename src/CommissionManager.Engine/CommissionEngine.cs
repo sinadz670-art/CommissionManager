@@ -36,7 +36,7 @@ public sealed partial class CommissionEngine
     }
 
     private (CommissionBand[] Bands, string? Level, decimal? Rate, decimal? Amount, decimal? Supervisor, decimal? SupervisorRate)
-        Period(IReadOnlyList<CommissionRule> levels, StandardValues standard, PerformanceInput input)
+        Period(IReadOnlyList<CommissionRule> levels, StandardValues standard, PerformanceInput input, bool legacySupervisor = true)
     {
         CommissionRule[] rules = levels.OrderBy(x => x.SalesMultiplier).ToArray();
         decimal[] thresholds = rules.Select(x => standard.SalesTarget * x.SalesMultiplier / 100).ToArray();
@@ -51,11 +51,11 @@ public sealed partial class CommissionEngine
         CommissionBand? achieved = reached < 0 ? null : bands[reached];
         decimal? rate = achieved?.Rate ?? (Policy.BelowThreshold == BelowThreshold.Zero ? 0m : null);
         decimal? commission = rate.HasValue ? Policy.Payable(input.Sales * rate.Value / 100) : null;
-        decimal? supervisorAmount = CanFinalize ? Policy.Payable(supervisor!.Calculate(standard, input, achieved)) : null;
+        decimal? supervisorAmount = legacySupervisor && CanFinalize ? Policy.Payable(supervisor!.Calculate(standard, input, achieved)) : null;
         if (supervisorAmount < 0)
             throw new BusinessException(EditionText.Get("TheSupervisorCommissionAmountIsInvalid"));
 
-        decimal? supervisorRate = Policy.SupervisorRuleId == StandardRateSupervisorRule.Version
+        decimal? supervisorRate = legacySupervisor && Policy.SupervisorRuleId == StandardRateSupervisorRule.Version
             ? StandardRateSupervisorRule.EffectiveRate(standard.Rate, achieved) : null;
         return (bands, achieved?.Name, rate, commission, supervisorAmount, supervisorRate);
     }
