@@ -11,6 +11,28 @@ Both editions are available from the [v1.2.4 release](https://github.com/sinadz6
 
 The editions can coexist under the same Windows user. Each has its own installer identity, settings, security configuration, backups, and database. Use Windows 10 version 2004 or newer, or Windows 11, on x64. The installers are unsigned. For portable use, extract the entire ZIP and run the application executable.
 
+[English password guide](#base-settings-password-setup-and-management) · [راهنمای فارسی رمز عبور](#راهنمای-تعیین-و-تغییر-رمز-عبور-تنظیمات-پایه)
+
+## Base Settings Password Setup and Management
+
+1. On first launch, choose a default currency. On a fresh profile, enter the same new password in **Create a Base Settings password** and **Confirm password**. Use 8 to 256 characters, then select **Continue**.
+2. To change the password, press **Win+R**, enter `%LocalAppData%\CommissionManager-English\Settings`, and press **Enter**. Open `security.json` in Notepad. Replace the text inside the quotes after `baseSettingsPassword` with your new password, keep the JSON syntax, and save.
+3. Open **Base Settings** and enter the new password. The app reads the file when you submit the unlock form. The password is case-sensitive.
+
+The installer defaults to `%LocalAppData%\Programs\CommissionManager-English`. The installed and portable editions both use `%LocalAppData%\CommissionManager-English\Settings\security.json` for the current Windows user, even when you install or extract the app to a different folder. They share this file with each other and keep it separate from the Persian Edition’s configuration.
+
+If the file is missing after currency setup, the setup wizard will not reopen just to create it. Create `security.json` in the Settings folder using the example below. In Notepad, use **Save As**, select **All files**, and save as `security.json` with UTF-8 encoding. Check that the actual filename does not end in `.txt`. Replace `YOUR_PASSWORD` with a password you choose.
+
+```json
+{
+  "baseSettingsPassword": "YOUR_PASSWORD"
+}
+```
+
+If the file is missing, unreadable, or invalid, Base Settings stays locked. Make sure the file contains valid JSON with one `baseSettingsPassword` string that is not empty or whitespace only. An upgrade leaves the existing password file in the Windows user’s Settings folder.
+
+The password controls access to Base Settings only. The JSON stores it as plain text, and the database is not encrypted by this feature. Keep your security file private. Public packages include an empty template and contain no personal password.
+
 ## What’s new in v1.2.4
 
 - Seller settings follow the selected method and load each component’s defaults while preserving saved overrides.
@@ -27,6 +49,25 @@ The editions can coexist under the same Windows user. Each has its own installer
 برای نصب یا دریافت نسخهٔ قابل حمل از جدول بالا استفاده کنید. نسخهٔ قابل حمل را کامل از فایل ZIP خارج کنید و برنامه را اجرا کنید. نصب‌کننده‌ها امضای دیجیتال ندارند.
 
 در نسخهٔ ۱٫۲٫۴، تنظیمات پیش‌فرض فروشنده از روش انتخاب‌شده بارگیری می‌شود. پاداش درصدی فروش کالایی و نرخ مستقل پورسانت مسئول فروش، شامل صفر درصد، برای هر مؤلفه قابل تنظیم است.
+
+### راهنمای تعیین و تغییر رمز عبور تنظیمات پایه
+
+1. مسیر پیش‌فرض نصب `%LocalAppData%\Programs\CommissionManager` است. کلیدهای **Win+R** را بزنید، مسیر را وارد کنید و **Enter** را بزنید. اگر هنگام نصب پوشهٔ دیگری انتخاب کرده‌اید، همان پوشه‌ای را باز کنید که `CommissionManager.App.exe` در آن قرار دارد.
+2. در همان پوشه، فایل `security.example.json` را با Notepad باز کنید یا یک فایل متنی جدید بسازید و نمونهٔ زیر را در آن قرار دهید. به‌جای `YOUR_PASSWORD` رمز دلخواهتان را بنویسید و علامت‌های نقل‌قول را نگه دارید.
+3. در Notepad از **Save As** استفاده کنید. نوع فایل را روی **All files (*.*)** بگذارید، نام را دقیقاً `security.json` و کدگذاری را **UTF-8** انتخاب کنید. فایل را کنار `CommissionManager.App.exe` ذخیره کنید. در File Explorer نمایش پسوند فایل‌ها را فعال کنید و مطمئن شوید نام فایل `security.json.txt` نشده است.
+4. در برنامه، **تنظیمات پایه** را باز کنید و رمز را وارد کنید. برای تغییر رمز، همان `security.json` را در Notepad باز کنید، مقدار `baseSettingsPassword` را عوض کنید و فایل را ذخیره کنید. در درخواست بعدی از رمز جدید استفاده کنید. بزرگی و کوچکی حروف اهمیت دارد.
+
+```json
+{
+  "baseSettingsPassword": "YOUR_PASSWORD"
+}
+```
+
+در نسخهٔ قابل حمل، ابتدا کل فایل ZIP را از حالت فشرده خارج کنید و `security.json` را کنار فایل اجرایی در پوشهٔ استخراج‌شده قرار دهید. اگر میان‌بر را با گزینهٔ `--security-config` تنظیم کرده‌اید، فایل مشخص‌شده در همان میان‌بر را ویرایش کنید.
+
+اگر فایل وجود نداشته باشد، قابل خواندن نباشد یا JSON نامعتبر باشد، تنظیمات پایه قفل می‌ماند. مقدار `baseSettingsPassword` باید یک رشتهٔ غیرخالی باشد و فقط از فاصله تشکیل نشده باشد. نصب‌کننده هنگام ارتقا روی فایل رمز موجود نمی‌نویسد. اگر نسخهٔ قابل حمل را در پوشهٔ جدیدی استخراج می‌کنید، فایل `security.json` خودتان را هم به پوشهٔ جدید منتقل کنید.
+
+این رمز فقط دسترسی به تنظیمات پایه را کنترل می‌کند. فایل JSON رمز را به‌صورت متن ساده نگه می‌دارد و پایگاه داده را رمزنگاری نمی‌کند. فایل حاوی رمز را با دیگران به اشتراک نگذارید. بسته‌های عمومی فقط یک نمونهٔ خالی دارند و هیچ رمز شخصی در آن‌ها قرار نگرفته است.
 
 ## Features
 
